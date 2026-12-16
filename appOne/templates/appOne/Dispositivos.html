@@ -1,99 +1,61 @@
 {% extends "appOne/dashboard.html" %}
 {% load static %}
 
+{% block title %}Dispositivos | MDsUCN{% endblock %}
+
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'appOne/css/Dispositivos.css' %}">
-<link rel="stylesheet" href="{% static 'appOne/css/editar_dispositivos.css' %}">
-<link rel="stylesheet" href="{% static 'appOne/css/modal_prestamo.css' %}">
+<link rel="stylesheet" href="{% static 'appOne/css/Dispositivos.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'appOne/css/editar_dispositivos.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'appOne/css/modal_prestamo.css' %}?v=4">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-<style>
-    /* Estilos de Pestañas (Tabs) */
-    .tabs-container {
-        display: flex;
-        gap: 10px;
-        margin-bottom: 25px;
-        border-bottom: 2px solid #e2e8f0;
-        overflow-x: auto;
-        padding-bottom: 5px;
-    }
-
-    .tab-btn {
-        background: none;
-        border: none;
-        padding: 12px 20px;
-        font-size: 0.95rem;
-        font-weight: 600;
-        color: #64748b;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        border-bottom: 3px solid transparent;
-        transition: all 0.3s ease;
-        white-space: nowrap;
-    }
-
-    .tab-btn:hover {
-        color: #2563eb;
-    }
-
-    .tab-btn.active {
-        color: #2563eb;
-        border-bottom-color: #2563eb;
-    }
-
-    .tab-badge {
-        background: #e2e8f0;
-        color: #475569;
-        font-size: 0.75rem;
-        padding: 2px 8px;
-        border-radius: 12px;
-    }
-
-    .tab-btn.active .tab-badge {
-        background: #2563eb;
-        color: #ffffff;
-    }
-
-    .tab-pane {
-        display: none;
-    }
-
-    .tab-pane.active {
-        display: block;
-    }
-</style>
 {% endblock %}
 
 {% block contenido %}
 
 <div class="header-pagina">
     <div>
+        <span class="section-kicker"><i class="ri-cpu-line"></i> INVENTARIO INSTITUCIONAL</span>
         <h2 class="titulo-seccion">Catálogo de Equipos</h2>
         <p class="subtitulo-seccion">Gestiona y consulta los dispositivos organizados por su disponibilidad</p>
+    </div>
+
+    <div class="header-actions-devices">
+        <div class="device-search-box">
+            <i class="ri-search-line" aria-hidden="true"></i>
+            <input type="search" id="deviceSearchInput" placeholder="Buscar por nombre, código o marca..." autocomplete="off" aria-label="Buscar dispositivos">
+        </div>
+        {% if request.user.rol == "Admin" %}
+        <a href="{% url 'agregar_dispositivo' %}" class="btn-add-device">
+            <i class="ri-add-line"></i>
+            <span>Agregar equipo</span>
+        </a>
+        {% endif %}
     </div>
 </div>
 
 <!-- BARRA DE PESTAÑAS (TABS) -->
-<div class="tabs-container">
-    <button class="tab-btn active" onclick="cambiarTab(event, 'tab-disponibles')">
-        <i class="fa-solid fa-circle-check"></i> Disponibles 
+<div class="tabs-container" role="tablist" aria-label="Estado de dispositivos">
+    <button type="button" class="tab-btn active" role="tab" aria-selected="true" onclick="cambiarTab(event, 'tab-disponibles')">
+        <i class="ri-checkbox-circle-line"></i>
+        <span>Disponibles</span>
         <span class="tab-badge">{{ disponibles|length }}</span>
     </button>
-    
-    <button class="tab-btn" onclick="cambiarTab(event, 'tab-ocupados')">
-        <i class="fa-solid fa-handshake-angle"></i> Ocupados / Prestados 
+
+    <button type="button" class="tab-btn" role="tab" aria-selected="false" onclick="cambiarTab(event, 'tab-ocupados')">
+        <i class="ri-hand-heart-line"></i>
+        <span>Ocupados / Prestados</span>
         <span class="tab-badge">{{ ocupados|length }}</span>
     </button>
 
-    <button class="tab-btn" onclick="cambiarTab(event, 'tab-mantenimiento')">
-        <i class="fa-solid fa-wrench"></i> En Mantenimiento 
+    <button type="button" class="tab-btn" role="tab" aria-selected="false" onclick="cambiarTab(event, 'tab-mantenimiento')">
+        <i class="ri-tools-line"></i>
+        <span>En Mantenimiento</span>
         <span class="tab-badge">{{ mantenimiento|length }}</span>
     </button>
 
-    <button class="tab-btn" onclick="cambiarTab(event, 'tab-danados')">
-        <i class="fa-solid fa-triangle-exclamation"></i> Dañados 
+    <button type="button" class="tab-btn" role="tab" aria-selected="false" onclick="cambiarTab(event, 'tab-danados')">
+        <i class="ri-error-warning-line"></i>
+        <span>Dañados</span>
         <span class="tab-badge">{{ danados|length }}</span>
     </button>
 </div>
@@ -102,12 +64,13 @@
 <div id="tab-disponibles" class="tab-pane active">
     <div class="galeria-grid">
         {% for d in disponibles %}
-            <div class="card-pro">
-                <div class="card-body-click" onclick="abrirPrestamo('{{ d.id }}')">
+            <div class="card-pro" data-search="{{ d.nombre_dispositivo|lower }} {{ d.codigo_inventario|lower }} {{ d.marca|lower }}">
+                <div class="card-body-click" onclick="abrirPrestamo('{{ d.id }}')" role="button" tabindex="0" aria-label="Solicitar {{ d.nombre_dispositivo }}">
                     <div class="card-image-wrapper">
                         <img src="{% if d.imagen %}{{ d.imagen.url }}{% else %}{% static 'appOne/img/default.png' %}{% endif %}" alt="{{ d.nombre_dispositivo }}" loading="lazy">
+                        <span class="badge-status disponible"><i class="ri-checkbox-circle-fill"></i> Disponible</span>
                         <div class="image-overlay">
-                            <span class="btn-quick-view"><i class="fa-solid fa-hand-pointer"></i> Solicitar</span>
+                            <span class="btn-quick-view"><i class="ri-hand-coin-line"></i> Solicitar equipo</span>
                         </div>
                     </div>
 
@@ -115,13 +78,17 @@
                         <h3 class="card-title">{{ d.nombre_dispositivo }}</h3>
                         <div class="card-meta">
                             <div class="meta-item">
-                                <i class="fa-solid fa-barcode"></i>
+                                <i class="ri-barcode-line"></i>
                                 <span>Código: <strong>{{ d.codigo_inventario }}</strong></span>
                             </div>
                             <div class="meta-item">
-                                <i class="fa-solid fa-tag"></i>
+                                <i class="ri-price-tag-3-line"></i>
                                 <span>Marca: <strong>{{ d.marca }}</strong></span>
                             </div>
+                        </div>
+                        <div class="mobile-request-cta">
+                            <span><i class="ri-calendar-check-line"></i> Solicitar préstamo</span>
+                            <i class="ri-arrow-right-s-line"></i>
                         </div>
                     </div>
                 </div>
@@ -129,12 +96,15 @@
                 {% if request.user.rol == "Admin" %}
                 <div class="card-actions-admin">
                     <button type="button" class="btn-action edit" onclick="abrirEditar('{{ d.id }}')">
-                        <i class="fa-solid fa-pen-to-square"></i> Editar
+                        <i class="ri-edit-line"></i> Editar
                     </button>
-                    <form action="{% url 'eliminar_dispositivo' d.id %}" method="POST" class="form-delete" onsubmit="return confirm('¿Confirma eliminar este dispositivo?');">
+                    <form action="{% url 'eliminar_dispositivo' d.id %}" method="POST" class="form-delete"
+                          data-confirm="¿Estás seguro de eliminar «{{ d.nombre_dispositivo }}» ({{ d.codigo_inventario }})? Esta acción no se puede deshacer."
+                          data-confirm-title="Eliminar dispositivo"
+                          data-confirm-ok="Sí, eliminar">
                         {% csrf_token %}
-                        <button type="submit" class="btn-action delete">
-                            <i class="fa-solid fa-trash-can"></i>
+                        <button type="submit" class="btn-action delete" title="Eliminar dispositivo" aria-label="Eliminar {{ d.nombre_dispositivo }}">
+                            <i class="ri-delete-bin-6-line"></i>
                         </button>
                     </form>
                 </div>
@@ -142,7 +112,7 @@
             </div>
         {% empty %}
             <div class="empty-state">
-                <div class="empty-icon"><i class="fa-solid fa-box-open"></i></div>
+                <div class="empty-icon"><i class="ri-inbox-2-line"></i></div>
                 <h3>No hay equipos disponibles</h3>
                 <p>Actualmente no hay equipos libres para préstamo.</p>
             </div>
@@ -154,31 +124,30 @@
 <div id="tab-ocupados" class="tab-pane">
     <div class="galeria-grid">
         {% for d in ocupados %}
-            <div class="card-pro">
-                <!-- Badge Estado -->
+            <div class="card-pro" data-search="{{ d.nombre_dispositivo|lower }} {{ d.codigo_inventario|lower }} {{ d.marca|lower }}">
                 {% for p in prestamos_usuario %}
                     {% if p.dispositivo.id == d.id %}
                         {% if p.estado == "pendiente" %}
-                        <span class="badge-status pendiente"><i class="fa-solid fa-clock-rotate-left"></i> Tu Solicitud Pendiente</span>
+                        <span class="badge-status pendiente"><i class="ri-time-line"></i> Tu Solicitud Pendiente</span>
                         {% elif p.estado == "aprobado" %}
-                        <span class="badge-status aprobado"><i class="fa-solid fa-circle-check"></i> En tu poder</span>
+                        <span class="badge-status aprobado"><i class="ri-checkbox-circle-fill"></i> En tu poder</span>
                         {% endif %}
                     {% endif %}
                 {% endfor %}
 
                 <div class="card-image-wrapper">
-                    <img src="{% if d.imagen %}{{ d.imagen.url }}{% else %}{% static 'appOne/img/default.png' %}{% endif %}" alt="{{ d.nombre_dispositivo }}">
+                    <img src="{% if d.imagen %}{{ d.imagen.url }}{% else %}{% static 'appOne/img/default.png' %}{% endif %}" alt="{{ d.nombre_dispositivo }}" loading="lazy">
                 </div>
 
                 <div class="card-details">
                     <h3 class="card-title">{{ d.nombre_dispositivo }}</h3>
                     <div class="card-meta">
                         <div class="meta-item">
-                            <i class="fa-solid fa-barcode"></i>
+                            <i class="ri-barcode-line"></i>
                             <span>Código: <strong>{{ d.codigo_inventario }}</strong></span>
                         </div>
                         <div class="meta-item">
-                            <i class="fa-solid fa-user-clock"></i>
+                            <i class="ri-user-shared-line"></i>
                             <span>Estado: <strong>En Préstamo / Reservado</strong></span>
                         </div>
                     </div>
@@ -187,14 +156,14 @@
                 {% if request.user.rol == "Admin" %}
                 <div class="card-actions-admin">
                     <button type="button" class="btn-action edit" onclick="abrirEditar('{{ d.id }}')">
-                        <i class="fa-solid fa-pen-to-square"></i> Editar
+                        <i class="ri-edit-line"></i> Editar
                     </button>
                 </div>
                 {% endif %}
             </div>
         {% empty %}
             <div class="empty-state">
-                <div class="empty-icon"><i class="fa-solid fa-folder-open"></i></div>
+                <div class="empty-icon"><i class="ri-folder-open-line"></i></div>
                 <h3>Sin equipos ocupados</h3>
                 <p>No hay dispositivos prestados en este momento.</p>
             </div>
@@ -206,19 +175,20 @@
 <div id="tab-mantenimiento" class="tab-pane">
     <div class="galeria-grid">
         {% for d in mantenimiento %}
-            <div class="card-pro">
+            <div class="card-pro" data-search="{{ d.nombre_dispositivo|lower }} {{ d.codigo_inventario|lower }} {{ d.marca|lower }}">
                 <div class="card-image-wrapper">
-                    <img src="{% if d.imagen %}{{ d.imagen.url }}{% else %}{% static 'appOne/img/default.png' %}{% endif %}" alt="{{ d.nombre_dispositivo }}">
+                    <img src="{% if d.imagen %}{{ d.imagen.url }}{% else %}{% static 'appOne/img/default.png' %}{% endif %}" alt="{{ d.nombre_dispositivo }}" loading="lazy">
+                    <span class="badge-status mantenimiento"><i class="ri-tools-fill"></i> Mantenimiento</span>
                 </div>
                 <div class="card-details">
                     <h3 class="card-title">{{ d.nombre_dispositivo }}</h3>
                     <div class="card-meta">
                         <div class="meta-item">
-                            <i class="fa-solid fa-barcode"></i>
+                            <i class="ri-barcode-line"></i>
                             <span>Código: <strong>{{ d.codigo_inventario }}</strong></span>
                         </div>
-                        <div class="meta-item" style="color: #d97706;">
-                            <i class="fa-solid fa-wrench"></i>
+                        <div class="meta-item meta-warning">
+                            <i class="ri-tools-line"></i>
                             <span><strong>En Mantenimiento</strong></span>
                         </div>
                     </div>
@@ -226,14 +196,14 @@
                 {% if request.user.rol == "Admin" %}
                 <div class="card-actions-admin">
                     <button type="button" class="btn-action edit" onclick="abrirEditar('{{ d.id }}')">
-                        <i class="fa-solid fa-pen-to-square"></i> Editar
+                        <i class="ri-edit-line"></i> Editar
                     </button>
                 </div>
                 {% endif %}
             </div>
         {% empty %}
             <div class="empty-state">
-                <div class="empty-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                <div class="empty-icon"><i class="ri-tools-line"></i></div>
                 <h3>Sin mantenimientos</h3>
                 <p>No hay dispositivos actualmente en revisión o mantenimiento.</p>
             </div>
@@ -245,19 +215,20 @@
 <div id="tab-danados" class="tab-pane">
     <div class="galeria-grid">
         {% for d in danados %}
-            <div class="card-pro">
+            <div class="card-pro" data-search="{{ d.nombre_dispositivo|lower }} {{ d.codigo_inventario|lower }} {{ d.marca|lower }}">
                 <div class="card-image-wrapper">
-                    <img src="{% if d.imagen %}{{ d.imagen.url }}{% else %}{% static 'appOne/img/default.png' %}{% endif %}" alt="{{ d.nombre_dispositivo }}">
+                    <img src="{% if d.imagen %}{{ d.imagen.url }}{% else %}{% static 'appOne/img/default.png' %}{% endif %}" alt="{{ d.nombre_dispositivo }}" loading="lazy">
+                    <span class="badge-status danado"><i class="ri-error-warning-fill"></i> Dañado</span>
                 </div>
                 <div class="card-details">
                     <h3 class="card-title">{{ d.nombre_dispositivo }}</h3>
                     <div class="card-meta">
                         <div class="meta-item">
-                            <i class="fa-solid fa-barcode"></i>
+                            <i class="ri-barcode-line"></i>
                             <span>Código: <strong>{{ d.codigo_inventario }}</strong></span>
                         </div>
-                        <div class="meta-item" style="color: #dc2626;">
-                            <i class="fa-solid fa-circle-exclamation"></i>
+                        <div class="meta-item meta-danger">
+                            <i class="ri-error-warning-line"></i>
                             <span><strong>Dañado / Fuera de servicio</strong></span>
                         </div>
                     </div>
@@ -265,14 +236,14 @@
                 {% if request.user.rol == "Admin" %}
                 <div class="card-actions-admin">
                     <button type="button" class="btn-action edit" onclick="abrirEditar('{{ d.id }}')">
-                        <i class="fa-solid fa-pen-to-square"></i> Editar
+                        <i class="ri-edit-line"></i> Editar
                     </button>
                 </div>
                 {% endif %}
             </div>
         {% empty %}
             <div class="empty-state">
-                <div class="empty-icon"><i class="fa-solid fa-circle-check"></i></div>
+                <div class="empty-icon"><i class="ri-checkbox-circle-line"></i></div>
                 <h3>Excelente</h3>
                 <p>No hay ningún dispositivo registrado como dañado.</p>
             </div>
@@ -282,54 +253,72 @@
 
 <!-- Botón Flotante Agregar Dispositivo -->
 {% if request.user.rol == "Admin" %}
-<a href="{% url 'agregar_dispositivo' %}" class="btn-floating-add" title="Agregar nuevo dispositivo">
-    <i class="fa-solid fa-plus"></i>
+<a href="{% url 'agregar_dispositivo' %}" class="btn-floating-add" title="Agregar nuevo dispositivo" aria-label="Agregar nuevo dispositivo">
+    <i class="ri-add-line"></i>
 </a>
 {% endif %}
 
 <!-- MODALES -->
-<div class="modal-backdrop" id="modalEditar">
+<div class="modal-backdrop" id="modalEditar" role="dialog" aria-modal="true">
     <div class="modal-container modal-md">
-        <button type="button" class="modal-close-btn" onclick="cerrarModalEditar()" title="Cerrar ventana">
-            <i class="fa-solid fa-xmark"></i>
+        <button type="button" class="modal-close-btn" onclick="cerrarModalEditar()" title="Cerrar ventana" aria-label="Cerrar">
+            <i class="ri-close-line"></i>
         </button>
         <div id="contenidoEditar"></div>
     </div>
 </div>
 
-<div class="modal-backdrop" id="modalPrestamo">
+<div class="modal-backdrop" id="modalPrestamo" role="dialog" aria-modal="true">
     <div class="modal-container modal-lg">
         <div id="contenidoPrestamo"></div>
     </div>
 </div>
 
 <script>
-    // Cambio entre pestañas
     function cambiarTab(evt, tabId) {
-        let i, tabcontent, tablinks;
-        
-        tabcontent = document.getElementsByClassName("tab-pane");
-        for (i = 0; i < tabcontent.length; i++) {
+        const tabcontent = document.getElementsByClassName("tab-pane");
+        for (let i = 0; i < tabcontent.length; i++) {
             tabcontent[i].classList.remove("active");
         }
 
-        tablinks = document.getElementsByClassName("tab-btn");
-        for (i = 0; i < tablinks.length; i++) {
+        const tablinks = document.getElementsByClassName("tab-btn");
+        for (let i = 0; i < tablinks.length; i++) {
             tablinks[i].classList.remove("active");
+            tablinks[i].setAttribute("aria-selected", "false");
         }
 
         document.getElementById(tabId).classList.add("active");
         evt.currentTarget.classList.add("active");
+        evt.currentTarget.setAttribute("aria-selected", "true");
+        filtrarDispositivos();
     }
+
+    function filtrarDispositivos() {
+        const input = document.getElementById('deviceSearchInput');
+        if (!input) return;
+        const query = input.value.trim().toLowerCase();
+        document.querySelectorAll('.tab-pane.active .card-pro').forEach(card => {
+            const haystack = card.dataset.search || '';
+            card.style.display = (!query || haystack.includes(query)) ? '' : 'none';
+        });
+    }
+
+    document.getElementById('deviceSearchInput')?.addEventListener('input', filtrarDispositivos);
 
     function abrirEditar(id) {
         fetch(`/dispositivos/editar/${id}/`, {
             headers: { "X-Requested-With": "XMLHttpRequest" }
         })
-        .then(r => r.text())
+        .then(r => {
+            if (!r.ok) throw new Error('Error al cargar formulario');
+            return r.text();
+        })
         .then(html => {
             document.getElementById("contenidoEditar").innerHTML = html;
             document.getElementById("modalEditar").classList.add("active");
+        })
+        .catch(() => {
+            window.MDsUI?.toast({ type: 'error', message: 'No fue posible abrir el editor del dispositivo.' });
         });
     }
 
@@ -337,36 +326,53 @@
         document.getElementById("modalEditar").classList.remove("active");
     }
 
-    function abrirPrestamo(id) {
-    fetch(`/prestamo/modal/${id}/`, {
-        headers: { "X-Requested-With": "XMLHttpRequest" }
-    })
-    .then(r => r.text())
-    .then(html => {
-        const contenedor = document.getElementById("contenidoPrestamo");
-        contenedor.innerHTML = html;
-        document.getElementById("modalPrestamo").classList.add("active");
+    function cargarModalPrestamo(url) {
+        fetch(url, {
+            headers: { "X-Requested-With": "XMLHttpRequest" }
+        })
+        .then(r => {
+            if (!r.ok) throw new Error('Error al cargar modal');
+            return r.text();
+        })
+        .then(html => {
+            const contenedor = document.getElementById("contenidoPrestamo");
+            contenedor.innerHTML = html;
+            document.getElementById("modalPrestamo").classList.add("active");
 
-        // Ejecutar únicamente los scripts internos de la plantilla devuelta
-        Array.from(contenedor.querySelectorAll("script")).forEach(oldScript => {
-            const newScript = document.createElement("script");
-            Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
-            newScript.appendChild(document.createTextNode(oldScript.innerHTML));
-            oldScript.parentNode.replaceChild(newScript, oldScript);
+            // Ejecutar scripts internos del fragmento devuelto
+            Array.from(contenedor.querySelectorAll("script")).forEach(oldScript => {
+                const newScript = document.createElement("script");
+                Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                newScript.appendChild(document.createTextNode(oldScript.innerHTML));
+                oldScript.parentNode.replaceChild(newScript, oldScript);
+            });
+        })
+        .catch(error => {
+            console.error("Error al abrir el modal:", error);
+            window.MDsUI?.toast({ type: 'error', message: 'No se pudo cargar la disponibilidad del equipo.' });
         });
-    })
-    .catch(error => console.error("Error al abrir el modal:", error));
-}
+    }
+
+    function abrirPrestamo(id) {
+        cargarModalPrestamo(`/prestamo/modal/${id}/`);
+    }
 
     function cerrarModalPrestamo() {
         document.getElementById("modalPrestamo").classList.remove("active");
     }
 
-    window.onclick = function (e) {
-        if (e.target.classList.contains('modal-backdrop')) {
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            cerrarModalEditar();
+            cerrarModalPrestamo();
+        }
+    });
+
+    window.addEventListener('click', (e) => {
+        if (e.target.classList && e.target.classList.contains('modal-backdrop')) {
             e.target.classList.remove("active");
         }
-    }
+    });
 </script>
 
 {% endblock %}

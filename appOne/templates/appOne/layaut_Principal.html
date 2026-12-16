@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'appOne/css/layaut_Principal.css' %}">
+<link rel="stylesheet" href="{% static 'appOne/css/layaut_Principal.css' %}?v=4">
 <!-- CDN de FullCalendar v6 -->
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
 {% endblock %}
@@ -10,62 +10,79 @@
 {% block contenido %}
 <div class="dashboard-wrapper">
 
-    <!-- WELCOME BANNER -->
+    <!-- WELCOME BANNER MODERNO -->
     <header class="welcome-banner">
         <div class="welcome-text">
-            <h2>¡Hola de nuevo, {{ user.get_short_name|default:user.nombre_completo }}! 👋</h2>
-            <p>Aquí tienes un resumen en tiempo real de la gestión de equipos y préstamos.</p>
+            <span class="welcome-kicker"><i class="ri-layout-masonry-line"></i> Resumen del Sistema</span>
+            <h2>¡Hola de nuevo, {{ user.get_short_name|default:user.nombre_completo }}!</h2>
+            <p>Aquí tienes un resumen en tiempo real de la gestión de equipos, préstamos y calendario.</p>
         </div>
-        <div class="welcome-badge">
-            <i class="ri-calendar-event-line"></i>
-            <span>{% now "j \d\e F, Y" %}</span>
+        <div class="welcome-side">
+            <div class="welcome-badge">
+                <i class="ri-calendar-event-line"></i>
+                <span>{% now "j \d\e F, Y" %}</span>
+            </div>
+            <a href="{% url 'listardispositivos' %}" class="hero-cta">
+                <i class="ri-computer-line"></i> Ver Catálogo
+            </a>
         </div>
     </header>
 
-    <!-- TARJETAS DE ACCESO RÁPIDO -->
+    <!-- TARJETAS BENTO KPI -->
     <section class="stats-grid">
         {% if request.user.rol == 'Admin' or request.user.is_superuser %}
         <a class="stat-card primary stat-card-link" href="{% url 'panel_usuarios' %}" aria-label="Abrir gestión de usuarios">
-            <div class="stat-icon"><i class="ri-user-3-line"></i></div>
+            <div class="stat-top">
+                <div class="stat-icon"><i class="ri-user-3-line"></i></div>
+                <span class="stat-arrow"><i class="ri-arrow-right-up-line"></i></span>
+            </div>
             <div class="stat-info"><h3>Usuarios</h3><span class="stat-value">{{ estadisticas.usuarios|default:"0" }}</span></div>
-            <div class="stat-trend neutral"><i class="ri-team-line"></i> Registrados</div>
+            <div class="stat-trend neutral"><i class="ri-team-line"></i> Registrados activos</div>
         </a>
         {% endif %}
         <a class="stat-card success stat-card-link" href="{% url 'solicitudes_prestamos' %}?estado=aprobado" aria-label="Ver préstamos aprobados">
-            <div class="stat-icon"><i class="ri-timer-2-line"></i></div>
+            <div class="stat-top">
+                <div class="stat-icon"><i class="ri-timer-2-line"></i></div>
+                <span class="stat-arrow"><i class="ri-arrow-right-up-line"></i></span>
+            </div>
             <div class="stat-info"><h3>Préstamos activos</h3><span class="stat-value">{{ estadisticas.prestamos|default:"0" }}</span></div>
             <div class="stat-trend positive"><i class="ri-checkbox-circle-line"></i> En uso</div>
         </a>
         <a class="stat-card info stat-card-link" href="{% url 'listardispositivos' %}" aria-label="Ver dispositivos disponibles">
-            <div class="stat-icon"><i class="ri-computer-line"></i></div>
+            <div class="stat-top">
+                <div class="stat-icon"><i class="ri-computer-line"></i></div>
+                <span class="stat-arrow"><i class="ri-arrow-right-up-line"></i></span>
+            </div>
             <div class="stat-info"><h3>Disponibles</h3><span class="stat-value">{{ estadisticas.disponibles|default:"0" }}</span></div>
             <div class="stat-trend neutral"><i class="ri-cpu-line"></i> En inventario</div>
         </a>
         <a class="stat-card warning stat-card-link" href="{% url 'solicitudes_prestamos' %}?estado=pendiente" aria-label="Ver solicitudes pendientes">
-            <div class="stat-icon"><i class="ri-notification-3-line"></i></div>
+            <div class="stat-top">
+                <div class="stat-icon"><i class="ri-notification-3-line"></i></div>
+                <span class="stat-arrow"><i class="ri-arrow-right-up-line"></i></span>
+            </div>
             <div class="stat-info"><h3>Pendientes</h3><span class="stat-value">{{ pendientes_count|default:"0" }}</span></div>
             <div class="stat-trend warning"><i class="ri-error-warning-line"></i> Por autorizar</div>
         </a>
     </section>
 
     <!-- MAIN CONTENT GRID -->
-    <section class="dashboard-content">
+    <section class="dashboard-content {% if not request.user.rol == 'Admin' and not request.user.is_superuser %}single-col{% endif %}">
 
         <!-- GRÁFICO: visible solo para administradores -->
         {% if request.user.rol == 'Admin' or request.user.is_superuser %}
         <article class="content-card chart-card">
             <div class="card-header">
                 <div>
-                    <h3>Distribución de Usuarios</h3>
-                    <p class="subtitle">Segmentación por roles actuales</p>
+                    <h3>Resumen Operativo</h3>
+                    <p class="subtitle">Equipos disponibles y solicitudes en curso</p>
                 </div>
-                <button class="btn-icon" title="Opciones"><i class="ri-more-2-fill"></i></button>
+                <a href="{% url 'reportes' %}" class="btn-link">Ver reportes <i class="ri-arrow-right-s-line"></i></a>
             </div>
             <div class="chart-container">
                 <canvas id="pieChart"></canvas>
             </div>
         </article>
-
         {% endif %}
 
         <!-- TABLA ÚLTIMOS PRÉSTAMOS -->
@@ -90,18 +107,18 @@
                     <tbody>
                         {% for p in ultimos_prestamos %}
                         <tr>
-                            <td>
+                            <td data-label="Usuario">
                                 <div class="user-cell">
                                     <div class="avatar">{{ p.usuario.nombre_completo|slice:":1"|upper }}</div>
                                     <span class="font-medium">{{ p.usuario.nombre_completo }}</span>
                                 </div>
                             </td>
-                            <td>
+                            <td data-label="Dispositivo">
                                 <span class="device-badge">
                                     <i class="ri-macbook-line"></i> {{ p.dispositivo.nombre_dispositivo }}
                                 </span>
                             </td>
-                            <td class="text-muted">
+                            <td data-label="Fecha" class="text-muted font-mono-cell">
                                 {{ p.fecha_uso|date:"d/m/Y" }}
                             </td>
                         </tr>
@@ -141,21 +158,61 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        const pieCanvas = document.getElementById('pieChart');
+        if (pieCanvas && window.Chart) {
+            const disponibles = Number("{{ estadisticas.disponibles|default:'0' }}");
+            const activos = Number("{{ estadisticas.prestamos|default:'0' }}");
+            const pendientes = Number("{{ pendientes_count|default:'0' }}");
+
+            new Chart(pieCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Disponibles', 'Préstamos activos', 'Pendientes'],
+                    datasets: [{
+                        data: [disponibles, activos, pendientes],
+                        backgroundColor: ['#019446', '#111318', '#f59e0b'],
+                        borderWidth: 3,
+                        borderColor: '#ffffff',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#4b5563',
+                                usePointStyle: true,
+                                boxWidth: 8,
+                                padding: 18,
+                                font: { family: "'Inter', sans-serif", size: 12, weight: '600' }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
         const calendarEl = document.getElementById('calendar');
-        if (calendarEl) {
+        if (calendarEl && window.FullCalendar) {
+            const isMobile = window.innerWidth < 640;
             const calendar = new FullCalendar.Calendar(calendarEl, {
-                initialView: 'dayGridMonth',
+                initialView: isMobile ? 'listWeek' : 'dayGridMonth',
                 locale: 'es',
+                height: 'auto',
                 headerToolbar: {
                     left: 'prev,next today',
                     center: 'title',
                     right: 'dayGridMonth,timeGridWeek,listWeek'
                 },
                 buttonText: {
-                    today:    'Hoy',
-                    month:    'Mes',
-                    week:     'Semana',
-                    list:     'Agenda'
+                    today: 'Hoy',
+                    month: 'Mes',
+                    week: 'Semana',
+                    list: 'Agenda'
                 },
                 events: "{% url 'api_reservas_eventos' %}",
                 eventTimeFormat: {
@@ -167,23 +224,33 @@
                 editable: false,
                 dayMaxEvents: true,
                 eventClick: function(info) {
-                    const props = info.event.extendedProps;
-                    const details = [
-                        'Equipo: ' + (props.dispositivo || info.event.title),
-                        'Código de inventario: ' + (props.codigo_inventario || '—'),
-                        'Marca: ' + (props.marca || '—'),
-                        'Solicitante: ' + (props.usuario || '—'),
-                        props.correo ? 'Correo: ' + props.correo : '',
-                        props.codigo_usuario ? 'Código de usuario: ' + props.codigo_usuario : '',
-                        'Estado: ' + (props.estado || '—'),
-                        'Fecha solicitada de uso: ' + (props.fecha_uso || '—'),
-                        'Horario: ' + (props.hora_inicio || '—') + ' a ' + (props.hora_entrega || '—'),
-                        'Motivo: ' + (props.motivo || '—'),
-                        'Solicitud registrada: ' + (props.fecha_solicitud || '—'),
-                        props.fecha_devolucion_real ? 'Devolución: ' + props.fecha_devolucion_real : '',
-                        props.observaciones_devolucion ? 'Observaciones: ' + props.observaciones_devolucion : ''
-                    ].filter(Boolean);
-                    alert(details.join('\\n'));
+                    const props = info.event.extendedProps || {};
+                    const estadoRaw = String(props.estado || '').toLowerCase();
+                    let statusTone = 'info';
+                    if (estadoRaw.includes('aprob') || estadoRaw.includes('final')) statusTone = 'success';
+                    else if (estadoRaw.includes('pend')) statusTone = 'warning';
+                    else if (estadoRaw.includes('rech') || estadoRaw.includes('cancel')) statusTone = 'danger';
+
+                    window.MDsUI?.detailModal({
+                        icon: 'ri-macbook-line',
+                        kicker: 'Detalle de Reserva',
+                        title: props.dispositivo || info.event.title,
+                        status: props.estado || 'Registrada',
+                        statusLabel: 'Estado actual',
+                        statusTone: statusTone,
+                        items: [
+                            { label: 'Código de inventario', value: props.codigo_inventario || '—', icon: 'ri-barcode-line' },
+                            { label: 'Marca', value: props.marca || '—', icon: 'ri-price-tag-3-line' },
+                            { label: 'Solicitante', value: props.usuario || '—', icon: 'ri-user-3-line' },
+                            { label: 'Correo / Código', value: [props.correo, props.codigo_usuario].filter(Boolean).join(' · ') || '—', icon: 'ri-mail-line' },
+                            { label: 'Fecha de uso', value: props.fecha_uso || '—', icon: 'ri-calendar-line' },
+                            { label: 'Horario', value: (props.hora_inicio || '—') + ' a ' + (props.hora_entrega || '—'), icon: 'ri-time-line' },
+                            { label: 'Solicitud registrada', value: props.fecha_solicitud || '—', icon: 'ri-history-line' },
+                            { label: 'Devolución real', value: props.fecha_devolucion_real || '', icon: 'ri-checkbox-circle-line' },
+                            { label: 'Motivo / Uso', value: props.motivo || 'Sin motivo especificado', icon: 'ri-chat-3-line', full: true },
+                            { label: 'Observaciones de devolución', value: props.observaciones_devolucion || '', icon: 'ri-file-list-3-line', full: true }
+                        ]
+                    });
                 }
             });
             calendar.render();

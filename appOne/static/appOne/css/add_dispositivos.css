@@ -1,354 +1,103 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
 /* =========================================================
-   PALETA Y VARIABLES
-========================================================= */
-:root {
-    --bg: #EDE3CC;
-    --card: #ffffff;
+   AGREGAR DISPOSITIVO - FUTURISTIC HIGH-CONTRAST UI
+   ========================================================= */
 
-    --text: #1f2937;
-    --muted: #5f6b7a;
+.form-container { padding: 8px 0 28px; max-width: 980px; margin: 0 auto; }
 
-    --border: #d6c7a8;
-
-    /* VERDE DOMINANTE */
-    --primary: #019446;
-    --primary-hover: #017a39;
-
-    /* AZUL SECUNDARIO */
-    --secondary: #15509C;
-    --secondary-hover: #104E9B;
-
-    /* DORADO */
-    --gold: #CBA14B;
-    --gold-dark: #C89B3B;
-
-    --danger: #dc2626;
-
-    --radius: 18px;
-    --shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-    --glass: rgba(255, 255, 255, 0.85);
-}
-
-/* =========================================================
-   RESET & BASE
-========================================================= */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-   
-    color: var(--text);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    min-height: 100vh;
-}
-
-/* =========================================================
-   CONTENEDOR PRINCIPAL
-========================================================= */
-.form-container {
-    padding: 35px;
-    max-width: 1080px;
-    margin: 0 auto;
-}
-
-/* =========================================================
-   HEADER
-========================================================= */
 .form-header {
-    margin-bottom: 24px;
+    margin-bottom: 22px; display: flex; justify-content: space-between;
+    align-items: flex-end; gap: 16px; flex-wrap: wrap;
+}
+
+.section-kicker {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
+    letter-spacing: 0.12em; color: var(--primary); text-transform: uppercase; margin-bottom: 4px;
 }
 
 .form-header h2 {
-    font-size: 28px;
-    font-weight: 800;
-    color: var(--primary);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 6px;
-    letter-spacing: -0.3px;
+    font-size: clamp(1.4rem, 2.5vw, 1.8rem); font-weight: 700; color: var(--text-main);
+    display: flex; align-items: center; gap: 10px; margin-bottom: 4px;
 }
+.form-header h2 i { color: var(--primary); }
+.form-header p { color: var(--text-muted); font-size: 0.9rem; margin: 0; }
 
-.form-header p {
-    color: var(--muted);
-    font-size: 14px;
-    margin: 0;
-}
-
-/* =========================================================
-   FORMULARIO CARD
-========================================================= */
 .formulario {
-    background: var(--glass);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.7);
-    border-top: 6px solid var(--primary);
-    border-radius: var(--radius);
-    padding: 35px;
-    box-shadow: var(--shadow);
-    position: relative;
-    overflow: hidden;
+    background: var(--surface-card);
+    border: 1px solid var(--border-strong);
+    border-top: 3px solid var(--primary);
+    border-radius: 20px; padding: 30px; box-shadow: var(--shadow-md);
 }
 
-/* EFECTO DECORATIVO */
-.formulario::before {
-    content: "";
-    position: absolute;
-    width: 250px;
-    height: 250px;
-    background: radial-gradient(circle, rgba(1, 148, 70, 0.10), transparent 70%);
-    top: -80px;
-    right: -80px;
-    border-radius: 50%;
-    pointer-events: none;
-}
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.form-grupo { display: flex; flex-direction: column; width: 100%; min-width: 0; }
+.form-grupo.full { grid-column: 1 / -1; }
 
-/* =========================================================
-   GRID DEL FORMULARIO
-========================================================= */
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 22px;
-    position: relative;
-    z-index: 2;
-}
-
-.form-grupo {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-}
-
-.form-grupo.full {
-    grid-column: 1 / -1;
-}
-
-/* =========================================================
-   LABELS Y TEXTO DE AYUDA
-========================================================= */
 .form-grupo label {
-    font-size: 13px;
-    color: var(--text);
-    font-weight: 700;
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
+    font-size: 0.84rem; color: var(--text-secondary); font-weight: 700;
+    margin-bottom: 7px; display: flex; align-items: center; gap: 4px;
 }
+.required-star { color: var(--danger); }
+.help-text { font-size: 0.78rem; color: var(--text-muted); margin-top: 5px; }
 
-.required-star {
-    color: var(--danger);
-}
-
-.help-text {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 5px;
-}
-
-/* =========================================================
-   INPUTS, SELECTS & TEXTAREAS
-========================================================= */
 .form-grupo input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
 .form-grupo select,
 .form-grupo textarea {
-    width: 100%;
-    box-sizing: border-box;
-    background: #ffffff;
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 12px 16px;
-    border-radius: 12px;
-    font-size: 14px;
-    transition: all 0.25s ease;
-    font-family: 'Inter', sans-serif;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02);
+    width: 100%; background: var(--bg-input); border: 1px solid var(--border-strong);
+    color: var(--text-main); padding: 11px 14px; border-radius: 11px;
+    font-size: 0.9rem; transition: var(--transition); font-family: inherit;
+}
+.form-grupo textarea { min-height: 105px; resize: vertical; line-height: 1.5; }
+.form-grupo input:focus, .form-grupo select:focus, .form-grupo textarea:focus {
+    outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft);
 }
 
-.form-grupo textarea {
-    min-height: 110px;
-    resize: vertical;
-    line-height: 1.5;
-}
-
-.form-grupo input::placeholder,
-.form-grupo textarea::placeholder {
-    color: #94a3b8;
-}
-
-/* FOCUS */
-.form-grupo input:focus,
-.form-grupo select:focus,
-.form-grupo textarea:focus {
-    outline: none;
-    border-color: var(--primary);
-    background: #ffffff;
-    box-shadow: 0 0 0 4px rgba(1, 148, 70, 0.14);
-}
-
-/* =========================================================
-   FILE INPUT CUSTOM
-========================================================= */
 .form-grupo input[type="file"] {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px;
-    border: 2px dashed var(--primary);
-    background: rgba(1, 148, 70, 0.04);
-    cursor: pointer;
-    border-radius: 12px;
-    font-size: 13px;
-    color: var(--muted);
-    transition: all 0.2s ease;
+    width: 100%; padding: 14px; border: 1.5px dashed var(--success-border);
+    background: var(--primary-light); cursor: pointer; border-radius: 12px;
+    font-size: 0.86rem; color: var(--text-secondary); transition: var(--transition);
 }
+.form-grupo input[type="file"]:hover { border-color: var(--primary); }
 
-.form-grupo input[type="file"]:hover {
-    background: rgba(1, 148, 70, 0.08);
+.device-image-preview {
+    margin-top: 12px; display: flex; align-items: center; gap: 14px;
+    padding: 10px 14px; background: var(--bg-main);
+    border: 1px solid var(--border-color); border-radius: 12px;
 }
-
-/* =========================================================
-   MENSAJES DE ERROR
-========================================================= */
-.error-msg {
-    margin-top: 6px;
+.device-image-preview[hidden] { display: none; }
+.device-image-preview img {
+    width: 68px; height: 68px; object-fit: contain; border-radius: 10px;
+    background: var(--surface-card); border: 1px solid var(--border-color); padding: 4px;
 }
+.device-image-preview span { font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); }
 
-.error-msg span {
-    color: var(--danger);
-    font-size: 12px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
+.error-msg { margin-top: 6px; }
+.error-msg span { color: var(--danger); font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 5px; }
 
-/* =========================================================
-   BOTONES Y ACCIONES
-========================================================= */
 .form-actions {
-    margin-top: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 12px;
-    position: relative;
-    z-index: 2;
+    margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--border-color);
+    display: flex; align-items: center; justify-content: flex-end; gap: 12px;
 }
 
 .btn-guardar {
-    background: linear-gradient(135deg, var(--primary), var(--primary-hover));
-    color: #ffffff;
-    padding: 12px 26px;
-    border: none;
-    border-radius: 12px;
-    font-weight: 700;
-    font-size: 14px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.25s ease;
-    box-shadow: 0 6px 16px rgba(1, 148, 70, 0.25);
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-deep) 100%);
+    color: #ffffff; padding: 11px 24px; border: none; border-radius: 11px;
+    font-family: var(--font-display); font-weight: 700; font-size: 0.9rem;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: var(--transition); box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.38);
 }
-
-.btn-guardar:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 22px rgba(1, 148, 70, 0.35);
-}
+.btn-guardar:hover { transform: translateY(-1px); filter: brightness(1.06); }
 
 .btn-secundario {
-    background: #ffffff;
-    color: var(--secondary);
-    border: 1px solid var(--border);
-    padding: 12px 22px;
-    border-radius: 12px;
-    font-weight: 600;
-    font-size: 14px;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.2s ease;
+    background: var(--surface-card); color: var(--text-secondary);
+    border: 1px solid var(--border-strong); padding: 10px 18px; border-radius: 11px;
+    font-weight: 700; font-size: 0.88rem; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: var(--transition);
 }
+.btn-secundario:hover { background: var(--bg-main); color: var(--text-main); }
 
-.btn-secundario:hover {
-    background: var(--secondary);
-    color: #ffffff;
-    border-color: var(--secondary);
-    transform: translateY(-2px);
-}
-
-/* =========================================================
-   ALERTAS DE DJANGO
-========================================================= */
-.alerta {
-    padding: 14px 18px;
-    border-radius: 12px;
-    margin-bottom: 20px;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.alerta.success {
-    background: rgba(1, 148, 70, 0.10);
-    color: var(--primary);
-    border-left: 5px solid var(--primary);
-}
-
-.alerta.error,
-.alerta.danger {
-    background: rgba(220, 38, 38, 0.08);
-    color: var(--danger);
-    border-left: 5px solid var(--danger);
-}
-
-/* =========================================================
-   RESPONSIVE
-========================================================= */
-@media (max-width: 820px) {
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .form-container {
-        padding: 20px;
-    }
-
-    .formulario {
-        padding: 24px;
-    }
-
-    .form-header h2 {
-        font-size: 24px;
-    }
-
-    .form-actions {
-        flex-direction: column-reverse;
-        gap: 10px;
-    }
-
-    .btn-guardar,
-    .btn-secundario {
-        width: 100%;
-        justify-content: center;
-    }
-}
-
-@media (max-width: 480px) {
-    .formulario {
-        padding: 18px;
-        border-radius: 14px;
-    }
-
-    .form-header h2 {
-        font-size: 20px;
-    }
+@media (max-width: 780px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .formulario { padding: 20px; }
+    .form-actions { flex-direction: column-reverse; align-items: stretch; }
 }

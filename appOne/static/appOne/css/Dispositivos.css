@@ -1,305 +1,196 @@
 /* =========================================================
-   ESTILOS GENERALES & HEADER SECCIÓN
+   CATÁLOGO DE DISPOSITIVOS - MODERN SAAS BENTO SHOWCASE
    ========================================================= */
+
 .header-pagina {
-    margin-bottom: 28px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    margin-bottom: 24px;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; flex-wrap: wrap;
+}
+
+.section-kicker {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--primary); text-transform: uppercase; margin-bottom: 4px;
 }
 
 .titulo-seccion {
-    font-size: 1.6rem;
-    font-weight: 800;
-    color: var(--primary, #1e293b);
-    letter-spacing: -0.5px;
-    margin: 0;
+    font-family: var(--font-display); font-size: clamp(1.45rem, 2.5vw, 1.85rem);
+    font-weight: 800; color: var(--text-main); margin: 0;
 }
 
-.subtitulo-seccion {
-    font-size: 0.9rem;
-    color: var(--text-secondary, #64748b);
-    margin-top: 4px;
+.subtitulo-seccion { font-size: 0.9rem; color: var(--text-muted); margin-top: 4px; }
+
+.header-actions-devices { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.device-search-box { position: relative; display: flex; align-items: center; min-width: 270px; }
+.device-search-box i { position: absolute; left: 14px; color: var(--text-muted); font-size: 1rem; pointer-events: none; }
+.device-search-box input {
+    width: 100%; padding: 10px 14px 10px 40px; border-radius: 12px;
+    border: 1px solid var(--border-color); background: #ffffff;
+    color: var(--text-main); font-family: inherit; font-size: 0.87rem;
+    box-shadow: var(--shadow-xs); transition: var(--transition);
+}
+.device-search-box input:focus { outline: none; border-color: var(--ink-dark); box-shadow: 0 0 0 3px rgba(17, 19, 24, 0.08); }
+
+.btn-add-device {
+    display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; border-radius: 12px;
+    background: var(--ink-dark); color: #ffffff; font-family: var(--font-display);
+    font-size: 0.88rem; font-weight: 700; text-decoration: none;
+    box-shadow: 0 6px 16px rgba(17, 19, 24, 0.16); transition: var(--transition); white-space: nowrap;
+}
+.btn-add-device:hover { background: var(--primary); transform: translateY(-1px); }
+
+/* SEGMENTED PILL TABS */
+.tabs-container {
+    display: inline-flex; gap: 5px; margin-bottom: 24px; padding: 5px;
+    background: #eceef4; border: 1px solid var(--border-color);
+    border-radius: 14px; overflow-x: auto; max-width: 100%; scrollbar-width: thin;
 }
 
-/* =========================================================
-   GRID DE TARJETAS ULTRA PRO
-   ========================================================= */
-.galeria-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 24px;
+.tab-btn {
+    background: transparent; border: 1px solid transparent; border-radius: 10px;
+    padding: 9px 15px; font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600;
+    color: var(--text-secondary); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    transition: var(--transition); white-space: nowrap;
 }
+.tab-btn:hover { color: var(--text-main); }
+
+.tab-btn.active {
+    background: #ffffff; color: var(--text-main);
+    border-color: var(--border-color); box-shadow: 0 2px 8px rgba(17, 24, 39, 0.07); font-weight: 700;
+}
+.tab-btn.active i { color: var(--primary); }
+
+.tab-badge {
+    font-family: var(--font-mono); background: rgba(17, 24, 39, 0.07); color: var(--text-secondary);
+    font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+}
+.tab-btn.active .tab-badge { background: var(--primary-light); color: var(--primary); }
+
+.tab-pane { display: none; }
+.tab-pane.active { display: block; animation: fadePane 0.22s ease; }
+@keyframes fadePane { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* TARJETAS */
+.galeria-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 20px; }
 
 .card-pro {
-    background: var(--card-bg, #ffffff);
-    border: 1px solid var(--border, #e2e8f0);
-    border-radius: 18px;
-    overflow: hidden;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    background: #ffffff; border: 1px solid var(--border-color); border-radius: 22px;
+    overflow: hidden; position: relative; display: flex; flex-direction: column;
+    transition: var(--transition); box-shadow: var(--shadow-sm);
 }
+.card-pro:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); border-color: var(--border-strong); }
 
-.card-pro:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
-    border-color: var(--primary, #6366f1);
-}
-
-/* =========================================================
-   ZONA CLICKEABLE E IMAGEN CON OVERLAY
-   ========================================================= */
-.card-body-click {
-    cursor: pointer;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
+.card-body-click { cursor: pointer; flex: 1; display: flex; flex-direction: column; }
 
 .card-image-wrapper {
-    position: relative;
-    width: 100%;
-    height: 190px;
-    background: #f8fafc;
-    overflow: hidden;
+    position: relative; width: 100%; height: 192px; padding: 18px;
+    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f5f6fa 100%);
+    overflow: hidden; border-bottom: 1px solid var(--border-color);
+    display: flex; align-items: center; justify-content: center;
 }
-
-.card-image-wrapper img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.4s ease;
-}
-
-.card-pro:hover .card-image-wrapper img {
-    transform: scale(1.08);
-}
+.card-image-wrapper img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.35s ease; }
+.card-pro:hover .card-image-wrapper img { transform: scale(1.06); }
 
 .image-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.35);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    backdrop-filter: blur(2px);
+    position: absolute; inset: 0; background: rgba(17, 19, 24, 0.36);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.22s ease; backdrop-filter: blur(2px);
 }
-
-.card-pro:hover .image-overlay {
-    opacity: 1;
-}
+.card-pro:hover .image-overlay { opacity: 1; }
 
 .btn-quick-view {
-    background: #ffffff;
-    color: #0f172a;
-    padding: 8px 16px;
-    border-radius: 30px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    background: #ffffff; color: var(--ink-dark); padding: 9px 18px; border-radius: 999px;
+    font-family: var(--font-display); font-size: 0.84rem; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
 }
 
-/* =========================================================
-   BADGES DE ESTADO
-   ========================================================= */
+/* BADGES */
 .badge-status {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    z-index: 10;
-    padding: 6px 12px;
-    border-radius: 30px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-    backdrop-filter: blur(8px);
+    position: absolute; top: 12px; right: 12px; z-index: 10;
+    padding: 5px 11px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent;
+}
+.badge-status.disponible    { background: var(--success-light); color: #065f46; border-color: var(--success-border); }
+.badge-status.pendiente     { background: var(--warning-light); color: #92400e; border-color: var(--warning-border); }
+.badge-status.aprobado      { background: var(--success-light); color: #065f46; border-color: var(--success-border); }
+.badge-status.mantenimiento { background: var(--warning-light); color: #b45309; border-color: var(--warning-border); }
+.badge-status.danado        { background: var(--danger-light);  color: #b91c1c; border-color: var(--danger-border); }
+
+.card-details { padding: 18px; display: flex; flex-direction: column; flex: 1; }
+.card-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0 0 12px; line-height: 1.28; }
+
+.card-meta { display: flex; flex-direction: column; gap: 7px; margin-top: auto; }
+.meta-item { font-size: 0.82rem; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+.meta-item i { color: var(--primary); font-size: 0.98rem; flex-shrink: 0; }
+.meta-item strong { color: var(--text-main); font-family: var(--font-mono); font-size: 0.78rem; }
+.meta-warning, .meta-warning i { color: var(--warning); }
+.meta-danger, .meta-danger i { color: var(--danger); }
+
+.mobile-request-cta {
+    display: none; margin-top: 14px; padding: 9px 12px; border-radius: 10px;
+    background: var(--primary-light); color: #065f46; font-size: 0.82rem; font-weight: 700;
+    align-items: center; justify-content: space-between;
 }
 
-.badge-status.pendiente {
-    background: rgba(254, 240, 138, 0.95);
-    color: #854d0e;
-}
-
-.badge-status.aprobado {
-    background: rgba(167, 243, 208, 0.95);
-    color: #065f46;
-}
-
-/* =========================================================
-   TEXTOS Y DETALLES
-   ========================================================= */
-.card-details {
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-}
-
-.card-title {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--text-main, #0f172a);
-    margin: 0 0 12px 0;
-}
-
-.card-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-top: auto;
-}
-
-.meta-item {
-    font-size: 0.85rem;
-    color: var(--text-secondary, #64748b);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.meta-item i {
-    width: 16px;
-    color: var(--primary, #6366f1);
-}
-
-.meta-item strong {
-    color: var(--text-main, #334155);
-}
-
-/* =========================================================
-   BOTONES ACCIÓN ADMIN
-   ========================================================= */
 .card-actions-admin {
-    display: flex;
-    gap: 8px;
-    padding: 12px 18px 18px;
-    border-top: 1px solid var(--border, #f1f5f9);
-    background: #fafafa;
+    display: flex; gap: 8px; padding: 12px 16px 14px;
+    border-top: 1px solid var(--border-color); background: var(--bg-main);
 }
 
 .btn-action {
-    border: none;
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
+    border: 1px solid transparent; padding: 9px 14px; border-radius: 10px;
+    font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    transition: var(--transition); display: inline-flex; align-items: center; justify-content: center; gap: 6px;
 }
+.btn-action.edit { background: #ffffff; border-color: var(--border-strong); color: var(--text-main); flex: 1; }
+.btn-action.edit:hover { background: var(--ink-dark); border-color: var(--ink-dark); color: #ffffff; }
 
-.btn-action.edit {
-    background: var(--primary, #4f46e5);
-    color: #ffffff;
-    flex: 1;
-}
+.form-delete { margin: 0; }
+.btn-action.delete { background: var(--danger-light); color: var(--danger); padding: 9px 12px; }
+.btn-action.delete:hover { background: var(--danger); color: #ffffff; }
 
-.btn-action.edit:hover {
-    background: #4338ca;
-}
-
-.form-delete {
-    margin: 0;
-}
-
-.btn-action.delete {
-    background: #fee2e2;
-    color: #ef4444;
-    padding: 8px 12px;
-}
-
-.btn-action.delete:hover {
-    background: #fca5a5;
-    color: #991b1b;
-}
-
-/* =========================================================
-   BOTÓN FLOTANTE Y NADA QUE MOSTRAR
-   ========================================================= */
 .btn-floating-add {
-    position: fixed;
-    bottom: 32px;
-    right: 32px;
-    width: 56px;
-    height: 56px;
-    background: var(--primary, #4f46e5);
-    color: #ffffff;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.4rem;
-    box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
-    transition: transform 0.25s ease, background-color 0.25s ease;
-    z-index: 100;
-    text-decoration: none;
+    position: fixed; bottom: 26px; right: 26px; width: 54px; height: 54px;
+    background: var(--ink-dark); color: #ffffff; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.45rem;
+    box-shadow: 0 12px 26px rgba(17, 19, 24, 0.25); transition: var(--transition); z-index: 80; text-decoration: none;
 }
-
-.btn-floating-add:hover {
-    transform: scale(1.1) rotate(90deg);
-    background: #4338ca;
-}
+.btn-floating-add:hover { background: var(--primary); transform: translateY(-3px); }
 
 .empty-state {
-    grid-column: 1 / -1;
-    text-align: center;
-    padding: 60px 20px;
-    background: #ffffff;
-    border-radius: 16px;
-    border: 2px dashed #e2e8f0;
+    grid-column: 1 / -1; text-align: center; padding: 56px 20px;
+    background: #ffffff; border-radius: 20px; border: 1.5px dashed var(--border-strong); color: var(--text-secondary);
 }
+.empty-icon { font-size: 2.8rem; color: var(--primary); margin-bottom: 10px; }
 
-.empty-icon {
-    font-size: 3rem;
-    color: #94a3b8;
-    margin-bottom: 12px;
-}
-
-/* =========================================================
-   MODALES (ESTILO BACKDROP ULTRA PRO)
-   ========================================================= */
 .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.6);
-    backdrop-filter: blur(4px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.25s ease;
+    position: fixed; inset: 0; padding: 16px;
+    background: rgba(17, 19, 24, 0.52); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.24s ease;
 }
-
-.modal-backdrop.active {
-    opacity: 1;
-    pointer-events: auto;
-}
+.modal-backdrop.active { opacity: 1; pointer-events: auto; }
 
 .modal-container {
-    background: #ffffff;
-    border-radius: 20px;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-    transform: translateY(20px) scale(0.95);
-    transition: transform 0.25s ease;
-    overflow: hidden;
+    background: #ffffff; border-radius: 22px; box-shadow: var(--shadow-lg);
+    transform: translateY(16px) scale(0.97); transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden; max-height: calc(100vh - 32px);
 }
+.modal-backdrop.active .modal-container { transform: translateY(0) scale(1); }
 
-.modal-backdrop.active .modal-container {
-    transform: translateY(0) scale(1);
+.modal-sm { width: 450px; max-width: 100%; }
+.modal-lg { width: 980px; max-width: 100%; overflow-y: auto; }
+
+@media (max-width: 768px) {
+    .header-actions-devices { width: 100%; }
+    .device-search-box { flex: 1; min-width: 0; }
+    .mobile-request-cta { display: flex; }
+    .image-overlay { display: none; }
+    .btn-floating-add { bottom: 18px; right: 18px; width: 50px; height: 50px; }
 }
-
-.modal-sm { width: 450px; max-width: 90vw; }
-.modal-lg { width: 1000px; max-width: 95vw; max-height: 90vh; overflow-y: auto; }
+@media (max-width: 520px) {
+    .header-actions-devices { flex-direction: column; align-items: stretch; }
+    .btn-add-device { justify-content: center; }
+    .galeria-grid { grid-template-columns: 1fr; }
+}

@@ -22,7 +22,7 @@
     </div>
 
     <!-- Contenedor de Alertas Dinámicas (AJAX) -->
-    <div id="alertContainer" style="display: none; margin-top: 15px;"></div>
+    <div id="alertContainer" class="ui-alerts-stack" hidden style="margin-top: 15px;"></div>
 
     <!-- ================= INFORMACIÓN PERSONAL ================= -->
     <div class="card">
@@ -194,15 +194,13 @@ document.addEventListener("DOMContentLoaded", function() {
 
     function mostrarMensaje(tipo, mensaje) {
         const alertBox = document.getElementById("alertContainer");
-        const colorClass = tipo === "success" ? "alert-success" : "alert-danger";
-        
-        alertBox.className = `alert ${colorClass}`;
-        alertBox.innerText = mensaje;
-        alertBox.style.display = "block";
-
-        setTimeout(() => {
-            alertBox.style.display = "none";
-        }, 5000);
+        if (window.MDsUI && window.MDsUI.showInlineAlert) {
+            window.MDsUI.showInlineAlert(alertBox, mensaje, tipo);
+            window.MDsUI.toast({ type: tipo, message: mensaje });
+        } else if (alertBox) {
+            alertBox.textContent = mensaje;
+            alertBox.hidden = false;
+        }
     }
 
     // Inicializar listeners

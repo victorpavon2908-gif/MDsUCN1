@@ -2,27 +2,187 @@
 {% load static %}
 {% block title %}Actividades | MDsUCN{% endblock %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'appOne/css/actividades.css' %}">
+<link rel="stylesheet" href="{% static 'appOne/css/actividades.css' %}?v=4">
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
 {% endblock %}
 {% block contenido %}
 <section class="actividades-page">
-  <header class="act-header"><div><span class="act-kicker">GESTIÓN INSTITUCIONAL</span><h1>Actividades universitarias</h1><p>Planifica eventos dentro y fuera del campus, fechas y equipos necesarios.</p></div>{% if puede_editar %}<a class="act-btn act-btn-primary" href="#actividad-form"><i class="ri-add-line"></i> Nueva actividad</a>{% endif %}</header>
-  <div class="act-tabs"><a class="{% if not tipo_actual %}selected{% endif %}" href="{% url 'actividades' %}">Todas</a><a class="{% if tipo_actual == 'interna' %}selected{% endif %}" href="?tipo=interna">Dentro de la universidad</a><a class="{% if tipo_actual == 'externa' %}selected{% endif %}" href="?tipo=externa">Fuera de la universidad</a></div>
-  <div class="act-layout"><div class="act-panel"><div class="act-panel-head"><h2><i class="ri-calendar-2-line"></i> Calendario de actividades</h2><span class="act-legend"><b></b> Interna &nbsp; <b class="blue"></b> Externa</span></div><div id="calendario-actividades"></div></div>
-  {% if puede_editar %}<div class="act-panel" id="actividad-form"><div class="act-panel-head"><h2>{% if editar %}Editar actividad{% else %}Programar actividad{% endif %}</h2></div><form method="post" class="act-form">{% csrf_token %}{% if editar %}<input type="hidden" name="actividad_id" value="{{ editar.pk }}">{% endif %}{% for field in form %}<div class="act-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{% if field.name == 'equipos' %}
-  <div class="act-equipment-picker" id="act-equipment-picker">
-    <div class="act-equipment-toolbar"><div class="act-equipment-search"><i class="ri-search-line"></i><input id="act-equipment-search" type="search" autocomplete="off" placeholder="Buscar equipo, código o marca..." aria-label="Buscar equipos"></div><span id="act-equipment-counter" class="act-equipment-counter" aria-live="polite">0 seleccionados</span></div>
-    <div class="act-equipment-selected" id="act-equipment-selected" aria-live="polite"><span class="act-equipment-empty">Aún no hay equipos seleccionados</span></div>
-    <div class="act-equipment-grid" id="act-equipment-grid" role="group" aria-label="Equipos disponibles"></div>
-    <div id="act-equipment-no-results" class="act-equipment-no-results" hidden>No encontramos equipos con esa búsqueda.</div>
-    <div class="act-equipment-native">{{ field }}</div>
-    <small>Haz clic en los equipos para agregarlos o quitarlos. La selección solo planifica el uso; no genera préstamos automáticos.</small>
+  <header class="act-header">
+    <div>
+      <span class="act-kicker"><i class="ri-calendar-event-line"></i> GESTIÓN INSTITUCIONAL</span>
+      <h1>Actividades universitarias</h1>
+      <p>Planifica eventos dentro y fuera del campus, fechas, responsables y equipos necesarios.</p>
+    </div>
+    {% if puede_editar %}
+    <a class="act-btn act-btn-primary" href="#actividad-form">
+      <i class="ri-add-line"></i> Nueva actividad
+    </a>
+    {% endif %}
+  </header>
+
+  <div class="act-tabs" role="navigation" aria-label="Filtrar actividades">
+    <a class="{% if not tipo_actual %}selected{% endif %}" href="{% url 'actividades' %}">Todas</a>
+    <a class="{% if tipo_actual == 'interna' %}selected{% endif %}" href="?tipo=interna">Dentro de la universidad</a>
+    <a class="{% if tipo_actual == 'externa' %}selected{% endif %}" href="?tipo=externa">Fuera de la universidad</a>
   </div>
-{% else %}{{ field }}{% endif %}{% for error in field.errors %}<small class="act-error">{{ error }}</small>{% endfor %}</div>{% endfor %}{% for error in form.non_field_errors %}<p class="act-error">{{ error }}</p>{% endfor %}<button class="act-btn act-btn-primary" type="submit">Guardar actividad</button>{% if editar %}<a class="act-btn act-btn-ghost" href="{% url 'actividades' %}">Cancelar edición</a>{% endif %}</form></div>{% endif %}</div>
-  <div class="act-panel act-list"><div class="act-panel-head"><h2>Actividades registradas</h2><span>{{ actividades|length }} actividades</span></div><div class="act-table-scroll"><table><thead><tr><th>Actividad</th><th>Tipo / lugar</th><th>Fecha y horario</th><th>Equipos necesarios</th><th>Responsable</th><th>Estado</th>{% if puede_editar %}<th>Acciones</th>{% endif %}</tr></thead><tbody>{% for a in actividades %}<tr><td><strong>{{ a.titulo }}</strong><small>{{ a.descripcion|truncatechars:90 }}</small></td><td>{{ a.get_tipo_display }}<small>{{ a.lugar }}</small></td><td>{{ a.inicio|date:"d/m/Y H:i" }}<small>Hasta {{ a.fin|date:"d/m/Y H:i" }}</small></td><td>{% for d in a.equipos.all %}<span class="act-device">{{ d.nombre_dispositivo }}</span>{% empty %}<span class="act-muted">Sin equipos</span>{% endfor %}</td><td>{{ a.responsable }}</td><td><span class="act-status">{{ a.get_estado_display }}</span></td>{% if puede_editar %}<td><a class="act-action" href="?editar={{ a.pk }}#actividad-form">Editar</a><form method="post" action="{% url 'eliminar_actividad' a.pk %}" onsubmit="return confirm('¿Eliminar esta actividad?');">{% csrf_token %}<button class="act-action danger" type="submit">Eliminar</button></form></td>{% endif %}</tr>{% empty %}<tr><td colspan="7" class="act-empty">Todavía no hay actividades programadas.</td></tr>{% endfor %}</tbody></table></div></div>
+
+  <div class="act-layout {% if not puede_editar %}act-layout--full{% endif %}">
+    <div class="act-panel">
+      <div class="act-panel-head">
+        <h2><i class="ri-calendar-2-line"></i> Calendario de actividades</h2>
+        <span class="act-legend">
+          <span class="act-legend-item"><b></b> Interna</span>
+          <span class="act-legend-item"><b class="blue"></b> Externa</span>
+        </span>
+      </div>
+      <div id="calendario-actividades"></div>
+    </div>
+
+    {% if puede_editar %}
+    <div class="act-panel" id="actividad-form">
+      <div class="act-panel-head">
+        <h2>
+          <i class="{% if editar %}ri-edit-box-line{% else %}ri-calendar-check-line{% endif %}"></i>
+          {% if editar %}Editar actividad{% else %}Programar actividad{% endif %}
+        </h2>
+      </div>
+
+      {% if form.non_field_errors %}
+      <div class="ui-alerts-stack">
+        {% for error in form.non_field_errors %}
+        <div class="ui-alert ui-alert--error" role="alert">
+          <div class="ui-alert__icon"><i class="ri-error-warning-fill"></i></div>
+          <div class="ui-alert__body"><span class="ui-alert__text">{{ error }}</span></div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <form method="post" class="act-form">
+        {% csrf_token %}
+        {% if editar %}
+        <input type="hidden" name="actividad_id" value="{{ editar.pk }}">
+        {% endif %}
+        {% for field in form %}
+        <div class="act-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% if field.name == 'equipos' %}
+          <div class="act-equipment-picker" id="act-equipment-picker">
+            <div class="act-equipment-toolbar">
+              <div class="act-equipment-search">
+                <i class="ri-search-line"></i>
+                <input id="act-equipment-search" type="search" autocomplete="off" placeholder="Buscar equipo, código o marca..." aria-label="Buscar equipos">
+              </div>
+              <span id="act-equipment-counter" class="act-equipment-counter" aria-live="polite">0 seleccionados</span>
+            </div>
+            <div class="act-equipment-selected" id="act-equipment-selected" aria-live="polite">
+              <span class="act-equipment-empty">Aún no hay equipos seleccionados</span>
+            </div>
+            <div class="act-equipment-grid" id="act-equipment-grid" role="group" aria-label="Equipos disponibles"></div>
+            <div id="act-equipment-no-results" class="act-equipment-no-results" hidden>No encontramos equipos con esa búsqueda.</div>
+            <div class="act-equipment-native">{{ field }}</div>
+            <small>Haz clic en los equipos para agregarlos o quitarlos. La selección planifica el uso; no genera préstamos automáticos.</small>
+          </div>
+          {% else %}
+          {{ field }}
+          {% endif %}
+          {% for error in field.errors %}
+          <small class="act-error"><i class="ri-error-warning-line"></i> {{ error }}</small>
+          {% endfor %}
+        </div>
+        {% endfor %}
+
+        <div class="act-form-actions">
+          <button class="act-btn act-btn-primary" type="submit">
+            <i class="ri-save-3-line"></i> Guardar actividad
+          </button>
+          {% if editar %}
+          <a class="act-btn act-btn-ghost" href="{% url 'actividades' %}">Cancelar edición</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="act-panel act-list">
+    <div class="act-panel-head">
+      <h2><i class="ri-list-check-2"></i> Actividades registradas</h2>
+      <span class="act-count-pill">{{ actividades|length }} actividades</span>
+    </div>
+    <div class="act-table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Actividad</th>
+            <th>Tipo / lugar</th>
+            <th>Fecha y horario</th>
+            <th>Equipos necesarios</th>
+            <th>Responsable</th>
+            <th>Estado</th>
+            {% if puede_editar %}<th>Acciones</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in actividades %}
+          <tr>
+            <td data-label="Actividad">
+              <strong>{{ a.titulo }}</strong>
+              <small>{{ a.descripcion|truncatechars:90 }}</small>
+            </td>
+            <td data-label="Tipo / lugar">
+              {{ a.get_tipo_display }}
+              <small>{{ a.lugar }}</small>
+            </td>
+            <td data-label="Horario">
+              {{ a.inicio|date:"d/m/Y H:i" }}
+              <small>Hasta {{ a.fin|date:"d/m/Y H:i" }}</small>
+            </td>
+            <td data-label="Equipos">
+              <div class="act-devices-wrap">
+                {% for d in a.equipos.all %}
+                <span class="act-device">{{ d.nombre_dispositivo }}</span>
+                {% empty %}
+                <span class="act-muted">Sin equipos</span>
+                {% endfor %}
+              </div>
+            </td>
+            <td data-label="Responsable">{{ a.responsable }}</td>
+            <td data-label="Estado"><span class="act-status">{{ a.get_estado_display }}</span></td>
+            {% if puede_editar %}
+            <td data-label="Acciones">
+              <div class="act-actions-row">
+                <a class="act-action" href="?editar={{ a.pk }}#actividad-form">
+                  <i class="ri-edit-line"></i> Editar
+                </a>
+                <form method="post" action="{% url 'eliminar_actividad' a.pk %}"
+                      data-confirm="¿Deseas eliminar la actividad «{{ a.titulo }}»?"
+                      data-confirm-title="Eliminar actividad"
+                      data-confirm-ok="Sí, eliminar">
+                  {% csrf_token %}
+                  <button class="act-action danger" type="submit">
+                    <i class="ri-delete-bin-line"></i> Eliminar
+                  </button>
+                </form>
+              </div>
+            </td>
+            {% endif %}
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="act-empty">
+              <i class="ri-calendar-close-line"></i>
+              <p>Todavía no hay actividades programadas.</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 </section>
 {% endblock %}
+
 {% block extra_js %}<script>
 document.addEventListener('DOMContentLoaded', function () {
   const picker = document.getElementById('act-equipment-picker');
@@ -91,18 +251,45 @@ document.addEventListener('DOMContentLoaded', function () {
       render();
     }
   }
+
   const nodo = document.getElementById('calendario-actividades');
   if (!nodo || !window.FullCalendar) return;
+  const isMobile = window.innerWidth < 640;
   const calendar = new FullCalendar.Calendar(nodo, {
-    initialView: 'dayGridMonth', locale: 'es', height: 'auto', firstDay: 1,
-    headerToolbar: {left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,listMonth'},
-    buttonText: {today: 'Hoy', month: 'Mes', week: 'Semana', list: 'Agenda'},
+    initialView: isMobile ? 'listMonth' : 'dayGridMonth',
+    locale: 'es',
+    height: 'auto',
+    firstDay: 1,
+    headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,listMonth' },
+    buttonText: { today: 'Hoy', month: 'Mes', week: 'Semana', list: 'Agenda' },
     events: '{% url "api_actividades" %}{% if tipo_actual %}?tipo={{ tipo_actual }}{% endif %}',
-    eventClick: function(info) {
-      const e = info.event, p = e.extendedProps;
-      alert([e.title, p.tipo, 'Lugar: ' + p.lugar, 'Responsable: ' + p.responsable,
-        'Estado: ' + p.estado, 'Equipos: ' + (p.equipos.join(', ') || 'Ninguno'),
-        p.descripcion].filter(Boolean).join('\n'));
+    eventClick: function (info) {
+      const e = info.event;
+      const p = e.extendedProps || {};
+      const fmt = (d) => d ? d.toLocaleString('es-NI', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+      const estadoTxt = String(p.estado || 'Programada');
+      let tone = 'info';
+      if (estadoTxt.toLowerCase().includes('real') || estadoTxt.toLowerCase().includes('final')) tone = 'success';
+      else if (estadoTxt.toLowerCase().includes('canc')) tone = 'danger';
+
+      if (window.MDsUI && window.MDsUI.detailModal) {
+        window.MDsUI.detailModal({
+          icon: 'ri-calendar-event-line',
+          kicker: p.tipo || 'Actividad universitaria',
+          title: e.title,
+          status: estadoTxt,
+          statusLabel: 'Estado',
+          statusTone: tone,
+          items: [
+            { label: 'Lugar', value: p.lugar || '—', icon: 'ri-map-pin-line' },
+            { label: 'Responsable', value: p.responsable || '—', icon: 'ri-user-star-line' },
+            { label: 'Inicio', value: fmt(e.start), icon: 'ri-time-line' },
+            { label: 'Fin', value: fmt(e.end), icon: 'ri-history-line' },
+            { label: 'Equipos asignados', value: 'chips', chips: Array.isArray(p.equipos) ? p.equipos : [], emptyText: 'Sin equipos asignados', icon: 'ri-computer-line', full: true },
+            { label: 'Descripción', value: p.descripcion || 'Sin descripción adicional', icon: 'ri-file-text-line', full: true }
+          ]
+        });
+      }
     }
   });
   calendar.render();

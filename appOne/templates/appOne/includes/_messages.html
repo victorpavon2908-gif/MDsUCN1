@@ -1,0 +1,47 @@
+{% if messages %}
+  {% if inline_alerts %}
+  <div class="ui-alerts-stack" role="region" aria-label="Mensajes del sistema">
+    {% for message in messages %}
+      {% with tag=message.tags|default:"info" %}
+      <div class="ui-alert ui-alert--{% if 'error' in tag or 'danger' in tag %}error{% elif 'warning' in tag %}warning{% elif 'success' in tag %}success{% else %}info{% endif %}" role="alert">
+        <div class="ui-alert__icon">
+          <i class="{% if 'error' in tag or 'danger' in tag %}ri-error-warning-fill{% elif 'warning' in tag %}ri-alert-fill{% elif 'success' in tag %}ri-checkbox-circle-fill{% else %}ri-information-fill{% endif %}" aria-hidden="true"></i>
+        </div>
+        <div class="ui-alert__body">
+          <span class="ui-alert__title">
+            {% if 'error' in tag or 'danger' in tag %}Atención
+            {% elif 'warning' in tag %}Advertencia
+            {% elif 'success' in tag %}Éxito
+            {% else %}Información{% endif %}
+          </span>
+          <span class="ui-alert__text">{{ message }}</span>
+        </div>
+        <button type="button" class="ui-alert__close" data-dismiss-alert aria-label="Cerrar mensaje">
+          <i class="ri-close-line" aria-hidden="true"></i>
+        </button>
+      </div>
+      {% endwith %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div aria-hidden="true" hidden>
+    {% for message in messages %}
+      <span class="ui-toast-seed" data-tags="{{ message.tags|default:'info' }}" data-message="{{ message }}"></span>
+    {% endfor %}
+  </div>
+  <noscript>
+    <div class="messages-container">
+      <div class="ui-alerts-stack">
+        {% for message in messages %}
+          {% with tag=message.tags|default:"info" %}
+          <div class="ui-alert ui-alert--{% if 'error' in tag or 'danger' in tag %}error{% elif 'warning' in tag %}warning{% elif 'success' in tag %}success{% else %}info{% endif %}" role="alert">
+            <div class="ui-alert__icon"><i class="ri-information-fill"></i></div>
+            <div class="ui-alert__body"><span class="ui-alert__text">{{ message }}</span></div>
+          </div>
+          {% endwith %}
+        {% endfor %}
+      </div>
+    </div>
+  </noscript>
+  {% endif %}
+{% endif %}

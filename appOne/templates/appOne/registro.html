@@ -7,23 +7,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- Fuentes y Iconos -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="{% static 'appOne/css/registro.css' %}">
+    <link rel="stylesheet" href="{% static 'appOne/css/ui-system.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'appOne/css/registro.css' %}?v=4">
 </head>
 
-<body>
+<body class="auth-page">
 
     <div class="registro-wrapper">
-        <!-- Elementos de fondo flotantes para efecto moderno -->
-        <div class="blob-bg blob-1"></div>
-        <div class="blob-bg blob-2"></div>
-
         <div class="registro-container">
 
-            <!-- PANEL IZQUIERDO (Branding & Experience) -->
+            <!-- PANEL IZQUIERDO -->
             <div class="registro-left">
                 <div class="brand-content">
                     <div class="badge-tag">
@@ -38,7 +37,7 @@
                 </div>
             </div>
 
-            <!-- PANEL DERECHO (Formulario de Registro) -->
+            <!-- PANEL DERECHO -->
             <div class="registro-right">
                 <div class="registro-box">
 
@@ -46,6 +45,19 @@
                         <h2>Crear Cuenta</h2>
                         <p>Completa los datos para dar de alta tu perfil</p>
                     </div>
+
+                    {% include "appOne/includes/_messages.html" with inline_alerts=True %}
+
+                    {% if form.non_field_errors %}
+                    <div class="ui-alerts-stack">
+                        {% for err in form.non_field_errors %}
+                        <div class="ui-alert ui-alert--error" role="alert">
+                            <div class="ui-alert__icon"><i class="ri-error-warning-fill"></i></div>
+                            <div class="ui-alert__body"><span class="ui-alert__text">{{ err }}</span></div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
 
                     <form method="POST" class="registro-form">
                         {% csrf_token %}
@@ -72,36 +84,25 @@
         </div>
     </div>
 
-    <!-- JavaScript para alternar la visibilidad de la contraseña -->
+    <script src="{% static 'appOne/js/ui-system.js' %}?v=4"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            // Busca todos los inputs de contraseña renderizados por Django
             const passwordInputs = document.querySelectorAll('.form-grid input[type="password"]');
 
             passwordInputs.forEach(input => {
-                // Crea un contenedor envolvente relativo
                 const wrapper = document.createElement('div');
                 wrapper.classList.add('password-input-wrapper');
-                
-                // Inserta el contenedor antes del input y mete el input dentro
                 input.parentNode.insertBefore(wrapper, input);
                 wrapper.appendChild(input);
 
-                // Crea el botón/ícono de ojo
                 const toggleIcon = document.createElement('i');
                 toggleIcon.classList.add('ri-eye-off-line', 'toggle-password');
                 toggleIcon.setAttribute('title', 'Mostrar contraseña');
-                
-                // Agrega el ícono dentro del wrapper
                 wrapper.appendChild(toggleIcon);
 
-                // Evento click para alternar el tipo de input y el ícono
                 toggleIcon.addEventListener('click', function () {
                     const isPassword = input.getAttribute('type') === 'password';
-                    
                     input.setAttribute('type', isPassword ? 'text' : 'password');
-                    
-                    // Cambia la clase del ícono
                     this.classList.toggle('ri-eye-off-line', !isPassword);
                     this.classList.toggle('ri-eye-line', isPassword);
                     this.setAttribute('title', isPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');

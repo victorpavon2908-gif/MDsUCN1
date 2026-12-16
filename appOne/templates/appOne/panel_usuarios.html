@@ -1,9 +1,10 @@
 {% extends "appOne/dashboard.html" %}
 {% load static %}
 
+{% block title %}Gestión de Usuarios | MDsUCN{% endblock %}
+
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'appOne/css/usuario.css' %}">
-<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'appOne/css/usuario.css' %}?v=4">
 {% endblock %}
 
 {% block contenido %}
@@ -12,8 +13,9 @@
     <!-- HEADER / ENCABEZADO -->
     <header class="header-usuarios">
         <div class="header-title">
+            <span class="section-kicker"><i class="ri-shield-user-line"></i> ADMINISTRACIÓN</span>
             <h2>Gestión de Usuarios</h2>
-            <p class="subtitle">Administración de usuarios y permisos del sistema</p>
+            <p class="subtitle">Administración de cuentas institucionales, roles y permisos del sistema</p>
         </div>
         <div class="total-users">
             <i class="ri-user-line"></i> Total: <strong>{{ usuarios|length }}</strong>
@@ -26,8 +28,8 @@
 
             <div class="input-group">
                 <i class="ri-search-line"></i>
-                <input type="text" name="buscar" 
-                       placeholder="Buscar usuario..." 
+                <input type="text" name="buscar"
+                       placeholder="Buscar por nombre, correo o código..."
                        value="{{ request.GET.buscar|default:'' }}"
                        autocomplete="off">
             </div>
@@ -45,7 +47,7 @@
             <div class="select-group">
                 <i class="ri-checkbox-circle-line select-icon"></i>
                 <select name="estado">
-                    <option value="">Estado</option>
+                    <option value="">Todos los estados</option>
                     <option value="activo" {% if request.GET.estado == "activo" %}selected{% endif %}>Activo</option>
                     <option value="inactivo" {% if request.GET.estado == "inactivo" %}selected{% endif %}>Inactivo</option>
                 </select>
@@ -54,10 +56,10 @@
 
             <div class="filter-actions">
                 <button type="submit" class="btn-filtrar">
-                    <i class="ri-filter-line"></i> Filtrar
+                    <i class="ri-filter-3-line"></i> Filtrar
                 </button>
                 {% if request.GET.buscar or request.GET.rol or request.GET.estado %}
-                <a href="{% url 'panel_usuarios' %}" class="btn-limpiar" title="Limpiar filtros">
+                <a href="{% url 'panel_usuarios' %}" class="btn-limpiar" title="Limpiar filtros" aria-label="Limpiar filtros">
                     <i class="ri-refresh-line"></i>
                 </a>
                 {% endif %}
@@ -85,11 +87,13 @@
                 {% for u in usuarios %}
                 <tr>
 
-                    <td class="user-cell" data-label="Usuario">
-                        <div class="avatar">
-                            {{ u.nombre_completo|slice:":1"|upper }}
+                    <td data-label="Usuario">
+                        <div class="user-cell">
+                            <div class="avatar">
+                                {{ u.nombre_completo|slice:":1"|upper }}
+                            </div>
+                            <span class="user-name">{{ u.nombre_completo }}</span>
                         </div>
-                        <span class="user-name">{{ u.nombre_completo }}</span>
                     </td>
 
                     <td data-label="Correo">
@@ -116,21 +120,33 @@
 
                     <td data-label="Acciones" class="acciones text-right">
 
-                        <a href="{% url 'aprobar_usuario' u.id %}" class="btn success" data-tooltip="Aprobar">
+                        <a href="{% url 'aprobar_usuario' u.id %}" class="btn success" data-tooltip="Aprobar" aria-label="Aprobar usuario">
                             <i class="ri-check-line"></i>
                         </a>
 
-                        <a href="{% url 'rechazar_usuario' u.id %}" class="btn warning" data-tooltip="Rechazar">
+                        <a href="{% url 'rechazar_usuario' u.id %}"
+                           class="btn warning"
+                           data-tooltip="Inhabilitar"
+                           aria-label="Inhabilitar usuario"
+                           data-confirm="¿Deseas inhabilitar la cuenta de «{{ u.nombre_completo }}»?"
+                           data-confirm-title="Inhabilitar usuario"
+                           data-confirm-type="warning"
+                           data-confirm-ok="Sí, inhabilitar">
                             <i class="ri-close-line"></i>
                         </a>
 
-                        <a href="{% url 'admin_cambiar_contrasena' u.id %}" class="btn info" data-tooltip="Cambiar contraseña" title="Restablecer contraseña">
+                        <a href="{% url 'admin_cambiar_contrasena' u.id %}" class="btn info" data-tooltip="Restablecer contraseña" aria-label="Restablecer contraseña">
                             <i class="ri-lock-password-line"></i>
                         </a>
 
                         <a href="{% url 'eliminar_usuario' u.id %}"
-                           onclick="return confirm('¿Eliminar usuario?');"
-                           class="btn danger" data-tooltip="Eliminar">
+                           data-confirm="¿Estás seguro de eliminar permanentemente al usuario «{{ u.nombre_completo }}»?"
+                           data-confirm-title="Eliminar usuario"
+                           data-confirm-type="danger"
+                           data-confirm-ok="Sí, eliminar"
+                           class="btn danger"
+                           data-tooltip="Eliminar"
+                           aria-label="Eliminar usuario">
                             <i class="ri-delete-bin-6-line"></i>
                         </a>
 
@@ -140,7 +156,8 @@
                 {% empty %}
                 <tr>
                     <td colspan="6" class="no-data">
-                        No hay usuarios registrados
+                        <i class="ri-user-search-line"></i>
+                        <p>No hay usuarios que coincidan con los filtros.</p>
                     </td>
                 </tr>
                 {% endfor %}

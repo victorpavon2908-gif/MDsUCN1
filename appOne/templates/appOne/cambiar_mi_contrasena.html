@@ -2,24 +2,141 @@
 {% block title %}Mi contraseña | MDsUCN{% endblock %}
 {% block contenido %}
 <style>
-.pwd-wrap{max-width:670px;margin:25px auto;padding:28px;background:white;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 8px 28px rgba(15,23,42,.06)}
-.pwd-wrap h1{font-size:25px;margin:0 0 8px}.pwd-wrap p{color:#64748b;margin-bottom:23px}
-.pwd-form{display:grid;gap:16px}.pwd-field label{display:block;font-weight:700;margin-bottom:7px}.pwd-input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fafafa}
-.pwd-help{font-size:12px;color:#64748b}.pwd-error{color:#b91c1c;font-size:13px;margin:5px 0}.pwd-btn{background:#00894e;color:white;padding:12px 20px;border:0;border-radius:10px;cursor:pointer;font-weight:700}
-.pwd-back{margin-left:12px;text-decoration:none;color:#475569}.pwd-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.pwd-head i{font-size:30px;color:#059669}.pwd-form ul{padding-left:20px}.pwd-form li{margin-bottom:5px}
+.pwd-wrap {
+  max-width: 660px;
+  margin: 8px auto 24px;
+  padding: 28px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-color);
+  border-top: 4px solid var(--primary);
+  border-radius: 18px;
+  box-shadow: var(--shadow-md);
+}
+.pwd-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+.pwd-head-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--primary-light);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+.pwd-head h1 { font-size: 1.35rem; font-weight: 800; margin: 0 0 3px; color: var(--text-main); }
+.pwd-head p { color: var(--text-secondary); margin: 0; font-size: 0.88rem; }
+.pwd-form { display: grid; gap: 16px; }
+.pwd-field label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; color: var(--text-main); }
+.pwd-input-wrap { position: relative; }
+.pwd-input {
+  width: 100%;
+  padding: 11px 40px 11px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-input);
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  transition: var(--transition);
+}
+.pwd-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.pwd-eye {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 4px;
+}
+.pwd-help { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; }
+.pwd-help ul { padding-left: 18px; margin-top: 4px; }
+.pwd-help li { margin-bottom: 3px; }
+.pwd-error { color: var(--danger); font-size: 0.8rem; font-weight: 600; margin-top: 5px; display: flex; align-items: center; gap: 4px; }
+.pwd-actions { display: flex; gap: 10px; flex-wrap: wrap; padding-top: 8px; }
+@media (max-width: 600px) {
+  .pwd-wrap { padding: 20px 16px; }
+  .pwd-actions .ui-btn { width: 100%; }
+}
 </style>
+
 <div class="pwd-wrap">
-<div class="pwd-head"><i class="ri-lock-password-line"></i><div><h1>Cambiar mi contraseña</h1><p>Protege tu cuenta utilizando una contraseña segura.</p></div></div>
-<form class="pwd-form" method="post">{% csrf_token %}
-{% for field in form %}
-<div class="pwd-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
-{% for error in field.errors %}<div class="pwd-error">{{ error }}</div>{% endfor %}
-{% if field.help_text %}<div class="pwd-help">{{ field.help_text|safe }}</div>{% endif %}
+  <div class="pwd-head">
+    <div class="pwd-head-icon"><i class="ri-lock-password-line"></i></div>
+    <div>
+      <h1>Cambiar mi contraseña</h1>
+      <p>Protege tu cuenta institucional utilizando una contraseña segura.</p>
+    </div>
+  </div>
+
+  {% if form.non_field_errors %}
+  <div class="ui-alerts-stack">
+    {% for error in form.non_field_errors %}
+    <div class="ui-alert ui-alert--error" role="alert">
+      <div class="ui-alert__icon"><i class="ri-error-warning-fill"></i></div>
+      <div class="ui-alert__body"><span class="ui-alert__text">{{ error }}</span></div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <form class="pwd-form" method="post">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="pwd-field">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      <div class="pwd-input-wrap">
+        {{ field }}
+      </div>
+      {% for error in field.errors %}
+      <div class="pwd-error"><i class="ri-error-warning-line"></i> {{ error }}</div>
+      {% endfor %}
+      {% if field.help_text %}
+      <div class="pwd-help">{{ field.help_text|safe }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    <div class="pwd-actions">
+      <button type="submit" class="ui-btn ui-btn--primary">
+        <i class="ri-shield-check-line"></i> Actualizar contraseña
+      </button>
+      <a class="ui-btn ui-btn--ghost" href="{% url 'dashboardinicio' %}">Volver al inicio</a>
+    </div>
+  </form>
 </div>
-{% endfor %}
-{% for error in form.non_field_errors %}<p class="pwd-error">{{ error }}</p>{% endfor %}
-<div><button type="submit" class="pwd-btn"><i class="ri-shield-check-line"></i> Actualizar contraseña</button><a class="pwd-back" href="{% url 'dashboardinicio' %}">Volver al inicio</a></div>
-</form>
-</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.pwd-input-wrap input[type="password"]').forEach(input => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pwd-eye';
+    btn.setAttribute('aria-label', 'Mostrar contraseña');
+    btn.innerHTML = '<i class="ri-eye-off-line"></i>';
+    btn.addEventListener('click', () => {
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.innerHTML = show ? '<i class="ri-eye-line"></i>' : '<i class="ri-eye-off-line"></i>';
+    });
+    input.parentNode.appendChild(btn);
+  });
+});
+</script>
 {% endblock %}

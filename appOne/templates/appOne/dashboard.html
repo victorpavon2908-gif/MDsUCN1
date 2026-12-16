@@ -10,11 +10,12 @@
   <!-- Fuentes & Iconos -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
 
-  <!-- CSS Base -->
-  <link rel="stylesheet" href="{% static 'appOne/css/dashboard.css' %}">
+  <!-- Sistema de Diseño & CSS Base -->
+  <link rel="stylesheet" href="{% static 'appOne/css/ui-system.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'appOne/css/dashboard.css' %}?v=4">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   {% block extra_css %}{% endblock %}
@@ -28,14 +29,20 @@
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
       <div class="sidebar-header">
         <div class="brand">
           <img src="https://uploads.onecompiler.io/43nzu6ce2/43x2n985z/eslogan%20.png" alt="MDsUCN Logo" class="brand-logo">
-          <span class="brand-name">MDsUCN</span>
+          <div class="brand-text">
+            <span class="brand-name">MDsUCN</span>
+            <span class="brand-sub">Gestión de Equipos</span>
+          </div>
         </div>
-        <button class="toggle-sidebar-btn" id="toggleSidebar" aria-label="Toggle Sidebar">
+        <button class="toggle-sidebar-btn" id="toggleSidebar" aria-label="Colapsar barra lateral" title="Colapsar menú">
           <i class="ri-indent-decrease"></i>
+        </button>
+        <button class="mobile-close-sidebar" id="mobileCloseSidebar" aria-label="Cerrar menú">
+          <i class="ri-close-line"></i>
         </button>
       </div>
 
@@ -49,7 +56,7 @@
         </a>
 
         <a href="{% url 'listardispositivos' %}"
-          class="nav-item {% if request.resolver_match.url_name == 'listardispositivos' %}active{% endif %}">
+          class="nav-item {% if request.resolver_match.url_name == 'listardispositivos' or request.resolver_match.url_name == 'agregar_dispositivo' %}active{% endif %}">
           <i class="ri-computer-line"></i>
           <span>Dispositivos</span>
         </a>
@@ -64,7 +71,7 @@
         <div class="nav-section-title">ADMINISTRACIÓN</div>
 
         <a href="{% url 'panel_usuarios' %}"
-          class="nav-item {% if request.resolver_match.url_name == 'panel_usuarios' %}active{% endif %}">
+          class="nav-item {% if request.resolver_match.url_name == 'panel_usuarios' or request.resolver_match.url_name == 'admin_cambiar_contrasena' %}active{% endif %}">
           <i class="ri-user-settings-line"></i>
           <span>Usuarios</span>
         </a>
@@ -73,6 +80,15 @@
           class="nav-item {% if request.resolver_match.url_name == 'solicitudes_prestamos' %}active{% endif %}">
           <i class="ri-git-pull-request-line"></i>
           <span>Solicitudes</span>
+          {% if pendientes_count > 0 %}
+          <span class="nav-badge">{{ pendientes_count }}</span>
+          {% endif %}
+        </a>
+        {% else %}
+        <a href="{% url 'solicitudes_prestamos' %}"
+          class="nav-item {% if request.resolver_match.url_name == 'solicitudes_prestamos' %}active{% endif %}">
+          <i class="ri-git-pull-request-line"></i>
+          <span>Mis Solicitudes</span>
           {% if pendientes_count > 0 %}
           <span class="nav-badge">{{ pendientes_count }}</span>
           {% endif %}
@@ -87,11 +103,13 @@
           <span>Mi contraseña</span>
         </a>
 
+        {% if request.user.rol == "Admin" or request.user.is_superuser %}
         <a href="{% url 'reportes' %}"
           class="nav-item {% if request.resolver_match.url_name == 'reportes' %}active{% endif %}">
           <i class="ri-bar-chart-grouped-line"></i>
           <span>Reportes</span>
         </a>
+        {% endif %}
       </nav>
 
       <!-- BOTÓN DE CERRAR SESIÓN -->
@@ -116,6 +134,7 @@
             <i class="ri-menu-2-line"></i>
           </button>
           <div class="page-title">
+            <span class="page-title__dot" aria-hidden="true"></span>
             <span>Gestión Institucional</span>
           </div>
         </div>
@@ -123,16 +142,16 @@
         <div class="topbar-right">
 
           <!-- RELOJ NICARAGUA -->
-          <div class="clock-badge">
+          <div class="clock-badge" title="Hora local de Nicaragua">
             <i class="ri-time-line"></i>
             <span id="clock-nicaragua">00:00:00</span>
           </div>
 
           <!-- NOTIFICACIONES -->
           <div class="dropdown-wrapper">
-            <button class="icon-btn" id="notifBtn" aria-label="Notificaciones">
+            <button class="icon-btn" id="notifBtn" aria-label="Notificaciones" aria-expanded="false">
               <i class="ri-notification-3-line"></i>
-              {% if pendientes_count > 0 %}
+              {% if pendientes_count > 0 or usuarios_pendientes_admin %}
               <span class="badge-dot"></span>
               {% endif %}
             </button>
@@ -157,7 +176,7 @@
                       <div class="notif-info">
                         <strong>{{ p.usuario.nombre_completo }}</strong>
                         <p>Solicitó: <b>{{ p.dispositivo.nombre_dispositivo }}</b></p>
-                        <small class="text-muted">{{ p.fecha_solicitud|timesince }}</small>
+                        <small class="text-muted">Hace {{ p.fecha_solicitud|timesince }}</small>
                       </div>
                     </a>
                     {% endfor %}
@@ -212,7 +231,7 @@
           </div>
 
           <!-- PERFIL USUARIO -->
-          <div class="user-profile">
+          <a href="{% url 'cambiar_mi_contrasena' %}" class="user-profile" title="Mi contraseña">
             <div class="user-avatar">
               {% if request.user.nombre_completo %}
                 {{ request.user.nombre_completo|slice:":2"|upper }}
@@ -224,22 +243,13 @@
               <span class="user-name">{{ request.user.nombre_completo|default:request.user.username }}</span>
               <span class="user-role">{{ request.user.get_rol_display|default:request.user.rol }}</span>
             </div>
-          </div>
+          </a>
 
         </div>
       </header>
 
-      <!-- MENSAJES FLASH -->
-      {% if messages %}
-      <div class="messages-container">
-        {% for message in messages %}
-        <div class="alert alert-{{ message.tags }}">
-          <i class="{% if message.tags == 'error' %}ri-error-warning-line{% else %}ri-checkbox-circle-line{% endif %}"></i>
-          <span>{{ message }}</span>
-        </div>
-        {% endfor %}
-      </div>
-      {% endif %}
+      <!-- MENSAJES FLASH ESTANDARIZADOS -->
+      {% include "appOne/includes/_messages.html" %}
 
       <!-- CONTENIDO DINÁMICO -->
       <main class="content-body">
@@ -255,10 +265,10 @@
 
   </div>
 
-  <!-- SCRIPT BASE -->
+  <!-- SCRIPTS GLOBALES -->
+  <script src="{% static 'appOne/js/ui-system.js' %}?v=4"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      // 1. Reloj Nicaragua
       function actualizarHoraNicaragua() {
         const opciones = {
           timeZone: 'America/Managua',
@@ -274,10 +284,10 @@
       setInterval(actualizarHoraNicaragua, 1000);
       actualizarHoraNicaragua();
 
-      // 2. Control del Sidebar
       const sidebar = document.getElementById('sidebar');
       const toggleSidebarBtn = document.getElementById('toggleSidebar');
       const mobileToggleBtn = document.getElementById('mobileToggle');
+      const mobileCloseSidebar = document.getElementById('mobileCloseSidebar');
       const sidebarOverlay = document.getElementById('sidebarOverlay');
 
       if (localStorage.getItem('sidebar-collapsed') === 'true') {
@@ -287,32 +297,35 @@
       if (toggleSidebarBtn && sidebar) {
         toggleSidebarBtn.addEventListener('click', () => {
           sidebar.classList.toggle('collapsed');
-          const isCollapsed = sidebar.classList.contains('collapsed');
-          localStorage.setItem('sidebar-collapsed', isCollapsed);
+          localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
         });
       }
 
-      function toggleMobileSidebar() {
-        sidebar?.classList.toggle('mobile-open');
-        sidebarOverlay?.classList.toggle('show');
+      function setMobileSidebar(open) {
+        if (!sidebar || !sidebarOverlay) return;
+        sidebar.classList.toggle('mobile-open', open);
+        sidebarOverlay.classList.toggle('show', open);
+        document.body.style.overflow = open ? 'hidden' : '';
       }
 
-      if (mobileToggleBtn) mobileToggleBtn.addEventListener('click', toggleMobileSidebar);
-      if (sidebarOverlay) sidebarOverlay.addEventListener('click', toggleMobileSidebar);
+      if (mobileToggleBtn) mobileToggleBtn.addEventListener('click', () => setMobileSidebar(true));
+      if (mobileCloseSidebar) mobileCloseSidebar.addEventListener('click', () => setMobileSidebar(false));
+      if (sidebarOverlay) sidebarOverlay.addEventListener('click', () => setMobileSidebar(false));
 
-      // 3. Dropdown Notificaciones
       const notifBtn = document.getElementById('notifBtn');
       const notifDropdown = document.getElementById('notifDropdown');
 
       if (notifBtn && notifDropdown) {
         notifBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          notifDropdown.classList.toggle('show');
+          const isOpen = notifDropdown.classList.toggle('show');
+          notifBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         });
 
         document.addEventListener('click', (e) => {
-          if (!notifDropdown.contains(e.target)) {
+          if (!notifDropdown.contains(e.target) && !notifBtn.contains(e.target)) {
             notifDropdown.classList.remove('show');
+            notifBtn.setAttribute('aria-expanded', 'false');
           }
         });
       }

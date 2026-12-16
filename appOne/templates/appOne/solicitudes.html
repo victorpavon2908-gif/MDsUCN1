@@ -1,9 +1,10 @@
 {% extends "appOne/dashboard.html" %}
 {% load static %}
 
+{% block title %}Solicitudes de Préstamos | MDsUCN{% endblock %}
+
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'appOne/css/solicitudes.css' %}">
-<link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'appOne/css/solicitudes.css' %}?v=4">
 {% endblock %}
 
 {% block contenido %}
@@ -12,8 +13,9 @@
     <!-- HEADER -->
     <div class="header header-flex">
         <div>
+            <span class="section-kicker"><i class="ri-git-pull-request-line"></i> CONTROL DE PRÉSTAMOS</span>
             <h2>Solicitudes de Préstamos</h2>
-            <p>Gestiona los préstamos de dispositivos e historial de usuarios.</p>
+            <p>Gestiona los préstamos de dispositivos, aprobaciones, devoluciones e historial.</p>
         </div>
 
         {% if request.user.rol == "Admin" %}
@@ -26,7 +28,7 @@
     </div>
 
     <!-- FILTROS -->
-    <div class="filtros">
+    <div class="filtros" role="navigation" aria-label="Filtrar solicitudes por estado">
         <a href="?estado=todos" class="filtro {% if estado_actual == 'todos' or not estado_actual %}activo{% endif %}">Todos</a>
         <a href="?estado=pendiente" class="filtro {% if estado_actual == 'pendiente' %}activo{% endif %}">Pendientes</a>
         <a href="?estado=aprobado" class="filtro {% if estado_actual == 'aprobado' %}activo{% endif %}">Aprobados</a>
@@ -43,21 +45,27 @@
                     <th>Fecha</th>
                     <th>Horario</th>
                     <th>Estado</th>
-                    <th>Acciones</th>
+                    <th class="text-right">Acciones</th>
                 </tr>
             </thead>
 
             <tbody>
                 {% for p in prestamos %}
                 <tr>
-                    <td class="user-cell" data-label="Usuario">
-                        <div class="avatar">
-                            {{ p.usuario.nombre_completo|slice:":1" }}
+                    <td data-label="Usuario">
+                        <div class="user-cell">
+                            <div class="avatar">
+                                {{ p.usuario.nombre_completo|slice:":1"|upper }}
+                            </div>
+                            <span>{{ p.usuario.nombre_completo }}</span>
                         </div>
-                        <span>{{ p.usuario.nombre_completo }}</span>
                     </td>
 
-                    <td data-label="Dispositivo">{{ p.dispositivo.nombre_dispositivo }}</td>
+                    <td data-label="Dispositivo">
+                        <span class="device-pill">
+                            <i class="ri-macbook-line"></i> {{ p.dispositivo.nombre_dispositivo }}
+                        </span>
+                    </td>
                     <td data-label="Fecha">{{ p.fecha_uso|date:"d/m/Y" }}</td>
                     <td data-label="Horario">{{ p.hora_inicio|time:"H:i" }} - {{ p.hora_entrega|time:"H:i" }}</td>
 
@@ -69,7 +77,7 @@
 
                     <td class="acciones" data-label="Acciones">
                         <!-- BOTÓN VER DETALLES -->
-                        <button type="button" class="btn info" title="Ver Detalles"
+                        <button type="button" class="btn info" title="Ver Detalles" aria-label="Ver detalles"
                             onclick="abrirModalDetalles(
                                 '{{ p.usuario.nombre_completo|escapejs }}',
                                 '{{ p.usuario.email|default:''|escapejs }}',
@@ -89,16 +97,23 @@
 
                         {% if request.user.rol == "Admin" %}
                             {% if p.estado == "pendiente" %}
-                            <a href="{% url 'aprobar_prestamo' p.id %}" class="btn success" title="Aprobar">
+                            <a href="{% url 'aprobar_prestamo' p.id %}" class="btn success" title="Aprobar solicitud" aria-label="Aprobar">
                                 <i class="ri-check-line"></i>
                             </a>
 
-                            <a href="{% url 'rechazar_prestamo' p.id %}" class="btn danger" title="Rechazar">
+                            <a href="{% url 'rechazar_prestamo' p.id %}"
+                               class="btn danger"
+                               title="Rechazar solicitud"
+                               aria-label="Rechazar"
+                               data-confirm="¿Confirmas rechazar la solicitud de «{{ p.usuario.nombre_completo }}» para el equipo «{{ p.dispositivo.nombre_dispositivo }}»?"
+                               data-confirm-title="Rechazar solicitud"
+                               data-confirm-type="danger"
+                               data-confirm-ok="Sí, rechazar">
                                 <i class="ri-close-line"></i>
                             </a>
 
                             {% elif p.estado == "aprobado" %}
-                            <button type="button" class="btn warning" title="Devolver Dispositivo"
+                            <button type="button" class="btn warning" title="Registrar Devolución" aria-label="Registrar devolución"
                                 onclick="abrirModalDevolucion('{{ p.id }}', '{{ p.dispositivo.nombre_dispositivo|escapejs }}', '{{ p.usuario.nombre_completo|escapejs }}')">
                                 <i class="ri-refresh-line"></i>
                             </button>
@@ -110,7 +125,8 @@
                 {% empty %}
                 <tr>
                     <td colspan="6" class="no-data">
-                        No hay solicitudes registradas
+                        <i class="ri-inbox-2-line"></i>
+                        <p>No hay solicitudes registradas en esta vista.</p>
                     </td>
                 </tr>
                 {% endfor %}
@@ -120,14 +136,14 @@
 </div>
 
 <!-- ================= MODAL DETALLES DE SOLICITUD ================= -->
-<div id="modalDetalles" class="modal-overlay">
+<div id="modalDetalles" class="modal-overlay" role="dialog" aria-modal="true">
     <div class="modal-content modal-content-md">
         <div class="modal-header">
             <div>
                 <h3><i class="ri-information-line"></i> Detalles de la Solicitud</h3>
                 <p>Información completa del préstamo y trazabilidad de tiempos.</p>
             </div>
-            <button type="button" class="modal-close" onclick="cerrarModalDetalles()">
+            <button type="button" class="modal-close" onclick="cerrarModalDetalles()" aria-label="Cerrar">
                 <i class="ri-close-line"></i>
             </button>
         </div>
@@ -152,7 +168,7 @@
                         <span id="detEmail">—</span>
                     </div>
                     <div class="detalle-item full">
-                        <span class="det-label">¿Por qué lo tiene? (Motivo / Uso)</span>
+                        <span class="det-label">Motivo / Uso declarado</span>
                         <p id="detMotivo" class="det-box-text">—</p>
                     </div>
                 </div>
@@ -214,7 +230,7 @@
 </div>
 
 <!-- MODAL CONFIRMACIÓN OCULTAR HISTORIAL EN 'TODOS' -->
-<div id="modalBorrarHistorial" class="modal-overlay">
+<div id="modalBorrarHistorial" class="modal-overlay" role="dialog" aria-modal="true">
     <div class="modal-content modal-content-sm">
         <form action="{% url 'eliminar_historial_prestamos' %}" method="POST" class="modal-form-flex">
             {% csrf_token %}
@@ -223,15 +239,19 @@
                     <h3><i class="ri-eye-off-line"></i> ¿Limpiar vista de "Todos"?</h3>
                     <p>Ocultará los registros de esta pestaña.</p>
                 </div>
-                <button type="button" class="modal-close" onclick="cerrarModalBorrarHistorial()">
+                <button type="button" class="modal-close" onclick="cerrarModalBorrarHistorial()" aria-label="Cerrar">
                     <i class="ri-close-line"></i>
                 </button>
             </div>
 
             <div class="modal-body">
-                <p class="text-alert">
-                    Esta acción limpiará la vista general ("Todos"). Las solicitudes continuarán visibles en sus pestañas individuales (Pendientes, Aprobados y Devueltos).
-                </p>
+                <div class="ui-alert ui-alert--warning">
+                    <div class="ui-alert__icon"><i class="ri-alert-fill"></i></div>
+                    <div class="ui-alert__body">
+                        <span class="ui-alert__title">Acción reversible</span>
+                        <span class="ui-alert__text">Esta acción limpiará la vista general ("Todos"). Las solicitudes continuarán visibles en sus pestañas individuales (Pendientes, Aprobados y Devueltos).</span>
+                    </div>
+                </div>
             </div>
 
             <div class="modal-footer">
@@ -245,7 +265,7 @@
 </div>
 
 <!-- MODAL DE DEVOLUCIÓN -->
-<div id="modalDevolucion" class="modal-overlay">
+<div id="modalDevolucion" class="modal-overlay" role="dialog" aria-modal="true">
     <div class="modal-content">
         <form id="formDevolucion" action="" method="POST" class="modal-form-flex">
             {% csrf_token %}
@@ -254,7 +274,7 @@
                     <h3><i class="ri-box-3-line"></i> Devolución de Dispositivo</h3>
                     <p>Registra las condiciones del equipo al momento de la entrega.</p>
                 </div>
-                <button type="button" class="modal-close" onclick="cerrarModalDevolucion()">
+                <button type="button" class="modal-close" onclick="cerrarModalDevolucion()" aria-label="Cerrar">
                     <i class="ri-close-line"></i>
                 </button>
             </div>
@@ -274,9 +294,9 @@
                 <div class="form-group">
                     <label for="estado_dispositivo">Condición de Recepción <span class="required">*</span></label>
                     <select name="estado_dispositivo" id="estado_dispositivo" class="form-control" required>
-                        <option value="disponible" selected>🟢 En Buen Estado (Disponible)</option>
-                        <option value="mantenimiento">🟡 Requiere Mantenimiento</option>
-                        <option value="danado">🔴 Dañado / Con Fallas</option>
+                        <option value="disponible" selected>En buen estado (Disponible)</option>
+                        <option value="mantenimiento">Requiere mantenimiento</option>
+                        <option value="danado">Dañado / Con fallas</option>
                     </select>
                 </div>
 
@@ -300,7 +320,6 @@
 
 <!-- JAVASCRIPT -->
 <script>
-    // Modal Ver Detalles
     function abrirModalDetalles(usuario, email, dispositivo, codigo, marca, motivo, fSolicitud, fAprobacion, hInicio, hDevolucion, estado, observaciones) {
         document.getElementById('detUsuario').innerText = usuario;
         document.getElementById('detEmail').innerText = email || '—';
@@ -325,7 +344,6 @@
         document.getElementById('modalDetalles').classList.remove('active');
     }
 
-    // Modal Devolución
     function abrirModalDevolucion(id, dispositivo, usuario) {
         const modal = document.getElementById('modalDevolucion');
         const form = document.getElementById('formDevolucion');
@@ -343,7 +361,6 @@
         document.getElementById('modalDevolucion').classList.remove('active');
     }
 
-    // Modal Borrar Historial
     function abrirModalBorrarHistorial() {
         document.getElementById('modalBorrarHistorial').classList.add('active');
     }
@@ -352,16 +369,19 @@
         document.getElementById('modalBorrarHistorial').classList.remove('active');
     }
 
-    // Cerrar modales haciendo clic afuera
-    window.onclick = function (event) {
-        const modalDet = document.getElementById('modalDetalles');
-        const modalDev = document.getElementById('modalDevolucion');
-        const modalBorrar = document.getElementById('modalBorrarHistorial');
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            cerrarModalDetalles();
+            cerrarModalDevolucion();
+            cerrarModalBorrarHistorial();
+        }
+    });
 
-        if (event.target === modalDet) cerrarModalDetalles();
-        if (event.target === modalDev) cerrarModalDevolucion();
-        if (event.target === modalBorrar) cerrarModalBorrarHistorial();
-    }
+    window.addEventListener('click', (event) => {
+        if (event.target.id === 'modalDetalles') cerrarModalDetalles();
+        if (event.target.id === 'modalDevolucion') cerrarModalDevolucion();
+        if (event.target.id === 'modalBorrarHistorial') cerrarModalBorrarHistorial();
+    });
 </script>
 
 {% endblock %}
