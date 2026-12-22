@@ -5,7 +5,7 @@ from django.db.models import Q
 from appOne.models import Actividad, Prestamo
 
 ESTADOS_ACTIVIDAD_RESERVAN = ('planificada', 'en_curso')
-ESTADOS_PRESTAMO_RESERVAN = ('pendiente', 'aprobado')
+ESTADOS_PRESTAMO_RESERVAN = ('pendiente', 'aprobado', 'retirado')
 
 
 def actividades_en_rango(dispositivo_ids, inicio, fin, excluir_actividad=None):

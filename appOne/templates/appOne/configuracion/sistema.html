@@ -1,0 +1,80 @@
+<div class="settings-section-head">
+    <div>
+        <h2>Controles globales</h2>
+        <p>Estas opciones afectan el acceso y las operaciones de toda la plataforma.</p>
+    </div>
+    {% if configuracion.mantenimiento_activo %}
+    <span class="settings-status-pill"><i class="ri-alert-line"></i>Mantenimiento activo</span>
+    {% else %}
+    <span class="settings-status-pill is-off"><i class="ri-checkbox-circle-line"></i>Operación normal</span>
+    {% endif %}
+</div>
+
+<div class="settings-stack">
+    <section class="settings-card">
+        <div class="settings-card__title">
+            <span class="settings-card__icon"><i class="ri-global-line"></i></span>
+            <div><h3>Disponibilidad de servicios</h3><p>Activa o pausa funciones específicas sin afectar las demás.</p></div>
+        </div>
+        <form method="post" action="{% url 'config_sistema' %}" class="settings-form" data-config-ajax data-mantenimiento-activo="{{ configuracion.mantenimiento_activo|yesno:'true,false' }}">
+            {% csrf_token %}
+            {% for field in form %}
+                {% if field.field.widget.input_type == 'checkbox' %}
+                <div class="settings-check-row">
+                    <div>
+                        <label for="{{ field.id_for_label }}">{{ field }}<span>{{ field.label }}</span></label>
+                        {% if field.name == 'mantenimiento_activo' %}
+                        <small>Restringe el acceso al sistema a superusuarios. Usa este modo durante una ventana planificada.</small>
+                        {% elif field.name == 'registro_publico_activo' %}
+                        <small>Controla si las personas pueden solicitar una cuenta desde la página de registro.</small>
+                        {% elif field.name == 'solicitudes_prestamo_activas' %}
+                        <small>Impide crear nuevas solicitudes; no modifica solicitudes ya registradas.</small>
+                        {% elif field.name == 'actividades_activas' %}
+                        <small>Impide programar nuevas actividades; las existentes se conservan.</small>
+                        {% endif %}
+                    </div>
+                    {% for error in field.errors %}<span class="settings-form-error">{{ error }}</span>{% endfor %}
+                </div>
+                {% else %}
+                <div class="settings-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<span class="settings-form-error">{{ error }}</span>{% endfor %}
+                </div>
+                {% endif %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}<p class="settings-form-error">{{ error }}</p>{% endfor %}
+            <button class="settings-button settings-button--primary" type="submit"><i class="ri-save-line"></i>Guardar controles</button>
+        </form>
+    </section>
+
+    <section class="settings-card">
+        <div class="settings-card__title">
+            <span class="settings-card__icon"><i class="ri-information-line"></i></span>
+            <div><h3>Registro de cambios</h3><p>Los ajustes de esta sección quedan registrados en la bitácora de auditoría.</p></div>
+            <a class="settings-text-link" href="{% url 'bitacora_auditoria' %}">Ver bitácora completa <i class="ri-arrow-right-line"></i></a>
+        </div>
+        <p class="settings-inline-note">
+            {% if configuracion.actualizado_en %}
+                Última actualización: {{ configuracion.actualizado_en|date:"d/m/Y H:i" }}.
+            {% else %}
+                Aún no se han guardado cambios globales.
+            {% endif %}
+            Solo el superusuario puede modificar estos controles.
+        </p>
+        <div class="settings-audit-list">
+            {% for registro in auditoria_reciente %}
+            <article class="settings-audit-item">
+                <span class="settings-audit-item__icon"><i class="ri-history-line"></i></span>
+                <div>
+                    <strong>{{ registro.get_accion_display }} · {{ registro.tabla_afectada }}</strong>
+                    <p>{{ registro.detalles }}</p>
+                    <small>{{ registro.usuario.nombre_completo|default:"Sistema" }} · {{ registro.fecha_hora|date:"d/m/Y H:i" }}</small>
+                </div>
+            </article>
+            {% empty %}
+            <p class="settings-inline-note">Todavía no hay cambios de configuración registrados.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>

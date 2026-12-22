@@ -5,6 +5,126 @@
 (function (global) {
   'use strict';
 
+  const ICON_MAP = {
+    'ri-add-circle-line': 'circle-plus',
+    'ri-add-line': 'plus',
+    'ri-alert-fill': 'triangle-alert',
+    'ri-alert-line': 'triangle-alert',
+    'ri-arrow-down-s-line': 'chevron-down',
+    'ri-arrow-left-line': 'arrow-left',
+    'ri-arrow-right-line': 'arrow-right',
+    'ri-arrow-right-s-line': 'chevron-right',
+    'ri-arrow-right-up-line': 'arrow-up-right',
+    'ri-bar-chart-box-line': 'chart-column',
+    'ri-bar-chart-grouped-line': 'chart-no-axes-column-increasing',
+    'ri-barcode-line': 'barcode',
+    'ri-box-3-line': 'package',
+    'ri-calendar-2-line': 'calendar-days',
+    'ri-calendar-check-line': 'calendar-check',
+    'ri-calendar-close-line': 'calendar-x',
+    'ri-calendar-event-line': 'calendar-days',
+    'ri-calendar-line': 'calendar',
+    'ri-chat-1-line': 'message-square',
+    'ri-check-line': 'check',
+    'ri-checkbox-circle-fill': 'circle-check',
+    'ri-checkbox-circle-line': 'circle-check',
+    'ri-close-circle-line': 'circle-x',
+    'ri-close-line': 'x',
+    'ri-computer-line': 'laptop',
+    'ri-cpu-line': 'cpu',
+    'ri-dashboard-3-line': 'layout-dashboard',
+    'ri-database-2-line': 'database',
+    'ri-delete-bin-6-line': 'trash-2',
+    'ri-delete-bin-line': 'trash-2',
+    'ri-download-2-line': 'download',
+    'ri-download-cloud-2-line': 'cloud-download',
+    'ri-edit-box-line': 'square-pen',
+    'ri-edit-line': 'pencil',
+    'ri-error-warning-fill': 'circle-alert',
+    'ri-error-warning-line': 'circle-alert',
+    'ri-exchange-line': 'arrow-left-right',
+    'ri-eye-line': 'eye',
+    'ri-eye-off-line': 'eye-off',
+    'ri-file-list-3-line': 'file-stack',
+    'ri-file-text-line': 'file-text',
+    'ri-filter-3-line': 'list-filter',
+    'ri-folder-open-line': 'folder-open',
+    'ri-git-pull-request-line': 'git-pull-request',
+    'ri-group-line': 'users',
+    'ri-hand-coin-line': 'hand-coins',
+    'ri-hand-heart-line': 'hand-heart',
+    'ri-hard-drive-3-line': 'hard-drive',
+    'ri-history-line': 'history',
+    'ri-home-5-fill': 'house',
+    'ri-inbox-2-line': 'inbox',
+    'ri-inbox-line': 'inbox',
+    'ri-indent-decrease': 'panel-left-close',
+    'ri-information-fill': 'circle-info',
+    'ri-information-line': 'circle-info',
+    'ri-layout-grid-line': 'layout-grid',
+    'ri-list-check-2': 'list-check',
+    'ri-lock-password-line': 'lock-keyhole',
+    'ri-lock-line': 'lock',
+    'ri-logout-box-r-line': 'log-out',
+    'ri-macbook-line': 'laptop',
+    'ri-mail-check-line': 'mail-check',
+    'ri-mail-line': 'mail',
+    'ri-map-pin-line': 'map-pin',
+    'ri-menu-2-line': 'menu',
+    'ri-menu-line': 'menu',
+    'ri-notification-3-line': 'bell',
+    'ri-price-tag-3-line': 'tag',
+    'ri-printer-line': 'printer',
+    'ri-pulse-line': 'activity',
+    'ri-question-line': 'circle-help',
+    'ri-refresh-line': 'refresh-cw',
+    'ri-save-3-line': 'save',
+    'ri-save-line': 'save',
+    'ri-search-line': 'search',
+    'ri-send-plane-line': 'send',
+    'ri-settings-3-line': 'settings',
+    'ri-settings-4-fill': 'settings',
+    'ri-settings-5-fill': 'settings',
+    'ri-shield-check-line': 'shield-check',
+    'ri-shield-keyhole-line': 'shield-keyhole',
+    'ri-shield-user-line': 'shield-user',
+    'ri-shuffle-line': 'shuffle',
+    'ri-smartphone-line': 'smartphone',
+    'ri-time-line': 'clock',
+    'ri-tools-fill': 'wrench',
+    'ri-tools-line': 'wrench',
+    'ri-upload-cloud-2-line': 'cloud-upload',
+    'ri-upload-cloud-line': 'cloud-upload',
+    'ri-user-3-line': 'user',
+    'ri-user-line': 'user',
+    'ri-user-received-line': 'user-round-check',
+    'ri-user-search-line': 'user-round-search',
+    'ri-user-settings-line': 'user-cog',
+    'ri-user-add-line': 'user-plus',
+    'ri-user-shared-line': 'user-plus',
+    'ri-user-star-line': 'user-round',
+    'ri-arrow-go-back-line': 'undo-2',
+    'ri-code-s-slash-line': 'code-xml',
+    'ri-global-line': 'globe-2',
+    'ri-key-2-line': 'key-round',
+    'ri-links-line': 'link-2',
+    'ri-table-line': 'table'
+  };
+
+  function convertRemixIcons(root = document) {
+    if (!global.lucide) return;
+    root.querySelectorAll('i[class*="ri-"]').forEach((icon) => {
+      const remixClass = Array.from(icon.classList).find((name) => name.startsWith('ri-'));
+      if (!remixClass) return;
+      icon.classList.remove(remixClass);
+      icon.setAttribute('data-lucide', ICON_MAP[remixClass] || 'circle');
+      icon.setAttribute('aria-hidden', icon.getAttribute('aria-hidden') || 'true');
+    });
+    global.lucide.createIcons({
+      attrs: { 'stroke-width': 1.8 }
+    });
+  }
+
   const TYPE_META = {
     success: { title: 'Operación exitosa', icon: 'ri-checkbox-circle-fill' },
     error:   { title: 'Se produjo un error', icon: 'ri-error-warning-fill' },
@@ -431,6 +551,29 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    convertRemixIcons();
+    if (global.MutationObserver) {
+      let iconFrame = null;
+      const observer = new MutationObserver((mutations) => {
+        const needsIconRefresh = mutations.some((mutation) =>
+          Array.from(mutation.addedNodes).some((node) =>
+            node.nodeType === 1 &&
+            (node.matches?.('i[class*="ri-"], [class*="ri-"]') || node.querySelector?.('i[class*="ri-"], [class*="ri-"]'))
+          ) ||
+          (mutation.type === 'attributes' &&
+            mutation.target?.matches?.('i[class*="ri-"]'))
+        );
+        if (!needsIconRefresh) return;
+        if (iconFrame) cancelAnimationFrame(iconFrame);
+        iconFrame = requestAnimationFrame(() => convertRemixIcons());
+      });
+      observer.observe(document.documentElement, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['class']
+      });
+    }
     bindConfirmations();
     bindInlineAlerts();
     hydrateDjangoMessages();
@@ -441,6 +584,7 @@
     showInlineAlert,
     confirm: confirmDialog,
     detailModal,
-    normalizeType
+    normalizeType,
+    convertIcons: convertRemixIcons
   };
 })(window);

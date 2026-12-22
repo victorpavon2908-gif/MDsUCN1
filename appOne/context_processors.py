@@ -1,4 +1,5 @@
 from .models import Usuario, Prestamo, Notificacion
+from .permissions import tiene_permiso
 
 
 def notificaciones_globales(request):
@@ -21,21 +22,37 @@ def notificaciones_globales(request):
         usuario=user
     ).select_related('dispositivo').order_by('-fecha_solicitud')
 
-    # 3. Lógica de consultas según el rol
-    if user.rol == "Admin" or user.is_superuser:
+    puede_gestionar_prestamos = tiene_permiso(user, 'prestamos')
+    puede_gestionar_usuarios = tiene_permiso(user, 'usuarios')
+    puede_gestionar_inventario = tiene_permiso(user, 'inventario')
+    puede_gestionar_actividades = tiene_permiso(user, 'actividades')
+    puede_ver_reportes = tiene_permiso(user, 'reportes')
+
+    if puede_gestionar_prestamos:
         prestamos_pendientes_admin = Prestamo.objects.filter(
             estado=Prestamo.ESTADO_PENDIENTE
         ).select_related('usuario', 'dispositivo').order_by('-fecha_solicitud')
-        
-        usuarios_pendientes_admin = Usuario.objects.filter(
-            is_active=False
-        ).order_by('-date_joined')
-
-        pendientes_count = prestamos_pendientes_admin.count() + usuarios_pendientes_admin.count()
+        pendientes_prestamos_count = prestamos_pendientes_admin.count()
     else:
         prestamos_pendientes_admin = Prestamo.objects.none()
+        pendientes_prestamos_count = query_prestamos_propios.filter(
+            estado=Prestamo.ESTADO_PENDIENTE
+        ).count()
+
+    if puede_gestionar_usuarios:
+        usuarios_pendientes_admin = Usuario.objects.filter(
+            is_active=False,
+        ).order_by('-date_joined')
+        if not user.is_superuser:
+            usuarios_pendientes_admin = usuarios_pendientes_admin.exclude(
+                rol='Admin'
+            )
+        pendientes_usuarios_count = usuarios_pendientes_admin.count()
+    else:
         usuarios_pendientes_admin = Usuario.objects.none()
-        pendientes_count = query_prestamos_propios.filter(estado=Prestamo.ESTADO_PENDIENTE).count()
+        pendientes_usuarios_count = 0
+
+    pendientes_count = pendientes_prestamos_count + pendientes_usuarios_count
 
     return {
         # Colecciones para vistas y menús contextuales
@@ -47,4 +64,10 @@ def notificaciones_globales(request):
         # Contadores de alertas y badges
         'notificaciones_no_leidas_count': notificaciones_no_leidas_count,
         'pendientes_count': pendientes_count,
+        'puede_gestionar_usuarios': puede_gestionar_usuarios,
+        'puede_gestionar_inventario': puede_gestionar_inventario,
+        'puede_gestionar_prestamos': puede_gestionar_prestamos,
+        'puede_gestionar_actividades': puede_gestionar_actividades,
+        'puede_ver_reportes': puede_ver_reportes,
+        'es_superusuario': user.is_superuser,
     }

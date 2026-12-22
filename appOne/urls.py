@@ -1,6 +1,7 @@
-from django.urls import path
+from django.urls import path, reverse_lazy
 from . import views  # Importa las vistas del paquete views/
 from django.contrib.auth import views as auth_views
+from .forms import CorreoInstitucionalPasswordResetForm
 
 urlpatterns = [
     # =========================
@@ -28,6 +29,7 @@ urlpatterns = [
     path('actividades/', views.actividades, name='actividades'),
     path('actividades/eventos/', views.api_actividades, name='api_actividades'),
     path('actividades/eliminar/<int:pk>/', views.eliminar_actividad, name='eliminar_actividad'),
+    path('actividades/reemplazar-equipo/<int:pk>/', views.reemplazar_equipo_actividad, name='reemplazar_equipo_actividad'),
 
     # =========================
     # CONTRASEÑAS
@@ -39,6 +41,7 @@ urlpatterns = [
     # PANEL ADMIN & AUDITORÍA
     # =========================
     path('panel/usuarios/', views.panel_usuarios, name='panel_usuarios'),
+    path('panel/usuarios/crear/', views.crear_usuario, name='crear_usuario'),
     path('panel/usuarios/aprobar/<int:id>/', views.aprobar_usuario, name='aprobar_usuario'),
     path('panel/usuarios/rechazar/<int:id>/', views.rechazar_usuario, name='rechazar_usuario'),
     path('panel/configuracion/', views.panel_config, name='configuracion'),
@@ -60,8 +63,10 @@ urlpatterns = [
     path('prestamos/crear/', views.crear_prestamo, name='crear_prestamo'),
     path('prestamo/modal/<int:id>/', views.modal_prestamo, name="modal_prestamo"),
     path('prestamos/aprobar/<int:id>/', views.aprobar_prestamo, name='aprobar_prestamo'),
+    path('prestamos/retirar/<int:id>/', views.retirar_prestamo, name='retirar_prestamo'),
     path('devolver_prestamo/<int:id>/', views.devolver_prestamo, name='devolver_prestamo'),
     path('prestamos/rechazar/<int:id>/', views.rechazar_prestamo, name='rechazar_prestamo'),
+    path('prestamos/reemplazar/<int:id>/', views.reemplazar_prestamo, name='reemplazar_prestamo'),
     path('eliminar-historial/', views.eliminar_historial_prestamos, name='eliminar_historial_prestamos'),
     path('restaurar-historial/', views.restaurar_historial_todos, name='restaurar_historial_todos'),
     path('reportes/', views.reportes, name='reportes'),
@@ -73,6 +78,10 @@ urlpatterns = [
     path("configuracion/perfil/", views.config_perfil, name="config_perfil"),
     path("configuracion/seguridad/", views.config_seguridad, name="config_seguridad"),
     path("configuracion/database/", views.config_database, name="config_database"),
+    path("configuracion/sistema/", views.config_sistema, name="config_sistema"),
+    path("configuracion/administradores/", views.config_administradores, name="config_administradores"),
+    path("configuracion/mantenimiento/", views.config_mantenimiento, name="config_mantenimiento"),
+    path("configuracion/estadisticas/", views.config_estadisticas, name="config_estadisticas"),
 
     # =========================
     # PASSWORD RESET (MODAL INTEGRADO)
@@ -80,10 +89,11 @@ urlpatterns = [
     path(
         'reset_password/',
         auth_views.PasswordResetView.as_view(
-            template_name='appOne/login.html',
+            form_class=CorreoInstitucionalPasswordResetForm,
+            template_name='appOne/password_reset_form.html',
             email_template_name='appOne/password_reset_email.html',
             subject_template_name='appOne/password_reset_subject.txt',
-            success_url='/reset_password_sent/'
+            success_url=reverse_lazy('password_reset_done'),
         ),
         name='reset_password'
     ),
@@ -97,14 +107,14 @@ urlpatterns = [
     path(
         'reset/<uidb64>/<token>/',
         auth_views.PasswordResetConfirmView.as_view(
-            template_name='appOne/password_reset_confirm.html'
+            template_name='appOne/password_reset_confirm.html',
         ),
         name='password_reset_confirm'
     ),
     path(
         'reset_password_complete/',
         auth_views.PasswordResetCompleteView.as_view(
-            template_name='appOne/password_reset_complete.html'
+            template_name='appOne/password_reset_complete.html',
         ),
         name='password_reset_complete'
     ),

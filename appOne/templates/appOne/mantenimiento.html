@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mantenimiento | MDsUCN</title>
+    <style>
+        :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172b4d; background: #f3f6fa; }
+        body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; }
+        main { max-width: 560px; padding: 40px; border: 1px solid #e2e8f0; border-radius: 20px; background: white; box-shadow: 0 20px 60px #172b4d14; text-align: center; }
+        h1 { margin: 0 0 12px; font-size: 1.8rem; }
+        p { color: #52647a; line-height: 1.7; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Estamos realizando mantenimiento</h1>
+        <p>{{ mensaje_mantenimiento }}</p>
+        {% if request.user.is_authenticated %}
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Cerrar sesión</button>
+        </form>
+        {% endif %}
+    </main>
+</body>
+</html>

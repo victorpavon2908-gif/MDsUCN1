@@ -20,6 +20,9 @@
         <div class="total-users">
             <i class="ri-user-line"></i> Total: <strong>{{ usuarios|length }}</strong>
         </div>
+        <a href="{% url 'crear_usuario' %}" class="btn-filtrar">
+            <i class="ri-user-add-line"></i> Crear usuario
+        </a>
     </header>
 
     <!-- BARRA DE FILTROS -->
@@ -38,8 +41,9 @@
                 <i class="ri-shield-user-line select-icon"></i>
                 <select name="rol">
                     <option value="">Todos los roles</option>
-                    <option value="Admin" {% if request.GET.rol == "Admin" %}selected{% endif %}>Admin</option>
-                    <option value="Usuario" {% if request.GET.rol == "Usuario" %}selected{% endif %}>Usuario</option>
+                    {% if es_superusuario %}<option value="Admin" {% if request.GET.rol == "Admin" %}selected{% endif %}>Admin</option>{% endif %}
+                    <option value="Docente" {% if request.GET.rol == "Docente" %}selected{% endif %}>Docente</option>
+                    <option value="Administrativo" {% if request.GET.rol == "Administrativo" %}selected{% endif %}>Administrativo</option>
                 </select>
                 <i class="ri-arrow-down-s-line arrow-icon"></i>
             </div>
@@ -120,35 +124,44 @@
 
                     <td data-label="Acciones" class="acciones text-right">
 
-                        <a href="{% url 'aprobar_usuario' u.id %}" class="btn success" data-tooltip="Aprobar" aria-label="Aprobar usuario">
-                            <i class="ri-check-line"></i>
-                        </a>
+                        {% if not u.is_superuser %}
+                        <form method="post" action="{% url 'aprobar_usuario' u.id %}" class="inline-action-form">
+                            {% csrf_token %}
+                            <button type="submit" class="btn success" data-tooltip="Aprobar" aria-label="Aprobar usuario">
+                                <i class="ri-check-line"></i>
+                            </button>
+                        </form>
 
-                        <a href="{% url 'rechazar_usuario' u.id %}"
-                           class="btn warning"
-                           data-tooltip="Inhabilitar"
-                           aria-label="Inhabilitar usuario"
-                           data-confirm="¿Deseas inhabilitar la cuenta de «{{ u.nombre_completo }}»?"
-                           data-confirm-title="Inhabilitar usuario"
-                           data-confirm-type="warning"
-                           data-confirm-ok="Sí, inhabilitar">
-                            <i class="ri-close-line"></i>
-                        </a>
+                        <form method="post" action="{% url 'rechazar_usuario' u.id %}"
+                              class="inline-action-form"
+                              data-confirm="¿Deseas inhabilitar la cuenta de «{{ u.nombre_completo }}»?"
+                              data-confirm-title="Inhabilitar usuario"
+                              data-confirm-type="warning"
+                              data-confirm-ok="Sí, inhabilitar">
+                            {% csrf_token %}
+                            <button type="submit" class="btn warning" data-tooltip="Inhabilitar" aria-label="Inhabilitar usuario">
+                                <i class="ri-close-line"></i>
+                            </button>
+                        </form>
 
                         <a href="{% url 'admin_cambiar_contrasena' u.id %}" class="btn info" data-tooltip="Restablecer contraseña" aria-label="Restablecer contraseña">
                             <i class="ri-lock-password-line"></i>
                         </a>
 
-                        <a href="{% url 'eliminar_usuario' u.id %}"
-                           data-confirm="¿Estás seguro de eliminar permanentemente al usuario «{{ u.nombre_completo }}»?"
-                           data-confirm-title="Eliminar usuario"
-                           data-confirm-type="danger"
-                           data-confirm-ok="Sí, eliminar"
-                           class="btn danger"
-                           data-tooltip="Eliminar"
-                           aria-label="Eliminar usuario">
-                            <i class="ri-delete-bin-6-line"></i>
-                        </a>
+                        <form method="post" action="{% url 'eliminar_usuario' u.id %}"
+                              class="inline-action-form"
+                              data-confirm="¿Estás seguro de eliminar permanentemente al usuario «{{ u.nombre_completo }}»?"
+                              data-confirm-title="Eliminar usuario"
+                              data-confirm-type="danger"
+                              data-confirm-ok="Sí, eliminar">
+                            {% csrf_token %}
+                            <button type="submit" class="btn danger" data-tooltip="Eliminar" aria-label="Eliminar usuario">
+                                <i class="ri-delete-bin-6-line"></i>
+                            </button>
+                        </form>
+                        {% else %}
+                        <span class="estado activo">Superusuario protegido</span>
+                        {% endif %}
 
                     </td>
 

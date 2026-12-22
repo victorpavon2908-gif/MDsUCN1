@@ -1,210 +1,42 @@
-{% load static %}
-
-<div class="perfil">
-
-    <!-- ================= HEADER PERFIL ================= -->
-    <div class="perfil-header">
-        <div class="foto">
-            {% if request.user.foto %}
-                <img src="{{ request.user.foto.url }}" alt="Foto de perfil">
-            {% else %}
-                <img src="{% static 'appOne/img/user.png' %}" alt="Foto por defecto">
-            {% endif %}
-        </div>
-
-        <div>
-            <h2>{{ request.user.get_full_name|default:request.user.username }}</h2>
-            <span class="badge badge-success">
-                {{ request.user.rol }}
-            </span>
-            <p>{{ request.user.email }}</p>
-        </div>
+<div class="settings-section-head">
+    <div>
+        <h2>Mi perfil</h2>
+        <p>Mantén actualizados tus datos personales y el correo asociado a tu cuenta.</p>
     </div>
-
-    <!-- Contenedor de Alertas Dinámicas (AJAX) -->
-    <div id="alertContainer" class="ui-alerts-stack" hidden style="margin-top: 15px;"></div>
-
-    <!-- ================= INFORMACIÓN PERSONAL ================= -->
-    <div class="card">
-        <h2>Información Personal</h2>
-
-        <form method="POST" action="{% url 'config_perfil' %}" id="formPerfil">
-            {% csrf_token %}
-
-            <div class="row">
-                <div class="form-group">
-                    <label for="first_name">Nombre</label>
-                    <input 
-                        type="text"
-                        class="form-control"
-                        id="first_name"
-                        name="first_name"
-                        value="{{ request.user.first_name }}"
-                        required>
-                </div>
-
-                <div class="form-group">
-                    <label for="last_name">Apellido</label>
-                    <input 
-                        type="text"
-                        class="form-control"
-                        id="last_name"
-                        name="last_name"
-                        value="{{ request.user.last_name }}"
-                        required>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="form-group">
-                    <label>Usuario</label>
-                    <input 
-                        type="text"
-                        class="form-control"
-                        value="{{ request.user.username }}"
-                        readonly disabled>
-                </div>
-
-                <div class="form-group">
-                    <label for="email">Correo electrónico</label>
-                    <input 
-                        type="email"
-                        class="form-control"
-                        id="email"
-                        name="email"
-                        value="{{ request.user.email }}"
-                        required>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="form-group">
-                    <label>Rol</label>
-                    <input 
-                        type="text"
-                        class="form-control"
-                        value="{{ request.user.rol }}"
-                        readonly disabled>
-                </div>
-
-                <div class="form-group">
-                    <label>Fecha de Registro</label>
-                    <input 
-                        type="text"
-                        class="form-control"
-                        value="{{ request.user.date_joined|date:'d/m/Y' }}"
-                        readonly disabled>
-                </div>
-            </div>
-
-            <button type="submit" class="btn btn-primary">
-                Guardar Cambios
-            </button>
-        </form>
-    </div>
-
-    <br>
-
-    <!-- ================= CAMBIO DE CONTRASEÑA ================= -->
-    <div class="card">
-        <h2>Seguridad</h2>
-
-        <form method="POST" action="{% url 'config_seguridad' %}" id="formCambiarPassword">
-            {% csrf_token %}
-
-            <div class="form-group">
-                <label for="id_old_password">Contraseña actual <span style="color:red;">*</span></label>
-                <input 
-                    type="password"
-                    class="form-control"
-                    id="id_old_password"
-                    name="old_password"
-                    placeholder="Escriba su contraseña actual"
-                    required>
-            </div>
-
-            <div class="row">
-                <div class="form-group">
-                    <label for="id_new_password1">Nueva contraseña <span style="color:red;">*</span></label>
-                    <input 
-                        type="password"
-                        class="form-control"
-                        id="id_new_password1"
-                        name="new_password1"
-                        placeholder="Mínimo 8 caracteres"
-                        required>
-                </div>
-
-                <div class="form-group">
-                    <label for="id_new_password2">Confirmar nueva contraseña <span style="color:red;">*</span></label>
-                    <input 
-                        type="password"
-                        class="form-control"
-                        id="id_new_password2"
-                        name="new_password2"
-                        placeholder="Repita la nueva contraseña"
-                        required>
-                </div>
-            </div>
-
-            <button type="submit" class="btn btn-warning">
-                Cambiar contraseña
-            </button>
-        </form>
-    </div>
-
 </div>
 
-<!-- ================= MANEJO AJAX PARA AMBOS FORMULARIOS ================= -->
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-    
-    // Función genérica para enviar formularios vía AJAX
-    function enviarFormularioAjax(formId, successMessage) {
-        const form = document.getElementById(formId);
-        if (!form) return;
+<div class="settings-grid">
+    <section class="settings-card">
+        <div class="settings-card__title">
+            <span class="settings-card__icon"><i class="ri-user-settings-line"></i></span>
+            <div><h3>Información personal</h3><p>Los cambios se guardan en tu cuenta institucional.</p></div>
+        </div>
+        <form method="post" action="{% url 'config_perfil' %}" class="settings-form" data-config-ajax>
+            {% csrf_token %}
+            <div class="settings-field">
+                <label for="nombre_completo">Nombre completo</label>
+                <input type="text" id="nombre_completo" name="nombre_completo" maxlength="150" value="{{ request.user.nombre_completo }}" autocomplete="name" required>
+            </div>
+            <div class="settings-field">
+                <label for="email">Correo institucional</label>
+                <input type="email" id="email" name="email" value="{{ request.user.correo_institucional }}" autocomplete="email" required>
+            </div>
+            <div class="settings-field">
+                <span class="settings-label">Código de usuario</span>
+                <input type="text" value="{{ request.user.codigo }}" disabled>
+            </div>
+            <button class="settings-button settings-button--primary" type="submit"><i class="ri-save-line"></i>Guardar perfil</button>
+        </form>
+    </section>
 
-        form.addEventListener("submit", function(e) {
-            e.preventDefault();
-
-            const formData = new FormData(form);
-            const actionUrl = form.getAttribute("action");
-
-            fetch(actionUrl, {
-                method: "POST",
-                body: formData,
-                headers: {
-                    "X-Requested-With": "XMLHttpRequest"
-                }
-            })
-            .then(response => response.json().then(data => ({ status: response.status, body: data })))
-            .then(res => {
-                if (res.body.success) {
-                    mostrarMensaje("success", res.body.message || successMessage);
-                    if (formId === "formCambiarPassword") form.reset();
-                } else {
-                    mostrarMensaje("error", res.body.message || "Ocurrió un error inesperado.");
-                }
-            })
-            .catch(err => {
-                mostrarMensaje("error", "Error de conexión con el servidor.");
-            });
-        });
-    }
-
-    function mostrarMensaje(tipo, mensaje) {
-        const alertBox = document.getElementById("alertContainer");
-        if (window.MDsUI && window.MDsUI.showInlineAlert) {
-            window.MDsUI.showInlineAlert(alertBox, mensaje, tipo);
-            window.MDsUI.toast({ type: tipo, message: mensaje });
-        } else if (alertBox) {
-            alertBox.textContent = mensaje;
-            alertBox.hidden = false;
-        }
-    }
-
-    // Inicializar listeners
-    enviarFormularioAjax("formPerfil", "Perfil actualizado correctamente.");
-    enviarFormularioAjax("formCambiarPassword", "Contraseña cambiada con éxito.");
-});
-</script>
+    <aside class="settings-card">
+        <div class="settings-card__title">
+            <span class="settings-card__icon"><i class="ri-shield-check-line"></i></span>
+            <div><h3>Datos de la cuenta</h3><p>Información de identificación y acceso.</p></div>
+        </div>
+        <div class="settings-field"><span class="settings-label">Nombre de usuario</span><strong>{{ request.user.username }}</strong></div>
+        <div class="settings-field"><span class="settings-label">Tipo de cuenta</span><strong>{{ request.user.get_rol_display|default:request.user.rol }}</strong></div>
+        <div class="settings-field"><span class="settings-label">Cuenta creada</span><strong>{{ request.user.date_joined|date:"d/m/Y" }}</strong></div>
+        <p class="settings-inline-note">Para cambiar tu contraseña, abre la sección Seguridad del menú.</p>
+    </aside>
+</div>

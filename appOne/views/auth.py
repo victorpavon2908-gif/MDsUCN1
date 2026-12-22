@@ -3,19 +3,31 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.db.models import Q
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from appOne.forms import RegistroForm
-from appOne.models import Usuario, BitacoraAuditoria, Notificacion
+from appOne.models import ConfiguracionSistema, Usuario, BitacoraAuditoria, Notificacion
+from appOne.permissions import tiene_permiso
 from .utils import registrar_auditoria
 
-# Importación condicional de django-ratelimit para evitar fallos si no está instalado
-try:
-    from django_ratelimit.decorators import ratelimit
-except ImportError:
-    def ratelimit(*args, **kwargs):
-        def decorator(func):
-            return func
-        return decorator
+from django_ratelimit.decorators import ratelimit
+
+
+def _login_redirect(request):
+    next_url = request.POST.get('next') or request.GET.get('next')
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return redirect(next_url)
+    return redirect('dashboardinicio')
+
+
+def _render_login(request):
+    return render(request, "appOne/login.html", {
+        'next_url': request.POST.get('next') or request.GET.get('next', ''),
+    })
 
 
 # ============================
@@ -25,15 +37,15 @@ except ImportError:
 @ratelimit(key='ip', rate='5/m', method='POST', block=True)
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect('dashboardinicio')
+        return _login_redirect(request)
 
     if request.method == "POST":
         correo = request.POST.get("username", "").strip()
-        password = request.POST.get("password", "").strip()
+        password = request.POST.get("password", "")
 
         if not correo or not password:
             messages.error(request, "Por favor ingrese su correo institucional y contraseña.")
-            return render(request, "appOne/login.html")
+            return _render_login(request)
 
         user = authenticate(request, correo_institucional=correo, password=password)
 
@@ -43,7 +55,7 @@ def login_view(request):
                     request, 
                     "Tu cuenta está registrada pero aún pendiente de aprobación por el administrador."
                 )
-                return render(request, "appOne/login.html")
+                return _render_login(request)
 
             login(request, user)
             registrar_auditoria(
@@ -54,11 +66,11 @@ def login_view(request):
                 "Inicio de sesión exitoso"
             )
             messages.success(request, f"¡Bienvenido de nuevo, {user.nombre_completo}!")
-            return redirect('dashboardinicio')
+            return _login_redirect(request)
         else:
             messages.error(request, "Usuario o contraseña incorrectos.")
 
-    return render(request, "appOne/login.html")
+    return _render_login(request)
 
 
 @require_POST
@@ -82,6 +94,11 @@ def logout_view(request):
 def registro(request):
     if request.user.is_authenticated:
         return redirect('dashboardinicio')
+    if ConfiguracionSistema.objects.filter(
+        pk=1, registro_publico_activo=False
+    ).exists():
+        messages.error(request, 'El registro público está deshabilitado. Solicita una cuenta a la administración.')
+        return redirect('login')
 
     if request.method == 'POST':
         form = RegistroForm(request.POST)
@@ -99,7 +116,13 @@ def registro(request):
             )
 
             # Notificar a los administradores
-            admins = Usuario.objects.filter(Q(rol="Admin") | Q(is_superuser=True), is_active=True)
+            admins = [
+                admin for admin in Usuario.objects.filter(
+                    Q(rol="Admin") | Q(is_superuser=True),
+                    is_active=True,
+                )
+                if admin.is_superuser or tiene_permiso(admin, 'usuarios')
+            ]
             for admin in admins:
                 Notificacion.objects.create(
                     usuario=admin,

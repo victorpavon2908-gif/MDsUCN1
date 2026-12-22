@@ -1,7 +1,8 @@
-from datetime import time, date
+from datetime import datetime, time
 from django.contrib.auth.models import AbstractUser, BaseUserManager
-from django.db import models
+from django.db import models, transaction
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 
 # ============================
@@ -107,6 +108,38 @@ class Dispositivo(models.Model):
     def __str__(self):
         return f"{self.nombre_dispositivo} ({self.codigo_inventario}) - {self.get_estado_display()}"
 
+    @transaction.atomic
+    def save(self, *args, **kwargs):
+        estado_anterior = None
+        if self.pk:
+            estado_anterior = type(self).objects.filter(pk=self.pk).values_list('estado', flat=True).first()
+
+        super().save(*args, **kwargs)
+
+        if (
+            estado_anterior
+            and estado_anterior != self.estado
+            and self.estado in ('mantenimiento', 'danado')
+        ):
+            from appOne.reservas_seguras import (
+                marcar_reservas_para_reasignacion,
+                retirar_equipos_de_actividades,
+            )
+
+            motivo = (
+                f"El equipo fue marcado como {self.get_estado_display()} "
+                "y no puede utilizarse hasta que vuelva a estar disponible."
+            )
+            marcar_reservas_para_reasignacion(self, motivo)
+            retirar_equipos_de_actividades(self, motivo)
+        elif (
+            estado_anterior in ('mantenimiento', 'danado')
+            and self.estado == self.ESTADO_DISPONIBLE
+        ):
+            from appOne.reservas_seguras import restaurar_reservas_dispositivo
+
+            restaurar_reservas_dispositivo(self)
+
 
 # ============================
 #          PRÉSTAMOS
@@ -116,25 +149,27 @@ class Prestamo(models.Model):
 
     ESTADO_PENDIENTE = 'pendiente'
     ESTADO_APROBADO = 'aprobado'
+    ESTADO_RETIRADO = 'retirado'
     ESTADO_RECHAZADO = 'rechazado'
     ESTADO_DEVUELTO = 'devuelto'
 
     ESTADO_CHOICES = [
-        (ESTADO_PENDIENTE, 'Pendiente'),
-        (ESTADO_APROBADO, 'Aprobado'),
+        (ESTADO_PENDIENTE, 'Pendiente de aprobación'),
+        (ESTADO_APROBADO, 'Pendiente de retirar'),
+        (ESTADO_RETIRADO, 'Pendiente de devolución'),
         (ESTADO_RECHAZADO, 'Rechazado'),
         (ESTADO_DEVUELTO, 'Devuelto'),
     ]
 
     usuario = models.ForeignKey(
         Usuario,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="prestamos"
     )
 
     dispositivo = models.ForeignKey(
         Dispositivo,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="prestamos"
     )
 
@@ -151,6 +186,8 @@ class Prestamo(models.Model):
     )
 
     fecha_solicitud = models.DateTimeField(auto_now_add=True, db_index=True)
+    fecha_aprobacion = models.DateTimeField(blank=True, null=True)
+    fecha_retiro = models.DateTimeField(blank=True, null=True)
 
     fecha_devolucion_real = models.DateTimeField(
         blank=True, 
@@ -162,6 +199,16 @@ class Prestamo(models.Model):
         null=True,
         help_text="Estado físico en que se recibe el equipo (daños, accesorios faltantes, etc.)"
     )
+    motivo_rechazo = models.TextField(
+        blank=True,
+        default='',
+        help_text='Motivo registrado al rechazar una solicitud.'
+    )
+    motivo_reasignacion = models.TextField(
+        blank=True,
+        default='',
+        help_text='Aviso de indisponibilidad que requiere asignar otro equipo.'
+    )
 
     class Meta:
         verbose_name = 'Préstamo'
@@ -171,7 +218,7 @@ class Prestamo(models.Model):
         super().clean()
 
         # 1. Validar que la fecha de uso no sea pasada
-        if self.fecha_uso and self.fecha_uso < date.today():
+        if self.fecha_uso and self.fecha_uso < timezone.localdate():
             raise ValidationError({'fecha_uso': "No es posible programar un préstamo para una fecha pasada."})
 
         # 2. Validar que la hora de entrega sea posterior a la de inicio
@@ -191,13 +238,47 @@ class Prestamo(models.Model):
         # 4. Validar disponibilidad del estado físico del dispositivo
         if self.dispositivo_id and self.dispositivo.estado in [Dispositivo.ESTADO_MANTENIMIENTO, Dispositivo.ESTADO_DANADO]:
             raise ValidationError({'dispositivo': f"El equipo no está disponible ({self.dispositivo.get_estado_display()})."})
+        if self.dispositivo_id and MantenimientoEquipo.objects.filter(
+            dispositivo_id=self.dispositivo_id,
+            estado__in=[
+                MantenimientoEquipo.ESTADO_PENDIENTE,
+                MantenimientoEquipo.ESTADO_EN_CURSO,
+            ],
+        ).exists():
+            raise ValidationError({'dispositivo': 'El equipo tiene una orden de mantenimiento abierta.'})
 
         # 5. Validar traslape/solapamiento de horario
         if self.dispositivo_id and self.fecha_uso and self.hora_inicio and self.hora_entrega:
+            if self.hora_entrega > self.hora_inicio:
+                desde = timezone.make_aware(
+                    datetime.combine(self.fecha_uso, self.hora_inicio),
+                    timezone.get_current_timezone(),
+                )
+                hasta = timezone.make_aware(
+                    datetime.combine(self.fecha_uso, self.hora_entrega),
+                    timezone.get_current_timezone(),
+                )
+                from appOne.disponibilidad import actividades_en_rango
+
+                actividad_conflictiva = actividades_en_rango(
+                    [self.dispositivo_id], desde, hasta
+                ).first()
+                if actividad_conflictiva:
+                    raise ValidationError({
+                        'dispositivo': (
+                            f"El equipo ya está asignado a la actividad "
+                            f"«{actividad_conflictiva.titulo}» en ese horario."
+                        )
+                    })
+
             prestamos_conflictivos = Prestamo.objects.filter(
                 dispositivo=self.dispositivo,
                 fecha_uso=self.fecha_uso,
-                estado__in=[self.ESTADO_APROBADO, self.ESTADO_PENDIENTE],
+                estado__in=[
+                    self.ESTADO_PENDIENTE,
+                    self.ESTADO_APROBADO,
+                    self.ESTADO_RETIRADO,
+                ],
                 hora_inicio__lt=self.hora_entrega,
                 hora_entrega__gt=self.hora_inicio
             ).exclude(pk=self.pk)
@@ -318,3 +399,119 @@ class Actividad(models.Model):
 
     def __str__(self):
         return self.titulo
+
+
+class PermisosAdministrador(models.Model):
+    usuario = models.OneToOneField(
+        Usuario,
+        on_delete=models.CASCADE,
+        related_name='permisos_administrador',
+    )
+    gestionar_usuarios = models.BooleanField(default=False)
+    gestionar_inventario = models.BooleanField(default=False)
+    gestionar_prestamos = models.BooleanField(default=False)
+    gestionar_actividades = models.BooleanField(default=False)
+    ver_reportes = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = 'Permiso de administrador'
+        verbose_name_plural = 'Permisos de administradores'
+
+
+class ConfiguracionSistema(models.Model):
+    mantenimiento_activo = models.BooleanField(default=False)
+    mensaje_mantenimiento = models.CharField(
+        max_length=300,
+        default='El sistema está temporalmente en mantenimiento. Intenta nuevamente más tarde.',
+    )
+    registro_publico_activo = models.BooleanField(default=True)
+    solicitudes_prestamo_activas = models.BooleanField(default=True)
+    actividades_activas = models.BooleanField(default=True)
+    actualizado_en = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Configuración del sistema'
+        verbose_name_plural = 'Configuración del sistema'
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+
+class MantenimientoEquipo(models.Model):
+    ESTADO_PENDIENTE = 'pendiente'
+    ESTADO_EN_CURSO = 'en_curso'
+    ESTADO_COMPLETADO = 'completado'
+    ESTADO_CANCELADO = 'cancelado'
+
+    ESTADOS = [
+        (ESTADO_PENDIENTE, 'Pendiente'),
+        (ESTADO_EN_CURSO, 'En curso'),
+        (ESTADO_COMPLETADO, 'Completado'),
+        (ESTADO_CANCELADO, 'Cancelado'),
+    ]
+
+    dispositivo = models.ForeignKey(
+        Dispositivo,
+        on_delete=models.PROTECT,
+        related_name='mantenimientos',
+    )
+    descripcion = models.TextField()
+    estado = models.CharField(max_length=12, choices=ESTADOS, default=ESTADO_PENDIENTE)
+    creado_por = models.ForeignKey(
+        Usuario,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='mantenimientos_reportados',
+    )
+    asignado_a = models.ForeignKey(
+        Usuario,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='mantenimientos_asignados',
+    )
+    creado_en = models.DateTimeField(auto_now_add=True)
+    actualizado_en = models.DateTimeField(auto_now=True)
+    cerrado_en = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-creado_en']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['dispositivo'],
+                condition=models.Q(estado__in=['pendiente', 'en_curso']),
+                name='uq_equipo_mantenimiento_abierto',
+            ),
+        ]
+        verbose_name = 'Mantenimiento de equipo'
+        verbose_name_plural = 'Mantenimientos de equipos'
+
+    def __str__(self):
+        return f'{self.dispositivo.codigo_inventario} · {self.get_estado_display()}'
+
+
+class EquipoRetiradoActividad(models.Model):
+    actividad = models.ForeignKey(
+        Actividad,
+        on_delete=models.CASCADE,
+        related_name='equipos_por_reasignar',
+    )
+    equipo_retirado = models.ForeignKey(
+        Dispositivo,
+        on_delete=models.PROTECT,
+        related_name='reasignaciones_actividad',
+    )
+    motivo = models.TextField()
+    creado_en = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['creado_en']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['actividad', 'equipo_retirado'],
+                name='uq_equipo_retirado_actividad',
+            ),
+        ]
+        verbose_name = 'Equipo pendiente de reasignación'
+        verbose_name_plural = 'Equipos pendientes de reasignación'

@@ -6,27 +6,27 @@
   color-scheme: light;
 
   /* Tipografía limpia y moderna */
-  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Paleta Institucional UCN + Contraste Moderno */
-  --primary: #019446;
-  --primary-deep: #017a39;
+  --primary: #009447;
+  --primary-deep: #006b3c;
   --primary-hover: #017a39;
   --primary-light: #e8f8ef;
   --primary-soft: rgba(1, 148, 70, 0.12);
 
-  --secondary: #15509c;
-  --secondary-hover: #0f3e7a;
-  --secondary-light: #eef4ff;
+  --secondary: #174b7a;
+  --secondary-hover: #103c63;
+  --secondary-light: #edf5fb;
 
-  --ink-dark: #111318;
-  --ink-dark-hover: #1f242d;
+  --ink-dark: #11243a;
+  --ink-dark-hover: #183754;
 
-  --gold: #cba14b;
-  --gold-dark: #a67c2e;
-  --gold-light: #fef8e7;
+  --gold: #c6a15b;
+  --gold-dark: #9a772f;
+  --gold-light: #fbf7ed;
 
   /* Estados Semánticos */
   --success: #059669;
@@ -48,9 +48,9 @@
   --info-border: #bae6fd;
 
   /* Superficies SaaS Limpias */
-  --bg-app: #f5f6fa;
-  --bg-main: #f8f9fc;
-  --bg: #f8f9fc;
+  --bg-app: #f4f7f5;
+  --bg-main: #f7f9f8;
+  --bg: #f7f9f8;
   --bg-elevated: #ffffff;
   --bg-glass: rgba(255, 255, 255, 0.88);
   --bg-input: #ffffff;
@@ -89,6 +89,23 @@
   --shadow-hover: 0 14px 28px -10px rgba(17, 24, 39, 0.1);
 
   --transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-lucide],
+svg.lucide {
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+  stroke-width: 1.8;
+}
+
+i[data-lucide] {
+  width: 1em;
+  height: 1em;
+  align-items: center;
+  justify-content: center;
 }
 
 h1, h2, h3, h4 {
@@ -349,4 +366,101 @@ body.auth-page .ui-toast-container { top: 20px; }
   .ui-confirm-actions .ui-btn { width: 100%; }
   .ui-detail-grid { grid-template-columns: 1fr; }
   .ui-detail-header, .ui-detail-body, .ui-detail-footer { padding-left: 16px; padding-right: 16px; }
+}
+
+/* ==========================================================================
+   UCN COMPONENT STANDARD - PROFESSIONAL PRODUCT LANGUAGE
+   ========================================================================== */
+
+:root {
+  --ucn-green: #009447;
+  --ucn-green-deep: #006b3c;
+  --ucn-blue: #174b7a;
+  --ucn-navy: #11243a;
+  --ucn-gold: #c6a15b;
+  --radius-control: 10px;
+  --radius-panel: 16px;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+textarea,
+select {
+  border-radius: var(--radius-control) !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):focus,
+textarea:focus,
+select:focus {
+  border-color: var(--ucn-green) !important;
+  box-shadow: 0 0 0 3px rgba(0, 148, 71, 0.10) !important;
+  outline: none;
+}
+
+button,
+.btn,
+.btn-action,
+.ui-btn,
+.act-btn,
+.hero-cta,
+.btn-login,
+.btn-registro {
+  border-radius: var(--radius-control) !important;
+  font-family: var(--font-display) !important;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(0, 148, 71, 0.16);
+  outline-offset: 2px;
+}
+
+.content-card,
+.grafico,
+.auditoria-section,
+.stat-card,
+.card,
+.card-pro,
+.act-panel,
+.solicitudes-container .table-wrapper,
+.panel-config,
+.table-container {
+  border-radius: var(--radius-panel) !important;
+  box-shadow: 0 4px 18px rgba(17, 36, 58, 0.055) !important;
+}
+
+.header,
+.header-reportes,
+.header-pagina,
+.act-header {
+  margin-bottom: 18px !important;
+}
+
+.section-kicker,
+.welcome-kicker,
+.act-kicker {
+  color: var(--ucn-green) !important;
+  letter-spacing: 0.09em;
+}
+
+.welcome-kicker {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+.table-dashboard th,
+.table-reportes th,
+.custom-table th {
+  background: #f2f5f3;
+  color: #647168;
+  border-bottom-color: #dde5df;
+}
+
+.table-dashboard tbody tr:hover,
+.table-reportes tbody tr:hover,
+.custom-table tbody tr:hover {
+  background: #f8fbf9;
 }

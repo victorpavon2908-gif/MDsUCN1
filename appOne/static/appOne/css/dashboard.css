@@ -6,11 +6,7 @@
 
 body {
   font-family: var(--font-sans, 'Inter', sans-serif);
-  background:
-    radial-gradient(circle at 82% 8%, rgba(168, 85, 247, 0.06) 0%, transparent 36%),
-    radial-gradient(circle at 38% 12%, rgba(251, 191, 36, 0.06) 0%, transparent 35%),
-    radial-gradient(circle at 90% 85%, rgba(1, 148, 70, 0.05) 0%, transparent 35%),
-    var(--bg-app);
+  background: var(--bg-app);
   color: var(--text-main);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -38,7 +34,7 @@ body {
 /* Sidebar Matte Dark SaaS */
 .sidebar {
   width: var(--sidebar-width);
-  background: #111318;
+  background: #11243a;
   border-right: 1px solid rgba(255, 255, 255, 0.06);
   display: flex;
   flex-direction: column;
@@ -99,11 +95,11 @@ body {
 
 .nav-item.active {
   background: #ffffff;
-  color: #111318;
+  color: var(--ucn-navy);
   font-weight: 700;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
 }
-.nav-item.active i { color: var(--primary); }
+.nav-item.active i { color: var(--ucn-green); }
 
 .nav-badge {
   margin-left: auto;
@@ -154,7 +150,7 @@ body {
 
 .topbar {
   height: var(--topbar-height);
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-color);
@@ -292,7 +288,7 @@ body {
 .text-red { color: var(--danger); }
 
 .messages-container { padding: 16px 28px 0; }
-.content-body { padding: 26px 28px; flex: 1; min-width: 0; }
+.content-body { padding: 18px 22px 22px; flex: 1; min-width: 0; }
 
 .app-footer {
   padding: 16px 28px; border-top: 1px solid var(--border-color);

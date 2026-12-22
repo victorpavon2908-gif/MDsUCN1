@@ -94,18 +94,28 @@
                             <tr>
                                 <td><strong>{{ slot.rango }}</strong></td>
                                 <td>
-                                    {% if slot.ocupado %}
+                                    {% if slot.reserva and puede_ver_detalle_reservas %}
                                     <span class="ui-pill {% if slot.reserva.estado == 'aprobado' %}ui-pill--success{% elif slot.reserva.estado == 'pendiente' %}ui-pill--warning{% else %}ui-pill--info{% endif %}">
                                         {{ slot.reserva.get_estado_display }}
                                     </span>
+                                    {% elif slot.reserva %}
+                                    <span class="ui-pill ui-pill--info">Reservado</span>
+                                    {% elif slot.actividad %}
+                                    <span class="ui-pill ui-pill--info">Actividad</span>
                                     {% else %}
                                     <span class="slot-free"><i class="ri-checkbox-circle-fill"></i> Disponible</span>
                                     {% endif %}
                                 </td>
                                 <td>
-                                    {% if slot.ocupado %}
+                                    {% if slot.reserva and puede_ver_detalle_reservas %}
                                     <strong>{{ slot.reserva.usuario.nombre_completo }}</strong>
                                     <small class="slot-hours">({{ slot.reserva.hora_inicio|time:"H:i" }} - {{ slot.reserva.hora_entrega|time:"H:i" }})</small>
+                                    {% elif slot.reserva %}
+                                    <strong>Horario reservado</strong>
+                                    <small class="slot-hours">({{ slot.reserva.hora_inicio|time:"H:i" }} - {{ slot.reserva.hora_entrega|time:"H:i" }})</small>
+                                    {% elif slot.actividad %}
+                                    <strong>{{ slot.actividad.titulo }}</strong>
+                                    <small class="slot-hours">({{ slot.actividad.inicio|time:"H:i" }} - {{ slot.actividad.fin|time:"H:i" }})</small>
                                     {% else %}
                                     <span class="slot-none">— Libre —</span>
                                     {% endif %}
@@ -170,7 +180,7 @@
                     <button type="button" class="btn-cancelar" onclick="cerrarModalPrestamo()">
                         Cancelar
                     </button>
-                    <button type="submit" class="btn-guardar" {% if not fecha_seleccionada %}disabled title="Selecciona primero una fecha"{% endif %}>
+                    <button type="submit" class="btn-guardar" {% if not fecha_seleccionada or not solicitudes_activas %}disabled title="{% if not solicitudes_activas %}Las solicitudes están deshabilitadas{% else %}Selecciona primero una fecha{% endif %}"{% endif %}>
                         <i class="ri-send-plane-line"></i> Enviar solicitud
                     </button>
                 </div>

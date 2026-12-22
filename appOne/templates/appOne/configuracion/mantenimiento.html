@@ -1,0 +1,79 @@
+<div class="settings-section-head">
+    <div>
+        <h2>Mantenimiento de equipos</h2>
+        <p>Registra órdenes, asigna responsables y da seguimiento al estado de cada equipo.</p>
+    </div>
+</div>
+
+<div class="settings-grid settings-grid--three">
+    <article class="settings-card settings-stat"><div><span class="settings-stat__label">Pendientes</span><div class="settings-stat__value">{{ ordenes_abiertas }}</div></div><i class="ri-time-line settings-stat__icon"></i></article>
+    <article class="settings-card settings-stat"><div><span class="settings-stat__label">En curso</span><div class="settings-stat__value">{{ ordenes_en_curso }}</div></div><i class="ri-tools-line settings-stat__icon"></i></article>
+    <article class="settings-card settings-stat"><div><span class="settings-stat__label">Completados</span><div class="settings-stat__value">{{ ordenes_completadas }}</div></div><i class="ri-checkbox-circle-line settings-stat__icon"></i></article>
+</div>
+
+<section class="settings-card settings-maintenance-create">
+    <div class="settings-card__title">
+        <span class="settings-card__icon"><i class="ri-tools-line"></i></span>
+        <div><h3>Abrir orden de mantenimiento</h3><p>El equipo queda fuera de disponibilidad hasta completar la orden.</p></div>
+    </div>
+    <form method="post" action="{% url 'config_mantenimiento' %}" class="settings-form settings-form--horizontal" data-config-ajax>
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="crear">
+        {% for field in form_crear %}
+        <div class="settings-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<span class="settings-form-error">{{ error }}</span>{% endfor %}
+        </div>
+        {% endfor %}
+        {% for error in form_crear.non_field_errors %}<p class="settings-form-error">{{ error }}</p>{% endfor %}
+        <button class="settings-button settings-button--primary" type="submit"><i class="ri-add-line"></i>Registrar orden</button>
+    </form>
+</section>
+
+<section class="settings-card settings-maintenance-history">
+    <div class="settings-card__title">
+        <span class="settings-card__icon"><i class="ri-history-line"></i></span>
+        <div><h3>Órdenes registradas</h3><p>Las órdenes cerradas se conservan como historial.</p></div>
+    </div>
+    <div class="settings-table-wrap">
+        <table class="settings-table">
+            <thead>
+                <tr><th>Equipo</th><th>Descripción</th><th>Estado</th><th>Responsable</th><th>Actualización</th><th>Gestión</th></tr>
+            </thead>
+            <tbody>
+                {% for registro, form in mantenimientos %}
+                <tr>
+                    <td><strong>{{ registro.dispositivo.nombre_dispositivo }}</strong><br><small>{{ registro.dispositivo.codigo_inventario }}</small></td>
+                    <td>{{ registro.descripcion }}</td>
+                    <td><span class="settings-order-status settings-order-status--{{ registro.estado }}">{{ registro.get_estado_display }}</span></td>
+                    <td>{{ registro.asignado_a.nombre_completo|default:"Sin asignar" }}</td>
+                    <td>{{ registro.actualizado_en|date:"d/m/Y H:i" }}</td>
+                    <td class="settings-maintenance-action">
+                        {% if registro.estado == 'pendiente' or registro.estado == 'en_curso' %}
+                        <form method="post" action="{% url 'config_mantenimiento' %}" class="settings-form" data-config-ajax>
+                            {% csrf_token %}
+                            <input type="hidden" name="accion" value="actualizar">
+                            <input type="hidden" name="mantenimiento_id" value="{{ registro.pk }}">
+                            {% for field in form %}
+                            <div class="settings-field">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}<span class="settings-form-error">{{ error }}</span>{% endfor %}
+                            </div>
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}<span class="settings-form-error">{{ error }}</span>{% endfor %}
+                            <button class="settings-button settings-button--primary" type="submit">Guardar</button>
+                        </form>
+                        {% else %}
+                        <small>Cerrado {{ registro.cerrado_en|date:"d/m/Y H:i" }}</small>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="settings-table-empty">No hay órdenes registradas todavía.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>

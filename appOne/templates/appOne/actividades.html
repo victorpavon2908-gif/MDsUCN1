@@ -11,7 +11,7 @@
     <div>
       <span class="act-kicker"><i class="ri-calendar-event-line"></i> GESTIÓN INSTITUCIONAL</span>
       <h1>Actividades universitarias</h1>
-      <p>Planifica eventos dentro y fuera del campus, fechas, responsables y equipos necesarios.</p>
+      <p>Eventos, responsables y recursos del campus.</p>
     </div>
     {% if puede_editar %}
     <a class="act-btn act-btn-primary" href="#actividad-form">
@@ -25,6 +25,48 @@
     <a class="{% if tipo_actual == 'interna' %}selected{% endif %}" href="?tipo=interna">Dentro de la universidad</a>
     <a class="{% if tipo_actual == 'externa' %}selected{% endif %}" href="?tipo=externa">Fuera de la universidad</a>
   </div>
+
+  {% if pendientes_reasignacion %}
+  <section class="act-panel">
+    <div class="act-panel-head">
+      <h2><i class="ri-shuffle-line"></i> Equipos por reasignar</h2>
+      <span class="act-count-pill">{{ pendientes_reasignacion|length }} pendientes</span>
+    </div>
+    <div class="act-table-scroll">
+      <table>
+        <thead><tr><th>Actividad</th><th>Equipo retirado</th><th>Motivo</th><th>Equipo compatible disponible</th><th>Confirmación</th></tr></thead>
+        <tbody>
+          {% for reasignacion, candidatos in pendientes_reasignacion %}
+          <tr>
+            <td>{{ reasignacion.actividad.titulo }}</td>
+            <td>{{ reasignacion.equipo_retirado.nombre_dispositivo }} · {{ reasignacion.equipo_retirado.codigo_inventario }}</td>
+            <td>{{ reasignacion.motivo }}</td>
+            {% if candidatos %}
+            <td>
+              <form method="post" action="{% url 'reemplazar_equipo_actividad' reasignacion.pk %}">
+                {% csrf_token %}
+                <select name="equipo_id" required aria-label="Equipo de reemplazo">
+                  <option value="">Seleccionar equipo...</option>
+                  {% for equipo in candidatos %}
+                  <option value="{{ equipo.pk }}">{{ equipo.nombre_dispositivo }} · {{ equipo.codigo_inventario }}</option>
+                  {% endfor %}
+                </select>
+            </td>
+            <td>
+                <label><input type="checkbox" name="confirmar_compatibilidad" required> Confirmo compatibilidad</label>
+                <button class="act-btn act-btn-primary" type="submit">Asignar reemplazo</button>
+              </form>
+            </td>
+            {% else %}
+            <td colspan="2"><span class="act-muted">Sin equipos compatibles disponibles ahora</span></td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
 
   <div class="act-layout {% if not puede_editar %}act-layout--full{% endif %}">
     <div class="act-panel">
@@ -82,6 +124,12 @@
             <div id="act-equipment-no-results" class="act-equipment-no-results" hidden>No encontramos equipos con esa búsqueda.</div>
             <div class="act-equipment-native">{{ field }}</div>
             <small>Haz clic en los equipos para agregarlos o quitarlos. La selección planifica el uso; no genera préstamos automáticos.</small>
+            {% if editar and editar.equipos_por_reasignar.all %}
+            <label class="act-reassignment-confirmation">
+              <input type="checkbox" name="confirmar_compatibilidad_reasignacion">
+              Confirmo que el equipo agregado es compatible con esta actividad.
+            </label>
+            {% endif %}
           </div>
           {% else %}
           {{ field }}
@@ -146,6 +194,9 @@
                 <span class="act-muted">Sin equipos</span>
                 {% endfor %}
               </div>
+              {% if a.equipos_por_reasignar.all %}
+              <small class="act-error">Hay equipos pendientes de sustitución.</small>
+              {% endif %}
             </td>
             <td data-label="Responsable">{{ a.responsable }}</td>
             <td data-label="Estado"><span class="act-status">{{ a.get_estado_display }}</span></td>

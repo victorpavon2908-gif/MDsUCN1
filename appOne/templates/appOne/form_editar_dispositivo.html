@@ -52,6 +52,10 @@
                     <i class="fa-solid fa-list-check"></i> {{ form.estado.label }}
                 </label>
                 {{ form.estado }}
+                <div id="estadoAdvertencia" class="estado-advertencia" hidden>
+                    <i class="ri-alert-fill"></i>
+                    <span>Al guardar, las reservas futuras y actividades activas relacionadas quedarán canceladas o retiradas.</span>
+                </div>
                 {% if form.estado.errors %}
                     <span class="error-msg">{{ form.estado.errors.0 }}</span>
                 {% endif %}
@@ -129,3 +133,18 @@
     </form>
 
 </div>
+
+<script>
+    (function () {
+        const estado = document.querySelector('[name="estado"]');
+        const advertencia = document.getElementById('estadoAdvertencia');
+        if (!estado || !advertencia) return;
+
+        function actualizarAdvertencia() {
+            advertencia.hidden = !['mantenimiento', 'danado'].includes(estado.value);
+        }
+
+        estado.addEventListener('change', actualizarAdvertencia);
+        actualizarAdvertencia();
+    })();
+</script>

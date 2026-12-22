@@ -1,237 +1,123 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
     <title>Configuración | MDsUCN</title>
-
-    <link rel="stylesheet" href="{% static 'appOne/css/ui-system.css' %}?v=4">
-    <link rel="stylesheet" href="{% static 'appOne/css/panel_config.css' %}">
-
-    <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
-    <script src="{% static 'appOne/js/ui-system.js' %}?v=4" defer></script>
-
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'appOne/css/ui-system.css' %}?v=6">
+    <link rel="stylesheet" href="{% static 'appOne/css/ucn-studio.css' %}?v=6">
+    <link rel="stylesheet" href="{% static 'appOne/css/settings-console.css' %}?v=1">
+    <script src="{% static 'appOne/js/lucide.min.js' %}?v=1"></script>
+    <script src="{% static 'appOne/js/ui-system.js' %}?v=7" defer></script>
+    <script src="{% static 'appOne/js/settings-console.js' %}?v=1" defer></script>
 </head>
-
-<body>
-
-    <!-- ================= SIDEBAR ================= -->
-
-    <aside class="sidebar">
-
-        <div class="logo">
-
-            <i class="ri-settings-4-fill"></i>
-
-            <span>Configuración</span>
-
-        </div>
-
-        <nav>
-
-            <a href="#"
-               class="menu active"
-               data-modulo="inicio">
-
-                <i class="ri-home-5-fill"></i>
-
-                <span>Inicio</span>
-
+<body class="settings-page">
+    <div class="settings-layout">
+        <aside class="settings-sidebar" id="settingsSidebar" aria-label="Configuración">
+            <a class="settings-brand" href="{% url 'dashboardinicio' %}">
+                <span class="settings-brand__mark"><i class="ri-settings-3-line"></i></span>
+                <span><strong>MDsUCN</strong><small>Centro de configuración</small></span>
             </a>
 
-            <a href="#"
-               class="menu"
-               data-modulo="perfil">
+            <div class="settings-sidebar__label">PREFERENCIAS</div>
+            <nav class="settings-nav" aria-label="Secciones de configuración">
+                <a class="settings-nav__link" href="?tab=inicio" data-modulo="inicio">
+                    <i class="ri-layout-grid-line"></i><span>Resumen</span>
+                </a>
+                <a class="settings-nav__link" href="?tab=perfil" data-modulo="perfil">
+                    <i class="ri-user-settings-line"></i><span>Mi perfil</span>
+                </a>
+                <a class="settings-nav__link" href="?tab=seguridad" data-modulo="seguridad">
+                    <i class="ri-shield-keyhole-line"></i><span>Seguridad</span>
+                </a>
 
-                <i class="ri-user-settings-line"></i>
+                {% if puede_gestionar_usuarios %}
+                <div class="settings-sidebar__label">CUENTAS</div>
+                <a class="settings-nav__link" href="{% url 'panel_usuarios' %}">
+                    <i class="ri-group-line"></i><span>Gestión de usuarios</span>
+                </a>
+                {% endif %}
 
-                <span>Perfil</span>
+                {% if es_superusuario %}
+                <div class="settings-sidebar__label">ADMINISTRACIÓN GLOBAL</div>
+                <a class="settings-nav__link" href="?tab=sistema" data-modulo="sistema">
+                    <i class="ri-settings-3-line"></i><span>Controles del sistema</span>
+                </a>
+                <a class="settings-nav__link" href="?tab=administradores" data-modulo="administradores">
+                    <i class="ri-shield-user-line"></i><span>Administradores</span>
+                </a>
+                <a class="settings-nav__link" href="?tab=database" data-modulo="database">
+                    <i class="ri-database-2-line"></i><span>Estado de datos</span>
+                </a>
+                {% endif %}
 
-            </a>
+                {% if puede_gestionar_inventario %}
+                <div class="settings-sidebar__label">OPERACIÓN</div>
+                <a class="settings-nav__link" href="?tab=mantenimiento" data-modulo="mantenimiento">
+                    <i class="ri-tools-line"></i><span>Mantenimiento</span>
+                </a>
+                {% endif %}
+                {% if puede_ver_reportes %}
+                <a class="settings-nav__link" href="?tab=estadisticas" data-modulo="estadisticas">
+                    <i class="ri-bar-chart-box-line"></i><span>Estadísticas</span>
+                </a>
+                <a class="settings-nav__link" href="{% url 'bitacora_auditoria' %}">
+                    <i class="ri-history-line"></i><span>Bitácora de auditoría</span>
+                </a>
+                {% endif %}
+            </nav>
 
-            <a href="#"
-               class="menu"
-               data-modulo="seguridad">
-
-                <i class="ri-lock-password-line"></i>
-
-                <span>Seguridad</span>
-
-            </a>
-
-            <a href="#"
-               class="menu"
-               data-modulo="database">
-
-                <i class="ri-database-2-line"></i>
-
-                <span>Base de Datos</span>
-
-            </a>
-
-            <a href="#"
-               class="menu"
-               data-modulo="sistema">
-
-                <i class="ri-settings-3-line"></i>
-
-                <span>Sistema</span>
-
-            </a>
-
-            <a href="#"
-               class="menu"
-               data-modulo="estadisticas">
-
-                <i class="ri-bar-chart-box-line"></i>
-
-                <span>Estadísticas</span>
-
-            </a>
-
-        </nav>
-
-        <a href="{% url 'dashboard' %}" class="volver">
-
-            <i class="ri-arrow-left-line"></i>
-
-            Regresar
-
-        </a>
-
-    </aside>
-
-
-    <!-- ================= CONTENIDO ================= -->
-
-    <main class="contenido">
-
-        <div class="topbar">
-
-            <h1 id="tituloPagina">
-
-                Panel de Configuración
-
-            </h1>
-
-        </div>
-
-
-        <!-- ESTE CONTENIDO CAMBIARÁ -->
-
-        <section id="contenido-config">
-
-            <div class="bienvenida">
-
-                <div class="icono">
-
-                    <i class="ri-settings-5-fill"></i>
-
+            <div class="settings-sidebar__footer">
+                <a class="settings-nav__link" href="{% url 'dashboardinicio' %}">
+                    <i class="ri-arrow-left-line"></i><span>Volver al sistema</span>
+                </a>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="settings-nav__link settings-nav__button" type="submit">
+                        <i class="ri-logout-box-r-line"></i><span>Cerrar sesión</span>
+                    </button>
+                </form>
+                <div class="settings-user">
+                    <span class="settings-user__avatar">{{ request.user.nombre_completo|default:request.user.username|slice:":1"|upper }}</span>
+                    <span class="settings-user__info"><strong>{{ request.user.nombre_completo|default:request.user.username }}</strong><small>{{ request.user.get_rol_display|default:request.user.rol }}</small></span>
                 </div>
-
-                <h2>
-
-                    Bienvenido al Panel de Configuración
-
-                </h2>
-
-                <p>
-
-                    Desde este panel podrás administrar toda la configuración del sistema MDsUCN.
-
-                    Selecciona una opción del menú izquierdo para comenzar.
-
-                </p>
-
             </div>
+        </aside>
 
-        </section>
+        <main class="settings-main">
+            <header class="settings-header">
+                <div class="settings-header__title">
+                    <button class="settings-mobile-toggle" id="settingsMobileToggle" type="button" aria-label="Abrir navegación">
+                        <i class="ri-menu-line"></i>
+                    </button>
+                    <div>
+                        <span class="settings-eyebrow">PANEL DE ADMINISTRACIÓN</span>
+                        <h1 id="tituloPagina">Configuración</h1>
+                    </div>
+                </div>
+                <div class="settings-header__actions">
+                    <span class="settings-role"><i class="ri-shield-check-line"></i>{{ request.user.get_rol_display|default:request.user.rol }}</span>
+                    <button class="settings-refresh" id="settingsRefresh" type="button">
+                        <i class="ri-refresh-line"></i><span>Actualizar</span>
+                    </button>
+                </div>
+            </header>
 
-    </main>
-
-
-<script>
-
-const menus=document.querySelectorAll(".menu");
-
-menus.forEach(menu=>{
-
-    menu.addEventListener("click",function(e){
-
-        e.preventDefault();
-
-        menus.forEach(x=>x.classList.remove("active"));
-
-        this.classList.add("active");
-
-        const modulo=this.dataset.modulo;
-
-        cargarModulo(modulo);
-
-    });
-
-});
-
-
-function cargarModulo(modulo){
-
-    document.getElementById("contenido-config").innerHTML=`
-
-        <div class="loader">
-
-            <div class="spinner"></div>
-
-            <p>Cargando...</p>
-
-        </div>
-
-    `;
-
-    fetch("/configuracion/"+modulo+"/",{
-
-        headers:{
-
-            "X-Requested-With":"XMLHttpRequest"
-
-        }
-
-    })
-
-    .then(r=>r.text())
-
-    .then(html=>{
-
-        document.getElementById("contenido-config").innerHTML=html;
-
-    })
-
-    .catch(()=>{
-
-        document.getElementById("contenido-config").innerHTML=`
-
-            <div class="error">
-
-                <i class="ri-error-warning-fill"></i>
-
-                <h2>Error</h2>
-
-                <p>No fue posible cargar este módulo.</p>
-
-            </div>
-
-        `;
-
-    });
-
-}
-
-</script>
-
+            <div id="configRequestStatus" class="settings-feedback" role="status" aria-live="polite" hidden></div>
+            <section id="contenido-config" class="settings-content" aria-live="polite" aria-busy="true">
+                <div class="settings-loading">
+                    <span class="settings-spinner" aria-hidden="true"></span>
+                    <p>Cargando configuración…</p>
+                </div>
+            </section>
+            <footer class="settings-footer">MDsUCN <span aria-hidden="true">·</span> Administración segura del sistema</footer>
+        </main>
+    </div>
+    <div class="settings-overlay" id="settingsOverlay" hidden></div>
 </body>
-
 </html>

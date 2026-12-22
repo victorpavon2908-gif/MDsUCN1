@@ -1,199 +1,110 @@
-<div class="section-title">
-
-    <h2>Panel General</h2>
-
-    <button class="btn btn-primary">
-        <i class="ri-refresh-line"></i>
-        Actualizar
-    </button>
-
+<div class="settings-section-head">
+    <div>
+        <h2>Resumen de configuración</h2>
+        <p>Administra tus preferencias y consulta las herramientas disponibles para tu cuenta.</p>
+    </div>
+    {% if es_superusuario and sistema %}
+    <span class="settings-status-pill {% if not sistema.mantenimiento_activo %}is-off{% endif %}">
+        <i class="{% if sistema.mantenimiento_activo %}ri-alert-line{% else %}ri-checkbox-circle-line{% endif %}"></i>
+        {% if sistema.mantenimiento_activo %}Mantenimiento activo{% else %}Sistema operativo{% endif %}
+    </span>
+    {% endif %}
 </div>
 
-
-<div class="grid">
-
-    <div class="card">
-
-        <h3>
-            <i class="ri-group-line"></i>
-            Usuarios
-        </h3>
-
-        <h1>{{ total_usuarios }}</h1>
-
-        <p>
-            Usuarios registrados en el sistema.
-        </p>
-
-    </div>
-
-
-    <div class="card">
-
-        <h3>
-            <i class="ri-computer-line"></i>
-            Equipos
-        </h3>
-
-        <h1>{{ total_dispositivos }}</h1>
-
-        <p>
-            Equipos registrados.
-        </p>
-
-    </div>
-
-
-    <div class="card">
-
-        <h3>
-            <i class="ri-file-list-3-line"></i>
-            Préstamos
-        </h3>
-
-        <h1>{{ total_prestamos }}</h1>
-
-        <p>
-            Solicitudes registradas.
-        </p>
-
-    </div>
-
-
-    <div class="card">
-
-        <h3>
-            <i class="ri-checkbox-circle-line"></i>
-            Aprobados
-        </h3>
-
-        <h1>{{ prestamos_aprobados }}</h1>
-
-        <p>
-            Préstamos aprobados.
-        </p>
-
-    </div>
-
-
-    <div class="card">
-
-        <h3>
-            <i class="ri-time-line"></i>
-            Pendientes
-        </h3>
-
-        <h1>{{ prestamos_pendientes }}</h1>
-
-        <p>
-            Solicitudes pendientes.
-        </p>
-
-    </div>
-
-
-    <div class="card">
-
-        <h3>
-            <i class="ri-close-circle-line"></i>
-            Rechazados
-        </h3>
-
-        <h1>{{ prestamos_rechazados }}</h1>
-
-        <p>
-            Solicitudes rechazadas.
-        </p>
-
-    </div>
-
+{% if es_superusuario %}
+<div class="settings-grid">
+    <article class="settings-card settings-stat">
+        <div><span class="settings-stat__label">Usuarios registrados</span><div class="settings-stat__value">{{ total_usuarios }}</div></div>
+        <i class="ri-group-line settings-stat__icon"></i>
+    </article>
+    <article class="settings-card settings-stat">
+        <div><span class="settings-stat__label">Equipos en inventario</span><div class="settings-stat__value">{{ total_dispositivos }}</div></div>
+        <i class="ri-computer-line settings-stat__icon"></i>
+    </article>
+    <article class="settings-card settings-stat">
+        <div><span class="settings-stat__label">Solicitudes registradas</span><div class="settings-stat__value">{{ total_prestamos }}</div></div>
+        <i class="ri-file-list-3-line settings-stat__icon"></i>
+    </article>
+    <article class="settings-card settings-stat">
+        <div><span class="settings-stat__label">Pendientes de aprobación</span><div class="settings-stat__value">{{ prestamos_pendientes }}</div></div>
+        <i class="ri-time-line settings-stat__icon"></i>
+    </article>
+    <article class="settings-card settings-stat">
+        <div><span class="settings-stat__label">Pendientes de retiro</span><div class="settings-stat__value">{{ prestamos_aprobados }}</div></div>
+        <i class="ri-hand-coin-line settings-stat__icon"></i>
+    </article>
+    <article class="settings-card settings-stat">
+        <div><span class="settings-stat__label">Pendientes de devolución</span><div class="settings-stat__value">{{ prestamos_retirados }}</div></div>
+        <i class="ri-arrow-go-back-line settings-stat__icon"></i>
+    </article>
 </div>
 
-
-<br><br>
-
-<div class="card">
-
-    <h2>Estado del Sistema</h2>
-
-    <div class="table-responsive">
-
-        <table>
-
-            <thead>
-
-                <tr>
-
-                    <th>Elemento</th>
-
-                    <th>Estado</th>
-
-                    <th>Descripción</th>
-
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                <tr>
-
-                    <td>Servidor</td>
-
-                    <td>
-
-                        <span class="badge badge-success">
-
-                            Activo
-
-                        </span>
-
-                    </td>
-
-                    <td>Sistema funcionando correctamente.</td>
-
-                </tr>
-
-                <tr>
-
-                    <td>Base de datos</td>
-
-                    <td>
-
-                        <span class="badge badge-success">
-
-                            Conectada
-
-                        </span>
-
-                    </td>
-
-                    <td>Conexión estable.</td>
-
-                </tr>
-
-                <tr>
-
-                    <td>Respaldos</td>
-
-                    <td>
-
-                        <span class="badge badge-warning">
-
-                            Pendiente
-
-                        </span>
-
-                    </td>
-
-                    <td>Último respaldo hace 2 días.</td>
-
-                </tr>
-
-            </tbody>
-
-        </table>
-
-    </div>
-
+<div class="settings-section-head settings-section-head--spaced">
+    <div><h2>Administración del sistema</h2><p>Accesos directos a los controles que requieren permisos de superusuario.</p></div>
 </div>
+<div class="settings-grid">
+    <article class="settings-card">
+        <a class="settings-quick-link" href="?tab=sistema" data-settings-tab="sistema"><span>Controles globales</span><i class="ri-arrow-right-line"></i></a>
+        <p class="settings-description">Mantenimiento global, registros, préstamos y actividades.</p>
+    </article>
+    <article class="settings-card">
+        <a class="settings-quick-link" href="?tab=administradores" data-settings-tab="administradores"><span>Administradores y accesos</span><i class="ri-arrow-right-line"></i></a>
+        <p class="settings-description">Crear administradores y delegar permisos por módulo.</p>
+    </article>
+    <article class="settings-card">
+        <a class="settings-quick-link" href="{% url 'panel_usuarios' %}"><span>Gestión de usuarios</span><i class="ri-arrow-right-line"></i></a>
+        <p class="settings-description">Crear y administrar las cuentas institucionales.</p>
+    </article>
+    <article class="settings-card">
+        <a class="settings-quick-link" href="?tab=database" data-settings-tab="database"><span>Estado de datos</span><i class="ri-arrow-right-line"></i></a>
+        <p class="settings-description">Comprobar la conexión y revisar datos reales de la plataforma.</p>
+    </article>
+    <article class="settings-card">
+        <a class="settings-quick-link" href="{% url 'bitacora_auditoria' %}"><span>Bitácora de auditoría</span><i class="ri-arrow-right-line"></i></a>
+        <p class="settings-description">Revisar quién realizó acciones administrativas y cuándo.</p>
+    </article>
+    {% if puede_gestionar_inventario %}
+    <article class="settings-card">
+        <a class="settings-quick-link" href="?tab=mantenimiento" data-settings-tab="mantenimiento"><span>Órdenes de mantenimiento</span><i class="ri-arrow-right-line"></i></a>
+        <p class="settings-description">Registrar y dar seguimiento al mantenimiento de equipos.</p>
+    </article>
+    {% endif %}
+    {% if puede_gestionar_usuarios %}
+    <article class="settings-card">
+        <a class="settings-quick-link" href="{% url 'panel_usuarios' %}"><span>Gestión de usuarios</span><i class="ri-arrow-right-line"></i></a>
+        <p class="settings-description">Crear y administrar las cuentas que tienes autorizadas a gestionar.</p>
+    </article>
+    {% endif %}
+</div>
+{% else %}
+<div class="settings-grid">
+    <article class="settings-card">
+        <div class="settings-card__title"><span class="settings-card__icon"><i class="ri-user-settings-line"></i></span><div><h3>Tu cuenta</h3><p>Actualiza tu información personal y correo institucional.</p></div></div>
+        <a class="settings-quick-link" href="?tab=perfil" data-settings-tab="perfil"><span>Editar perfil</span><i class="ri-arrow-right-line"></i></a>
+    </article>
+    <article class="settings-card">
+        <div class="settings-card__title"><span class="settings-card__icon"><i class="ri-shield-keyhole-line"></i></span><div><h3>Seguridad</h3><p>Cambia tu contraseña y protege el acceso a tu cuenta.</p></div></div>
+        <a class="settings-quick-link" href="?tab=seguridad" data-settings-tab="seguridad"><span>Administrar contraseña</span><i class="ri-arrow-right-line"></i></a>
+    </article>
+    <article class="settings-card settings-stat">
+        <div><span class="settings-stat__label">Solicitudes propias</span><div class="settings-stat__value">{{ prestamos_propios }}</div></div>
+        <i class="ri-file-list-3-line settings-stat__icon"></i>
+    </article>
+    {% if puede_gestionar_inventario %}
+    <article class="settings-card">
+        <a class="settings-quick-link" href="?tab=mantenimiento" data-settings-tab="mantenimiento"><span>Mantenimiento de equipos</span><i class="ri-arrow-right-line"></i></a>
+        <p class="settings-description">Administra las órdenes de servicio del inventario.</p>
+    </article>
+    {% endif %}
+    {% if puede_ver_reportes %}
+    <article class="settings-card">
+        <a class="settings-quick-link" href="?tab=estadisticas" data-settings-tab="estadisticas"><span>Estadísticas operativas</span><i class="ri-arrow-right-line"></i></a>
+        <p class="settings-description">Consulta indicadores de usuarios, equipos y préstamos.</p>
+    </article>
+    <article class="settings-card">
+        <a class="settings-quick-link" href="{% url 'bitacora_auditoria' %}"><span>Bitácora de auditoría</span><i class="ri-arrow-right-line"></i></a>
+        <p class="settings-description">Consulta acciones y cambios registrados en el sistema.</p>
+    </article>
+    {% endif %}
+</div>
+{% endif %}

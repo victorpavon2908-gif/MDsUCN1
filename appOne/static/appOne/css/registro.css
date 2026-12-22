@@ -21,10 +21,8 @@ body {
     align-items: center;
     padding: 24px;
     background:
-        radial-gradient(circle at 14% 18%, rgba(1, 148, 70, 0.08) 0%, transparent 45%),
-        radial-gradient(circle at 86% 22%, rgba(168, 85, 247, 0.08) 0%, transparent 45%),
-        radial-gradient(circle at 75% 85%, rgba(251, 191, 36, 0.08) 0%, transparent 45%),
-        #f5f6fa;
+        linear-gradient(135deg, rgba(0, 148, 71, 0.055), transparent 38%),
+        #f4f7f5;
 }
 
 .registro-container {
@@ -40,7 +38,10 @@ body {
 }
 
 .registro-left {
-    background: linear-gradient(155deg, #111318 0%, #162436 55%, #0c3b29 100%);
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(155deg, #11243a 0%, #174b7a 58%, #006b3c 100%);
+    background-size: 28px 28px, auto;
     padding: 44px 38px;
     display: flex;
     flex-direction: column;

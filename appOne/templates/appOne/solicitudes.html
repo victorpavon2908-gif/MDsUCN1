@@ -18,7 +18,7 @@
             <p>Gestiona los préstamos de dispositivos, aprobaciones, devoluciones e historial.</p>
         </div>
 
-        {% if request.user.rol == "Admin" %}
+        {% if puede_gestionar_prestamos %}
         {% if estado_actual == 'todos' or not estado_actual %}
         <button type="button" class="btn-danger-outline" onclick="abrirModalBorrarHistorial()">
             <i class="ri-delete-bin-line"></i> Limpiar Historial
@@ -29,10 +29,24 @@
 
     <!-- FILTROS -->
     <div class="filtros" role="navigation" aria-label="Filtrar solicitudes por estado">
-        <a href="?estado=todos" class="filtro {% if estado_actual == 'todos' or not estado_actual %}activo{% endif %}">Todos</a>
-        <a href="?estado=pendiente" class="filtro {% if estado_actual == 'pendiente' %}activo{% endif %}">Pendientes</a>
-        <a href="?estado=aprobado" class="filtro {% if estado_actual == 'aprobado' %}activo{% endif %}">Aprobados</a>
-        <a href="?estado=devuelto" class="filtro {% if estado_actual == 'devuelto' %}activo{% endif %}">Devueltos</a>
+        <a href="{% url 'solicitudes_prestamos' %}?estado=todos" class="filtro {% if estado_actual == 'todos' or not estado_actual %}activo{% endif %}" {% if estado_actual == 'todos' or not estado_actual %}aria-current="page"{% endif %}>
+            Todos <span class="filtro-count">{{ total_solicitudes }}</span>
+        </a>
+        <a href="{% url 'solicitudes_prestamos' %}?estado=pendiente" class="filtro {% if estado_actual == 'pendiente' %}activo{% endif %}" {% if estado_actual == 'pendiente' %}aria-current="page"{% endif %}>
+            Pendientes <span class="filtro-count">{{ conteos_estado.pendiente }}</span>
+        </a>
+        <a href="{% url 'solicitudes_prestamos' %}?estado=aprobado" class="filtro {% if estado_actual == 'aprobado' %}activo{% endif %}" {% if estado_actual == 'aprobado' %}aria-current="page"{% endif %}>
+            Pendientes de retirar <span class="filtro-count">{{ conteos_estado.aprobado }}</span>
+        </a>
+        <a href="{% url 'solicitudes_prestamos' %}?estado=retirado" class="filtro {% if estado_actual == 'retirado' %}activo{% endif %}" {% if estado_actual == 'retirado' %}aria-current="page"{% endif %}>
+            Pendientes de devolución <span class="filtro-count">{{ conteos_estado.retirado }}</span>
+        </a>
+        <a href="{% url 'solicitudes_prestamos' %}?estado=devuelto" class="filtro {% if estado_actual == 'devuelto' %}activo{% endif %}" {% if estado_actual == 'devuelto' %}aria-current="page"{% endif %}>
+            Devueltos <span class="filtro-count">{{ conteos_estado.devuelto }}</span>
+        </a>
+        <a href="{% url 'solicitudes_prestamos' %}?estado=rechazado" class="filtro {% if estado_actual == 'rechazado' %}activo{% endif %}" {% if estado_actual == 'rechazado' %}aria-current="page"{% endif %}>
+            Rechazados <span class="filtro-count">{{ conteos_estado.rechazado }}</span>
+        </a>
     </div>
 
     <!-- TABLA -->
@@ -71,8 +85,11 @@
 
                     <td data-label="Estado">
                         <span class="estado {{ p.estado|lower }}">
-                            {{ p.estado|capfirst }}
+                            {{ p.get_estado_display }}
                         </span>
+                        {% if p.motivo_reasignacion %}
+                        <small class="estado-aviso">{{ p.motivo_reasignacion }}</small>
+                        {% endif %}
                     </td>
 
                     <td class="acciones" data-label="Acciones">
@@ -87,6 +104,7 @@
                                 '{{ p.motivo|default:'Sin especificar'|escapejs }}',
                                 '{{ p.fecha_solicitud|date:'d/m/Y H:i'|default:'—' }}',
                                 '{{ p.fecha_aprobacion|date:'d/m/Y H:i'|default:'—' }}',
+                                '{{ p.fecha_retiro|date:'d/m/Y H:i'|default:'Pendiente' }}',
                                 '{{ p.fecha_uso|date:'d/m/Y' }} {{ p.hora_inicio|time:'H:i' }}',
                                 '{{ p.fecha_devolucion_real|date:'d/m/Y H:i'|default:'Pendiente' }}',
                                 '{{ p.estado|capfirst }}',
@@ -95,28 +113,63 @@
                             <i class="ri-eye-line"></i>
                         </button>
 
-                        {% if request.user.rol == "Admin" %}
+                        {% if puede_gestionar_prestamos %}
                             {% if p.estado == "pendiente" %}
-                            <a href="{% url 'aprobar_prestamo' p.id %}" class="btn success" title="Aprobar solicitud" aria-label="Aprobar">
-                                <i class="ri-check-line"></i>
-                            </a>
+                            <form method="post" action="{% url 'aprobar_prestamo' p.id %}" class="inline-action-form">
+                                {% csrf_token %}
+                                <button type="submit" class="btn success" title="Aprobar solicitud" aria-label="Aprobar">
+                                    <i class="ri-check-line"></i>
+                                </button>
+                            </form>
 
-                            <a href="{% url 'rechazar_prestamo' p.id %}"
-                               class="btn danger"
-                               title="Rechazar solicitud"
-                               aria-label="Rechazar"
-                               data-confirm="¿Confirmas rechazar la solicitud de «{{ p.usuario.nombre_completo }}» para el equipo «{{ p.dispositivo.nombre_dispositivo }}»?"
-                               data-confirm-title="Rechazar solicitud"
-                               data-confirm-type="danger"
-                               data-confirm-ok="Sí, rechazar">
-                                <i class="ri-close-line"></i>
-                            </a>
+                            <form method="post" action="{% url 'rechazar_prestamo' p.id %}"
+                                  class="inline-action-form"
+                                  data-confirm="¿Confirmas rechazar la solicitud de «{{ p.usuario.nombre_completo }}» para el equipo «{{ p.dispositivo.nombre_dispositivo }}»?"
+                                  data-confirm-title="Rechazar solicitud"
+                                  data-confirm-type="danger"
+                                  data-confirm-ok="Sí, rechazar">
+                                {% csrf_token %}
+                                <button type="submit" class="btn danger" title="Rechazar solicitud" aria-label="Rechazar">
+                                    <i class="ri-close-line"></i>
+                                </button>
+                            </form>
 
                             {% elif p.estado == "aprobado" %}
+                            <form method="post" action="{% url 'retirar_prestamo' p.id %}" class="inline-action-form"
+                                  data-confirm="Confirma que entregas «{{ p.dispositivo.nombre_dispositivo }}» a {{ p.usuario.nombre_completo }}."
+                                  data-confirm-title="Registrar retiro"
+                                  data-confirm-type="warning"
+                                  data-confirm-ok="Sí, registrar retiro">
+                                {% csrf_token %}
+                                <button type="submit" class="btn warning" title="Registrar retiro" aria-label="Registrar retiro">
+                                    <i class="ri-hand-coin-line"></i>
+                                </button>
+                            </form>
+                            {% elif p.estado == "retirado" %}
                             <button type="button" class="btn warning" title="Registrar Devolución" aria-label="Registrar devolución"
                                 onclick="abrirModalDevolucion('{{ p.id }}', '{{ p.dispositivo.nombre_dispositivo|escapejs }}', '{{ p.usuario.nombre_completo|escapejs }}')">
                                 <i class="ri-refresh-line"></i>
                             </button>
+                            {% endif %}
+
+                            {% if p.reemplazos_disponibles %}
+                            <form method="post" action="{% url 'reemplazar_prestamo' p.id %}" class="reemplazo-inline"
+                                  title="Reemplazar por otro equipo disponible">
+                                {% csrf_token %}
+                                <select name="reemplazo_id" aria-label="Equipo de reemplazo" required>
+                                    <option value="">Cambiar equipo...</option>
+                                    {% for equipo in p.reemplazos_disponibles %}
+                                    <option value="{{ equipo.id }}">{{ equipo.nombre_dispositivo }} - {{ equipo.codigo_inventario }}</option>
+                                    {% endfor %}
+                                </select>
+                                <label class="compatibilidad-confirmacion">
+                                    <input type="checkbox" name="confirmar_compatibilidad" required>
+                                    Compatible
+                                </label>
+                                <button type="submit" class="btn info" title="Confirmar reemplazo" aria-label="Reemplazar equipo">
+                                    <i class="ri-shuffle-line"></i>
+                                </button>
+                            </form>
                             {% endif %}
                         {% endif %}
                     </td>
@@ -206,6 +259,10 @@
                         <span id="detFechaAprobacion">—</span>
                     </div>
                     <div class="detalle-item">
+                        <span class="det-label">Hora de Retiro</span>
+                        <span id="detFechaRetiro">—</span>
+                    </div>
+                    <div class="detalle-item">
                         <span class="det-label">Hora de Inicio (Reserva)</span>
                         <span id="detHoraInicio">—</span>
                     </div>
@@ -293,11 +350,23 @@
 
                 <div class="form-group">
                     <label for="estado_dispositivo">Condición de Recepción <span class="required">*</span></label>
-                    <select name="estado_dispositivo" id="estado_dispositivo" class="form-control" required>
-                        <option value="disponible" selected>En buen estado (Disponible)</option>
-                        <option value="mantenimiento">Requiere mantenimiento</option>
-                        <option value="danado">Dañado / Con fallas</option>
-                    </select>
+                    <div class="return-condition-grid" role="radiogroup" aria-label="Condición de recepción">
+                        <label class="return-condition-card">
+                            <input type="radio" name="estado_dispositivo" value="disponible" checked>
+                            <span class="return-condition-icon return-condition-icon--success"><i class="ri-checkbox-circle-line"></i></span>
+                            <span><strong>Disponible</strong><small>Buen estado</small></span>
+                        </label>
+                        <label class="return-condition-card">
+                            <input type="radio" name="estado_dispositivo" value="mantenimiento">
+                            <span class="return-condition-icon return-condition-icon--warning"><i class="ri-tools-line"></i></span>
+                            <span><strong>Mantenimiento preventivo</strong><small>Revisión programada</small></span>
+                        </label>
+                        <label class="return-condition-card">
+                            <input type="radio" name="estado_dispositivo" value="danado">
+                            <span class="return-condition-icon return-condition-icon--danger"><i class="ri-error-warning-line"></i></span>
+                            <span><strong>Dañado</strong><small>Fuera de servicio</small></span>
+                        </label>
+                    </div>
                 </div>
 
                 <div class="form-group">
@@ -320,7 +389,7 @@
 
 <!-- JAVASCRIPT -->
 <script>
-    function abrirModalDetalles(usuario, email, dispositivo, codigo, marca, motivo, fSolicitud, fAprobacion, hInicio, hDevolucion, estado, observaciones) {
+    function abrirModalDetalles(usuario, email, dispositivo, codigo, marca, motivo, fSolicitud, fAprobacion, fRetiro, hInicio, hDevolucion, estado, observaciones) {
         document.getElementById('detUsuario').innerText = usuario;
         document.getElementById('detEmail').innerText = email || '—';
         document.getElementById('detDispositivo').innerText = dispositivo;
@@ -329,6 +398,7 @@
         document.getElementById('detMotivo').innerText = motivo;
         document.getElementById('detFechaSolicitud').innerText = fSolicitud;
         document.getElementById('detFechaAprobacion').innerText = fAprobacion;
+        document.getElementById('detFechaRetiro').innerText = fRetiro;
         document.getElementById('detHoraInicio').innerText = hInicio;
         document.getElementById('detHoraDevolucion').innerText = hDevolucion;
         document.getElementById('detObservaciones').innerText = observaciones;
@@ -352,7 +422,8 @@
         document.getElementById('modalEquipoNombre').innerText = dispositivo;
         document.getElementById('modalUsuarioNombre').innerText = usuario;
         document.getElementById('observaciones_devolucion').value = '';
-        document.getElementById('estado_dispositivo').value = 'disponible';
+        const disponible = modal.querySelector('input[name="estado_dispositivo"][value="disponible"]');
+        if (disponible) disponible.checked = true;
 
         modal.classList.add('active');
     }

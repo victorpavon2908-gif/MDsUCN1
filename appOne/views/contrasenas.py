@@ -6,7 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 from appOne.models import Usuario, BitacoraAuditoria
-from .utils import es_administrador, registrar_auditoria
+from .utils import registrar_auditoria, tiene_permiso
 
 
 @login_required
@@ -31,15 +31,15 @@ def cambiar_mi_contrasena(request):
 @login_required
 @require_http_methods(["GET", "POST"])
 def admin_cambiar_contrasena(request, id):
-    if not es_administrador(request.user):
+    if not tiene_permiso(request.user, 'usuarios'):
         raise PermissionDenied("No tienes permisos para cambiar contraseñas de otros usuarios.")
 
     usuario = get_object_or_404(Usuario, pk=id)
     if usuario.pk == request.user.pk:
         messages.info(request, "Para cambiar tu propia contraseña utiliza Mi contraseña.")
         return redirect("cambiar_mi_contrasena")
-    if usuario.is_superuser and not request.user.is_superuser:
-        raise PermissionDenied("Solo otro superusuario puede cambiar la contraseña de un superusuario.")
+    if (usuario.is_superuser or usuario.rol == 'Admin') and not request.user.is_superuser:
+        raise PermissionDenied("Solo un superusuario puede administrar cuentas de Admin.")
 
     form = SetPasswordForm(usuario, request.POST or None)
     if request.method == "POST" and form.is_valid():

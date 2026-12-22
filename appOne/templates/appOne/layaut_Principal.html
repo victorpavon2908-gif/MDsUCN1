@@ -2,259 +2,288 @@
 {% load static %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'appOne/css/layaut_Principal.css' %}?v=4">
-<!-- CDN de FullCalendar v6 -->
+<link rel="stylesheet" href="{% static 'appOne/css/layaut_Principal.css' %}?v=7">
+<script src="https://cdn.jsdelivr.net/npm/apexcharts@4.7.0/dist/apexcharts.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
 {% endblock %}
 
-{% block contenido %}
-<div class="dashboard-wrapper">
+{% block body_class %}dashboard-analytics-page dashboard-home-page{% endblock %}
 
-    <!-- WELCOME BANNER MODERNO -->
-    <header class="welcome-banner">
-        <div class="welcome-text">
-            <span class="welcome-kicker"><i class="ri-layout-masonry-line"></i> Resumen del Sistema</span>
-            <h2>¡Hola de nuevo, {{ user.get_short_name|default:user.nombre_completo }}!</h2>
-            <p>Aquí tienes un resumen en tiempo real de la gestión de equipos, préstamos y calendario.</p>
+{% block contenido %}
+<div class="dashboard-shell">
+    <header class="dashboard-header">
+        <div>
+            <span class="dashboard-eyebrow"><i class="ri-layout-grid-line"></i> Centro operativo</span>
+            <h1>{{ user.get_short_name|default:user.nombre_completo|truncatewords:2 }}</h1>
         </div>
-        <div class="welcome-side">
-            <div class="welcome-badge">
-                <i class="ri-calendar-event-line"></i>
-                <span>{% now "j \d\e F, Y" %}</span>
-            </div>
-            <a href="{% url 'listardispositivos' %}" class="hero-cta">
-                <i class="ri-computer-line"></i> Ver Catálogo
+        <div class="dashboard-header-actions">
+            <span class="date-chip"><i class="ri-calendar-line"></i>{% now "j M Y" %}</span>
+            <a class="primary-action" href="{% url 'listardispositivos' %}">
+                <i class="ri-computer-line"></i>
+                Inventario
             </a>
         </div>
     </header>
 
-    <!-- TARJETAS BENTO KPI -->
-    <section class="stats-grid">
-        {% if request.user.rol == 'Admin' or request.user.is_superuser %}
-        <a class="stat-card primary stat-card-link" href="{% url 'panel_usuarios' %}" aria-label="Abrir gestión de usuarios">
-            <div class="stat-top">
-                <div class="stat-icon"><i class="ri-user-3-line"></i></div>
-                <span class="stat-arrow"><i class="ri-arrow-right-up-line"></i></span>
-            </div>
-            <div class="stat-info"><h3>Usuarios</h3><span class="stat-value">{{ estadisticas.usuarios|default:"0" }}</span></div>
-            <div class="stat-trend neutral"><i class="ri-team-line"></i> Registrados activos</div>
+    <section class="metric-grid" aria-label="Indicadores generales">
+        {% if puede_gestionar_usuarios %}
+        <a class="metric-card" href="{% url 'panel_usuarios' %}">
+            <span class="metric-icon metric-icon--navy"><i class="ri-group-line"></i></span>
+            <span class="metric-copy"><small>Usuarios</small><strong>{{ estadisticas.usuarios|default:"0" }}</strong></span>
+            <i class="ri-arrow-right-up-line metric-arrow"></i>
         </a>
         {% endif %}
-        <a class="stat-card success stat-card-link" href="{% url 'solicitudes_prestamos' %}?estado=aprobado" aria-label="Ver préstamos aprobados">
-            <div class="stat-top">
-                <div class="stat-icon"><i class="ri-timer-2-line"></i></div>
-                <span class="stat-arrow"><i class="ri-arrow-right-up-line"></i></span>
-            </div>
-            <div class="stat-info"><h3>Préstamos activos</h3><span class="stat-value">{{ estadisticas.prestamos|default:"0" }}</span></div>
-            <div class="stat-trend positive"><i class="ri-checkbox-circle-line"></i> En uso</div>
+
+        <a class="metric-card" href="{% url 'solicitudes_prestamos' %}?estado=retirado">
+            <span class="metric-icon metric-icon--green"><i class="ri-checkbox-circle-line"></i></span>
+            <span class="metric-copy"><small>Préstamos activos</small><strong>{{ estadisticas.prestamos|default:"0" }}</strong></span>
+            <i class="ri-arrow-right-up-line metric-arrow"></i>
         </a>
-        <a class="stat-card info stat-card-link" href="{% url 'listardispositivos' %}" aria-label="Ver dispositivos disponibles">
-            <div class="stat-top">
-                <div class="stat-icon"><i class="ri-computer-line"></i></div>
-                <span class="stat-arrow"><i class="ri-arrow-right-up-line"></i></span>
-            </div>
-            <div class="stat-info"><h3>Disponibles</h3><span class="stat-value">{{ estadisticas.disponibles|default:"0" }}</span></div>
-            <div class="stat-trend neutral"><i class="ri-cpu-line"></i> En inventario</div>
+
+        <a class="metric-card" href="{% url 'listardispositivos' %}">
+            <span class="metric-icon metric-icon--blue"><i class="ri-computer-line"></i></span>
+            <span class="metric-copy"><small>Disponibles</small><strong>{{ estadisticas.disponibles|default:"0" }}</strong></span>
+            <i class="ri-arrow-right-up-line metric-arrow"></i>
         </a>
-        <a class="stat-card warning stat-card-link" href="{% url 'solicitudes_prestamos' %}?estado=pendiente" aria-label="Ver solicitudes pendientes">
-            <div class="stat-top">
-                <div class="stat-icon"><i class="ri-notification-3-line"></i></div>
-                <span class="stat-arrow"><i class="ri-arrow-right-up-line"></i></span>
-            </div>
-            <div class="stat-info"><h3>Pendientes</h3><span class="stat-value">{{ pendientes_count|default:"0" }}</span></div>
-            <div class="stat-trend warning"><i class="ri-error-warning-line"></i> Por autorizar</div>
+
+        <a class="metric-card" href="{% url 'solicitudes_prestamos' %}?estado=pendiente">
+            <span class="metric-icon metric-icon--amber"><i class="ri-time-line"></i></span>
+            <span class="metric-copy"><small>Pendientes</small><strong>{{ pendientes_count|default:"0" }}</strong></span>
+            <i class="ri-arrow-right-up-line metric-arrow"></i>
         </a>
+
+        {% if puede_gestionar_inventario %}
+        <a class="metric-card" href="{% url 'listardispositivos' %}">
+            <span class="metric-icon metric-icon--red"><i class="ri-tools-line"></i></span>
+            <span class="metric-copy"><small>Fuera de servicio</small><strong>{{ estadisticas.mantenimiento|add:estadisticas.danados|default:"0" }}</strong></span>
+            <i class="ri-arrow-right-up-line metric-arrow"></i>
+        </a>
+        {% endif %}
     </section>
 
-    <!-- MAIN CONTENT GRID -->
-    <section class="dashboard-content {% if not request.user.rol == 'Admin' and not request.user.is_superuser %}single-col{% endif %}">
-
-        <!-- GRÁFICO: visible solo para administradores -->
-        {% if request.user.rol == 'Admin' or request.user.is_superuser %}
-        <article class="content-card chart-card">
-            <div class="card-header">
+    <section class="operations-grid">
+        {% if puede_gestionar_inventario %}
+        <article class="surface-card inventory-card">
+            <div class="surface-header">
                 <div>
-                    <h3>Resumen Operativo</h3>
-                    <p class="subtitle">Equipos disponibles y solicitudes en curso</p>
+                    <span class="surface-kicker">Inventario</span>
+                    <h2>Estado de equipos</h2>
                 </div>
-                <a href="{% url 'reportes' %}" class="btn-link">Ver reportes <i class="ri-arrow-right-s-line"></i></a>
+                {% if puede_ver_reportes %}<a class="text-action" href="{% url 'reportes' %}">Ver reporte</a>{% endif %}
             </div>
-            <div class="chart-container">
-                <canvas id="pieChart"></canvas>
+            <div class="inventory-main">
+                <div class="inventory-ring"
+                     data-available="{{ estadisticas.disponibles|default:'0' }}"
+                     data-active="{{ estadisticas.prestamos|default:'0' }}"
+                     data-pending="{{ pendientes_count|default:'0' }}"
+                     data-maintenance="{{ estadisticas.mantenimiento|default:'0' }}"
+                     data-damaged="{{ estadisticas.danados|default:'0' }}">
+                    <div id="inventoryChart" class="inventory-chart" role="img" aria-label="Estado del inventario"></div>
+                    <div class="inventory-ring-center" aria-hidden="true">
+                        <strong id="inventoryTotal">0</strong>
+                        <span>Equipos</span>
+                    </div>
+                </div>
+                <div class="inventory-legend">
+                    <div><span class="legend-dot legend-dot--green"></span><p>Disponibles<strong>{{ estadisticas.disponibles|default:"0" }}</strong></p></div>
+                    <div><span class="legend-dot legend-dot--navy"></span><p>Activos<strong>{{ estadisticas.prestamos|default:"0" }}</strong></p></div>
+                    <div><span class="legend-dot legend-dot--amber"></span><p>Pendientes<strong>{{ pendientes_count|default:"0" }}</strong></p></div>
+                    <div><span class="legend-dot legend-dot--red"></span><p>Fuera de servicio<strong>{{ estadisticas.mantenimiento|add:estadisticas.danados|default:"0" }}</strong></p></div>
+                </div>
             </div>
         </article>
         {% endif %}
 
-        <!-- TABLA ÚLTIMOS PRÉSTAMOS -->
-        <article class="content-card table-card">
-            <div class="card-header">
+        <article class="surface-card activity-card">
+            <div class="surface-header">
                 <div>
-                    <h3>Últimos Préstamos</h3>
-                    <p class="subtitle">Actividad recientemente registrada</p>
+                    <span class="surface-kicker">Actividad</span>
+                    <h2>Préstamos recientes</h2>
                 </div>
-                <a href="{% url 'solicitudes_prestamos' %}" class="btn-link">Ver todos <i class="ri-arrow-right-s-line"></i></a>
+                <a class="icon-action" href="{% url 'solicitudes_prestamos' %}" aria-label="Ver todos"><i class="ri-arrow-right-line"></i></a>
             </div>
-
-            <div class="table-responsive">
-                <table class="custom-table">
-                    <thead>
-                        <tr>
-                            <th>Usuario</th>
-                            <th>Dispositivo</th>
-                            <th>Fecha</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for p in ultimos_prestamos %}
-                        <tr>
-                            <td data-label="Usuario">
-                                <div class="user-cell">
-                                    <div class="avatar">{{ p.usuario.nombre_completo|slice:":1"|upper }}</div>
-                                    <span class="font-medium">{{ p.usuario.nombre_completo }}</span>
-                                </div>
-                            </td>
-                            <td data-label="Dispositivo">
-                                <span class="device-badge">
-                                    <i class="ri-macbook-line"></i> {{ p.dispositivo.nombre_dispositivo }}
-                                </span>
-                            </td>
-                            <td data-label="Fecha" class="text-muted font-mono-cell">
-                                {{ p.fecha_uso|date:"d/m/Y" }}
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="3">
-                                <div class="empty-state">
-                                    <i class="ri-inbox-archive-line"></i>
-                                    <p>No hay préstamos recientes para mostrar</p>
-                                </div>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </article>
-
-    </section>
-
-    <!-- SECCIÓN DEL CALENDARIO DE RESERVAS -->
-    <section class="calendar-section">
-        <article class="content-card calendar-card">
-            <div class="card-header">
-                <div>
-                    <h3>Calendario de Reservas</h3>
-                    <p class="subtitle">Cronograma de préstamos y solicitudes registradas</p>
-                </div>
-            </div>
-            <div id="calendar-container">
-                <div id="calendar"></div>
+            <div class="activity-list">
+                {% for p in ultimos_prestamos %}
+                <a class="activity-row" href="{% url 'solicitudes_prestamos' %}">
+                    <span class="activity-avatar">{{ p.usuario.nombre_completo|slice:":1"|upper }}</span>
+                    <span class="activity-person"><strong>{{ p.usuario.nombre_completo }}</strong><small>{{ p.dispositivo.nombre_dispositivo }}</small></span>
+                    <span class="status-chip status-chip--{{ p.estado }}">{{ p.get_estado_display }}</span>
+                    <time>{{ p.fecha_uso|date:"d/m" }}</time>
+                </a>
+                {% empty %}
+                <div class="surface-empty"><i class="ri-inbox-line"></i><span>Sin actividad</span></div>
+                {% endfor %}
             </div>
         </article>
     </section>
 
+    <section class="dashboard-trend-card surface-card">
+        <div class="surface-header">
+            <div>
+                <span class="surface-kicker">Tendencia</span>
+                <h2>Préstamos de las últimas 12 semanas</h2>
+            </div>
+        </div>
+        <div id="homeLoanTrend"
+             class="home-loan-trend"
+             data-labels="{{ dias_json|escape }}"
+             data-values="{{ prestamos_por_dia_json|escape }}"
+             role="img"
+             aria-label="Tendencia de préstamos durante las últimas doce semanas"></div>
+    </section>
+
+    <section class="calendar-card surface-card">
+        <div class="surface-header">
+            <div>
+                <span class="surface-kicker">Agenda</span>
+                <h2>Reservas</h2>
+            </div>
+        </div>
+        <div id="calendar"></div>
+    </section>
 </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const pieCanvas = document.getElementById('pieChart');
-        if (pieCanvas && window.Chart) {
-            const disponibles = Number("{{ estadisticas.disponibles|default:'0' }}");
-            const activos = Number("{{ estadisticas.prestamos|default:'0' }}");
-            const pendientes = Number("{{ pendientes_count|default:'0' }}");
-
-            new Chart(pieCanvas, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Disponibles', 'Préstamos activos', 'Pendientes'],
-                    datasets: [{
-                        data: [disponibles, activos, pendientes],
-                        backgroundColor: ['#019446', '#111318', '#f59e0b'],
-                        borderWidth: 3,
-                        borderColor: '#ffffff',
-                        hoverOffset: 6
-                    }]
+document.addEventListener('DOMContentLoaded', function () {
+    const ring = document.querySelector('.inventory-ring');
+    if (ring) {
+        const values = [
+            Number(ring.dataset.available || 0),
+            Number(ring.dataset.active || 0),
+            Number(ring.dataset.pending || 0),
+            Number(ring.dataset.maintenance || 0) + Number(ring.dataset.damaged || 0)
+        ];
+        const chartElement = document.getElementById('inventoryChart');
+        const totalNode = document.getElementById('inventoryTotal');
+        const total = values.reduce((sum, value) => sum + value, 0);
+        if (totalNode) totalNode.textContent = new Intl.NumberFormat('es-NI').format(total);
+        if (chartElement && window.ApexCharts) {
+            const chart = new ApexCharts(chartElement, {
+                chart: {
+                    type: 'donut',
+                    width: 190,
+                    height: 190,
+                    animations: { speed: 650 },
+                    toolbar: { show: false },
+                    sparkline: { enabled: true }
                 },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '70%',
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                color: '#4b5563',
-                                usePointStyle: true,
-                                boxWidth: 8,
-                                padding: 18,
-                                font: { family: "'Inter', sans-serif", size: 12, weight: '600' }
-                            }
-                        }
+                series: values,
+                labels: ['Disponibles', 'Activos', 'Pendientes', 'Fuera de servicio'],
+                colors: ['#20c6cc', '#665cff', '#ff9b42', '#e85d9e'],
+                stroke: { width: 4, colors: ['#ffffff'] },
+                plotOptions: { pie: { donut: { size: '58%' } } },
+                dataLabels: { enabled: false },
+                legend: { show: false },
+                tooltip: { y: { formatter: value => `${value} equipos` } },
+                states: {
+                    hover: { filter: { type: 'lighten', value: 0.06 } },
+                    active: { filter: { type: 'none' } }
+                }
+            });
+            chart.render().catch(error => {
+                console.error('No se pudo renderizar el gráfico de inventario.', error);
+                chartElement.textContent = 'No se pudo cargar el gráfico.';
+            });
+        } else if (chartElement) {
+            console.error('ApexCharts no está disponible para el gráfico de inventario.');
+            chartElement.textContent = 'No se pudo cargar el gráfico.';
+        }
+    }
+
+    const trendElement = document.getElementById('homeLoanTrend');
+    if (trendElement) {
+        const parseArray = (value, name) => {
+            try {
+                const parsed = JSON.parse(value || '[]');
+                if (!Array.isArray(parsed)) throw new TypeError('Se esperaba una lista.');
+                return parsed;
+            } catch (error) {
+                console.error(`No se pudieron leer los datos de tendencia (${name}).`, error);
+                return null;
+            }
+        };
+        const labels = parseArray(trendElement.dataset.labels, 'etiquetas');
+        const rawValues = parseArray(trendElement.dataset.values, 'valores');
+        const values = rawValues && rawValues.map(Number);
+
+        if (!labels || !values || labels.length !== values.length || !values.every(Number.isFinite)) {
+            console.error('Los datos de tendencia no tienen el formato esperado.');
+            trendElement.textContent = 'No se pudo cargar el gráfico.';
+        } else if (!window.ApexCharts) {
+            console.error('ApexCharts no está disponible para la tendencia de préstamos.');
+            trendElement.textContent = 'No se pudo cargar el gráfico. Recarga la página.';
+        } else if (values.length === 0 || values.every(value => value === 0)) {
+            trendElement.classList.add('home-loan-trend-empty');
+            trendElement.setAttribute('role', 'status');
+            trendElement.textContent = 'Sin préstamos registrados en las últimas 12 semanas.';
+        } else {
+            new ApexCharts(trendElement, {
+                chart: {
+                    type: 'area',
+                    height: 300,
+                    toolbar: { show: false },
+                    fontFamily: 'Manrope, sans-serif',
+                    animations: { speed: 700 }
+                },
+                series: [{ name: 'Préstamos', data: values }],
+                colors: ['#20c6cc'],
+                stroke: { curve: 'smooth', width: 4, lineCap: 'round' },
+                markers: {
+                    size: 5,
+                    colors: ['#ffffff'],
+                    strokeColors: '#20c6cc',
+                    strokeWidth: 3,
+                    hover: { size: 7 }
+                },
+                fill: {
+                    type: 'gradient',
+                    gradient: {
+                        shade: 'light',
+                        type: 'vertical',
+                        gradientToColors: ['#665cff'],
+                        shadeIntensity: 0.2,
+                        opacityFrom: 0.34,
+                        opacityTo: 0.03,
+                        stops: [0, 100]
                     }
-                }
+                },
+                dataLabels: { enabled: false },
+                grid: { borderColor: '#e8edf4', strokeDashArray: 4, padding: { top: 8, left: 12, right: 12 } },
+                xaxis: {
+                    categories: labels,
+                    axisBorder: { show: false },
+                    axisTicks: { show: false },
+                    labels: { style: { colors: '#7c8798', fontSize: '11px', fontWeight: 600 } }
+                },
+                yaxis: {
+                    min: 0,
+                    forceNiceScale: true,
+                    tickAmount: 4,
+                    labels: { style: { colors: '#9aa4b3', fontSize: '10px' } }
+                },
+                tooltip: { y: { formatter: value => `${value} préstamo${value === 1 ? '' : 's'}` } }
+            }).render().catch(error => {
+                console.error('No se pudo renderizar la tendencia de préstamos.', error);
+                trendElement.textContent = 'No se pudo cargar el gráfico.';
             });
         }
+    }
 
-        const calendarEl = document.getElementById('calendar');
-        if (calendarEl && window.FullCalendar) {
-            const isMobile = window.innerWidth < 640;
-            const calendar = new FullCalendar.Calendar(calendarEl, {
-                initialView: isMobile ? 'listWeek' : 'dayGridMonth',
-                locale: 'es',
-                height: 'auto',
-                headerToolbar: {
-                    left: 'prev,next today',
-                    center: 'title',
-                    right: 'dayGridMonth,timeGridWeek,listWeek'
-                },
-                buttonText: {
-                    today: 'Hoy',
-                    month: 'Mes',
-                    week: 'Semana',
-                    list: 'Agenda'
-                },
-                events: "{% url 'api_reservas_eventos' %}",
-                eventTimeFormat: {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    meridiem: false
-                },
-                navLinks: true,
-                editable: false,
-                dayMaxEvents: true,
-                eventClick: function(info) {
-                    const props = info.event.extendedProps || {};
-                    const estadoRaw = String(props.estado || '').toLowerCase();
-                    let statusTone = 'info';
-                    if (estadoRaw.includes('aprob') || estadoRaw.includes('final')) statusTone = 'success';
-                    else if (estadoRaw.includes('pend')) statusTone = 'warning';
-                    else if (estadoRaw.includes('rech') || estadoRaw.includes('cancel')) statusTone = 'danger';
-
-                    window.MDsUI?.detailModal({
-                        icon: 'ri-macbook-line',
-                        kicker: 'Detalle de Reserva',
-                        title: props.dispositivo || info.event.title,
-                        status: props.estado || 'Registrada',
-                        statusLabel: 'Estado actual',
-                        statusTone: statusTone,
-                        items: [
-                            { label: 'Código de inventario', value: props.codigo_inventario || '—', icon: 'ri-barcode-line' },
-                            { label: 'Marca', value: props.marca || '—', icon: 'ri-price-tag-3-line' },
-                            { label: 'Solicitante', value: props.usuario || '—', icon: 'ri-user-3-line' },
-                            { label: 'Correo / Código', value: [props.correo, props.codigo_usuario].filter(Boolean).join(' · ') || '—', icon: 'ri-mail-line' },
-                            { label: 'Fecha de uso', value: props.fecha_uso || '—', icon: 'ri-calendar-line' },
-                            { label: 'Horario', value: (props.hora_inicio || '—') + ' a ' + (props.hora_entrega || '—'), icon: 'ri-time-line' },
-                            { label: 'Solicitud registrada', value: props.fecha_solicitud || '—', icon: 'ri-history-line' },
-                            { label: 'Devolución real', value: props.fecha_devolucion_real || '', icon: 'ri-checkbox-circle-line' },
-                            { label: 'Motivo / Uso', value: props.motivo || 'Sin motivo especificado', icon: 'ri-chat-3-line', full: true },
-                            { label: 'Observaciones de devolución', value: props.observaciones_devolucion || '', icon: 'ri-file-list-3-line', full: true }
-                        ]
-                    });
-                }
-            });
-            calendar.render();
-        }
-    });
+    const calendarElement = document.getElementById('calendar');
+    if (calendarElement && window.FullCalendar) {
+        const calendar = new FullCalendar.Calendar(calendarElement, {
+            initialView: window.innerWidth < 640 ? 'listWeek' : 'dayGridMonth',
+            locale: 'es',
+            height: 'auto',
+            firstDay: 1,
+            headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,listWeek' },
+            buttonText: { today: 'Hoy', month: 'Mes', week: 'Semana', list: 'Agenda' },
+            events: "{% url 'api_reservas_eventos' %}",
+            dayMaxEvents: 3,
+            eventTimeFormat: { hour: '2-digit', minute: '2-digit', meridiem: false },
+        });
+        calendar.render();
+    }
+});
 </script>
 {% endblock %}

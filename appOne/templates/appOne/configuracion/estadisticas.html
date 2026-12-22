@@ -1,0 +1,14 @@
+<div class="settings-section-head">
+    <div>
+        <h2>Estadísticas operativas</h2>
+        <p>Indicadores actuales de los módulos a los que tienes acceso.</p>
+    </div>
+</div>
+
+<div class="settings-grid">
+    <article class="settings-card settings-stat"><div><span class="settings-stat__label">Usuarios activos</span><div class="settings-stat__value">{{ total_usuarios }}</div></div><i class="ri-group-line settings-stat__icon"></i></article>
+    <article class="settings-card settings-stat"><div><span class="settings-stat__label">Equipos registrados</span><div class="settings-stat__value">{{ total_dispositivos }}</div></div><i class="ri-computer-line settings-stat__icon"></i></article>
+    <article class="settings-card settings-stat"><div><span class="settings-stat__label">Solicitudes registradas</span><div class="settings-stat__value">{{ total_prestamos }}</div></div><i class="ri-file-list-3-line settings-stat__icon"></i></article>
+    <article class="settings-card settings-stat"><div><span class="settings-stat__label">Pendientes de aprobación</span><div class="settings-stat__value">{{ prestamos_pendientes }}</div></div><i class="ri-time-line settings-stat__icon"></i></article>
+    <article class="settings-card settings-stat"><div><span class="settings-stat__label">Pendientes de devolución</span><div class="settings-stat__value">{{ prestamos_retirados }}</div></div><i class="ri-arrow-go-back-line settings-stat__icon"></i></article>
+</div>

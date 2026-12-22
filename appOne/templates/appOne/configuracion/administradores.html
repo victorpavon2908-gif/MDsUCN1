@@ -1,0 +1,123 @@
+<div class="settings-section-head">
+    <div>
+        <h2>Administradores y accesos</h2>
+        <p>Crea cuentas administrativas y asigna únicamente los módulos que cada persona necesita.</p>
+    </div>
+</div>
+
+<div class="settings-grid settings-grid--three settings-admin-metrics">
+    <article class="settings-card settings-stat"><div><span class="settings-stat__label">Administradores</span><div class="settings-stat__value">{{ total_administradores }}</div></div><i class="ri-shield-user-line settings-stat__icon"></i></article>
+    <article class="settings-card settings-stat"><div><span class="settings-stat__label">Cuentas activas</span><div class="settings-stat__value">{{ administradores_activos }}</div></div><i class="ri-checkbox-circle-line settings-stat__icon"></i></article>
+    <article class="settings-card settings-stat"><div><span class="settings-stat__label">Cuentas bloqueadas</span><div class="settings-stat__value">{{ administradores_bloqueados }}</div></div><i class="ri-lock-line settings-stat__icon"></i></article>
+</div>
+
+<div class="settings-stack">
+    <section class="settings-card">
+        <div class="settings-card__title">
+            <span class="settings-card__icon"><i class="ri-user-shared-line"></i></span>
+            <div><h3>Crear administrador</h3><p>Las cuentas nuevas no son superusuarios. Sus accesos se limitan a los módulos seleccionados.</p></div>
+        </div>
+        <form method="post" action="{% url 'config_administradores' %}" class="settings-form" data-config-ajax>
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="crear_admin">
+            <div class="settings-grid">
+                {% for field in form_crear %}
+                    {% if field.field.widget.input_type != 'checkbox' %}
+                    <div class="settings-field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}<span class="settings-form-error">{{ error }}</span>{% endfor %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <div class="settings-field">
+                <span class="settings-label">Permisos iniciales</span>
+                <div class="settings-checkbox-list">
+                    {% for field in form_crear %}
+                        {% if field.field.widget.input_type == 'checkbox' %}
+                        <label class="settings-checkbox" for="{{ field.id_for_label }}">
+                            {{ field }}<span>{{ field.label }}</span>
+                        </label>
+                        {% for error in field.errors %}<span class="settings-form-error">{{ error }}</span>{% endfor %}
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% for error in form_crear.non_field_errors %}<p class="settings-form-error">{{ error }}</p>{% endfor %}
+            <button class="settings-button settings-button--primary" type="submit"><i class="ri-user-add-line"></i>Crear administrador</button>
+        </form>
+    </section>
+
+    <section>
+        <div class="settings-section-head">
+            <div><h2>Administradores registrados</h2><p>Busca cuentas, limita permisos por módulo o bloquea su acceso.</p></div>
+        </div>
+        <div class="settings-admin-tools">
+            <label>
+                <span>Buscar administrador</span>
+                <input type="search" data-admin-search placeholder="Nombre o correo institucional">
+            </label>
+            <label>
+                <span>Estado de cuenta</span>
+                <select data-admin-status>
+                    <option value="todos">Todos los estados</option>
+                    <option value="activo">Activos</option>
+                    <option value="bloqueado">Bloqueados</option>
+                </select>
+            </label>
+            <span class="settings-admin-results" data-admin-results></span>
+        </div>
+        <div class="settings-grid" data-admin-list>
+            {% for administrador, form in administradores %}
+            <article class="settings-card settings-admin-card" data-admin-card data-admin-status="{% if administrador.is_active %}activo{% else %}bloqueado{% endif %}" data-admin-search="{{ administrador.nombre_completo|lower }} {{ administrador.correo_institucional|lower }}">
+                <div class="settings-card__title">
+                    <span class="settings-card__icon"><i class="ri-shield-user-line"></i></span>
+                    <div>
+                        <h3>{{ administrador.nombre_completo }}</h3>
+                        <p>{{ administrador.correo_institucional }}</p>
+                    </div>
+                    <span class="settings-status-pill {% if not administrador.is_active %}is-off{% endif %}">
+                        {% if administrador.is_active %}Activo{% else %}Bloqueado{% endif %}
+                    </span>
+                </div>
+                <form method="post" action="{% url 'config_administradores' %}" class="settings-form" data-config-ajax>
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="guardar_permisos">
+                    <input type="hidden" name="administrador_id" value="{{ administrador.pk }}">
+                    <div class="settings-field">
+                        <span class="settings-label">Acceso a módulos</span>
+                        <div class="settings-checkbox-list">
+                            {% for field in form %}
+                            <label class="settings-checkbox" for="{{ field.id_for_label }}">
+                                {{ field }}<span>{{ field.label }}</span>
+                            </label>
+                            {% for error in field.errors %}<span class="settings-form-error">{{ error }}</span>{% endfor %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% for error in form.non_field_errors %}<p class="settings-form-error">{{ error }}</p>{% endfor %}
+                    <button class="settings-button settings-button--primary" type="submit"><i class="ri-save-line"></i>Guardar permisos</button>
+                </form>
+                <form method="post" action="{% url 'config_administradores' %}" class="settings-admin-state" data-config-ajax data-confirm="{% if administrador.is_active %}¿Confirmas bloquear esta cuenta? El administrador perderá el acceso al sistema.{% else %}¿Confirmas reactivar esta cuenta administrativa?{% endif %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="cambiar_estado">
+                    <input type="hidden" name="administrador_id" value="{{ administrador.pk }}">
+                    <input type="hidden" name="estado" value="{% if administrador.is_active %}desactivar{% else %}activar{% endif %}">
+                    <button class="settings-button {% if administrador.is_active %}settings-button--danger{% else %}settings-button--secondary{% endif %}" type="submit">
+                        <i class="{% if administrador.is_active %}ri-lock-line{% else %}ri-checkbox-circle-line{% endif %}"></i>
+                        {% if administrador.is_active %}Bloquear cuenta{% else %}Reactivar cuenta{% endif %}
+                    </button>
+                </form>
+            </article>
+            {% empty %}
+            <article class="settings-card">
+                <div class="settings-card__title"><span class="settings-card__icon"><i class="ri-shield-user-line"></i></span><div><h3>Aún no hay administradores</h3><p>Cuando crees una cuenta, podrás asignarle acceso a cada módulo.</p></div></div>
+            </article>
+            {% endfor %}
+        </div>
+        <div class="settings-admin-no-results" data-admin-no-results hidden>
+            No hay administradores que coincidan con estos filtros.
+        </div>
+    </section>
+</div>

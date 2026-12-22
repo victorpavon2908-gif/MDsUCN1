@@ -16,7 +16,7 @@
     <div>
         <span class="section-kicker"><i class="ri-cpu-line"></i> INVENTARIO INSTITUCIONAL</span>
         <h2 class="titulo-seccion">Catálogo de Equipos</h2>
-        <p class="subtitulo-seccion">Gestiona y consulta los dispositivos organizados por su disponibilidad</p>
+        <p class="subtitulo-seccion">Inventario y disponibilidad</p>
     </div>
 
     <div class="header-actions-devices">
@@ -24,7 +24,7 @@
             <i class="ri-search-line" aria-hidden="true"></i>
             <input type="search" id="deviceSearchInput" placeholder="Buscar por nombre, código o marca..." autocomplete="off" aria-label="Buscar dispositivos">
         </div>
-        {% if request.user.rol == "Admin" %}
+        {% if puede_gestionar_inventario %}
         <a href="{% url 'agregar_dispositivo' %}" class="btn-add-device">
             <i class="ri-add-line"></i>
             <span>Agregar equipo</span>
@@ -65,12 +65,12 @@
     <div class="galeria-grid">
         {% for d in disponibles %}
             <div class="card-pro" data-search="{{ d.nombre_dispositivo|lower }} {{ d.codigo_inventario|lower }} {{ d.marca|lower }}">
-                <div class="card-body-click" onclick="abrirPrestamo('{{ d.id }}')" role="button" tabindex="0" aria-label="Solicitar {{ d.nombre_dispositivo }}">
+                <div class="card-body-click" {% if solicitudes_activas %}onclick="abrirPrestamo('{{ d.id }}')" role="button" tabindex="0" aria-label="Solicitar {{ d.nombre_dispositivo }}"{% endif %}>
                     <div class="card-image-wrapper">
                         <img src="{% if d.imagen %}{{ d.imagen.url }}{% else %}{% static 'appOne/img/default.png' %}{% endif %}" alt="{{ d.nombre_dispositivo }}" loading="lazy">
                         <span class="badge-status disponible"><i class="ri-checkbox-circle-fill"></i> Disponible</span>
                         <div class="image-overlay">
-                            <span class="btn-quick-view"><i class="ri-hand-coin-line"></i> Solicitar equipo</span>
+                            <span class="btn-quick-view"><i class="ri-hand-coin-line"></i>{% if solicitudes_activas %} Solicitar equipo{% else %} Solicitudes pausadas{% endif %}</span>
                         </div>
                     </div>
 
@@ -86,14 +86,14 @@
                                 <span>Marca: <strong>{{ d.marca }}</strong></span>
                             </div>
                         </div>
-                        <div class="mobile-request-cta">
+                        {% if solicitudes_activas %}<div class="mobile-request-cta">
                             <span><i class="ri-calendar-check-line"></i> Solicitar préstamo</span>
                             <i class="ri-arrow-right-s-line"></i>
-                        </div>
+                        </div>{% else %}<small>Las solicitudes de préstamo están pausadas temporalmente.</small>{% endif %}
                     </div>
                 </div>
 
-                {% if request.user.rol == "Admin" %}
+                {% if puede_gestionar_inventario %}
                 <div class="card-actions-admin">
                     <button type="button" class="btn-action edit" onclick="abrirEditar('{{ d.id }}')">
                         <i class="ri-edit-line"></i> Editar
@@ -130,7 +130,9 @@
                         {% if p.estado == "pendiente" %}
                         <span class="badge-status pendiente"><i class="ri-time-line"></i> Tu Solicitud Pendiente</span>
                         {% elif p.estado == "aprobado" %}
-                        <span class="badge-status aprobado"><i class="ri-checkbox-circle-fill"></i> En tu poder</span>
+                        <span class="badge-status aprobado"><i class="ri-checkbox-circle-fill"></i> Aprobado, pendiente de retirar</span>
+                        {% elif p.estado == "retirado" %}
+                        <span class="badge-status aprobado"><i class="ri-hand-coin-line"></i> En tu poder</span>
                         {% endif %}
                     {% endif %}
                 {% endfor %}
@@ -153,7 +155,7 @@
                     </div>
                 </div>
 
-                {% if request.user.rol == "Admin" %}
+                {% if puede_gestionar_inventario %}
                 <div class="card-actions-admin">
                     <button type="button" class="btn-action edit" onclick="abrirEditar('{{ d.id }}')">
                         <i class="ri-edit-line"></i> Editar
@@ -193,7 +195,7 @@
                         </div>
                     </div>
                 </div>
-                {% if request.user.rol == "Admin" %}
+                {% if puede_gestionar_inventario %}
                 <div class="card-actions-admin">
                     <button type="button" class="btn-action edit" onclick="abrirEditar('{{ d.id }}')">
                         <i class="ri-edit-line"></i> Editar
@@ -233,7 +235,7 @@
                         </div>
                     </div>
                 </div>
-                {% if request.user.rol == "Admin" %}
+                {% if puede_gestionar_inventario %}
                 <div class="card-actions-admin">
                     <button type="button" class="btn-action edit" onclick="abrirEditar('{{ d.id }}')">
                         <i class="ri-edit-line"></i> Editar
@@ -252,7 +254,7 @@
 </div>
 
 <!-- Botón Flotante Agregar Dispositivo -->
-{% if request.user.rol == "Admin" %}
+{% if puede_gestionar_inventario %}
 <a href="{% url 'agregar_dispositivo' %}" class="btn-floating-add" title="Agregar nuevo dispositivo" aria-label="Agregar nuevo dispositivo">
     <i class="ri-add-line"></i>
 </a>

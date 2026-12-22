@@ -3,13 +3,13 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 
 from appOne.models import BitacoraAuditoria
-from .utils import es_administrador
+from .utils import tiene_permiso
 
 
 
 @login_required
 def bitacora_auditoria(request):
-    if not es_administrador(request.user):
+    if not tiene_permiso(request.user, 'reportes'):
         messages.error(request, "No tienes permisos para consultar la bitácora de auditoría.")
         return redirect('dashboardinicio')
 

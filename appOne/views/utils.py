@@ -1,11 +1,33 @@
+from datetime import timedelta
+
+from django.utils import timezone
+
 from appOne.models import BitacoraAuditoria
+from appOne.permissions import tiene_permiso
 # ============================
 #     HELPERS DE UTILIDAD
 # ============================
 
-def es_administrador(user):
-    """Verifica si un usuario posee el rol de Administrador o Superusuario."""
-    return user.is_authenticated and (user.rol == "Admin" or user.is_superuser)
+def tendencia_prestamos_ultimas_12_semanas(prestamos, hoy=None):
+    hoy = hoy or timezone.localdate()
+    primer_dia = hoy - timedelta(days=83)
+    totales = [0] * 12
+
+    fechas = prestamos.filter(
+        fecha_uso__gte=primer_dia,
+        fecha_uso__lte=hoy,
+    ).values_list('fecha_uso', flat=True)
+
+    for fecha in fechas:
+        semana = (fecha - primer_dia).days // 7
+        totales[semana] += 1
+
+    dias = []
+    for semana in range(12):
+        fecha = primer_dia + timedelta(days=semana * 7)
+        dias.append(f'{fecha.day}/{fecha.month}')
+
+    return dias, totales
 
 
 def registrar_auditoria(request, accion, tabla_afectada, registro_id=None, detalles=None):

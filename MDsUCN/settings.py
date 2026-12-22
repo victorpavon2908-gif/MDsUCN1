@@ -11,23 +11,59 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
+
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def _env_bool(name, default):
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    normalized = value.strip().lower()
+    if normalized in {'1', 'true', 'yes', 'on'}:
+        return True
+    if normalized in {'0', 'false', 'no', 'off'}:
+        return False
+    raise ImproperlyConfigured(f'{name} debe ser un valor booleano.')
+
+
+def _env_list(name):
+    return [
+        value.strip()
+        for value in os.environ.get(name, '').split(',')
+        if value.strip()
+    ]
+
+
 # Quick-start development settings - unsuitable for productiona
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-c95ad8_5=(0*5ftru6ejs91+$w7_g7a0*7=0p7=n2+1i^u)xbh'
+DEBUG = _env_bool('DJANGO_DEBUG', True)
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured('Configura DJANGO_SECRET_KEY fuera de desarrollo.')
+    SECRET_KEY = get_random_secret_key()
+elif not DEBUG and len(SECRET_KEY) < 50:
+    raise ImproperlyConfigured('DJANGO_SECRET_KEY debe tener al menos 50 caracteres.')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+SECRET_KEY_FALLBACKS = _env_list('DJANGO_SECRET_KEY_FALLBACKS')
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = _env_list('DJANGO_ALLOWED_HOSTS')
+if not ALLOWED_HOSTS:
+    if not DEBUG:
+        raise ImproperlyConfigured('Configura DJANGO_ALLOWED_HOSTS en despliegues.')
+    ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]']
+
+CSRF_TRUSTED_ORIGINS = _env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
 
 AUTH_USER_MODEL = "appOne.Usuario"
+LOGIN_URL = "login"
 
 # Application definition
 
@@ -47,6 +83,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'appOne.middleware.ModoMantenimientoMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -82,6 +119,27 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
+REDIS_URL = os.environ.get('DJANGO_REDIS_URL')
+if REDIS_URL:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': REDIS_URL,
+        }
+    }
+elif DEBUG:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            'LOCATION': 'mdsucn-local',
+        }
+    }
+else:
+    raise ImproperlyConfigured(
+        'Configura DJANGO_REDIS_URL para que el límite de inicio de sesión '
+        'sea compartido entre procesos.'
+    )
 
 
 # Password validation
@@ -129,20 +187,51 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-# settings.py
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
-SECURE_BROWSER_XSS_FILTER = True
+EMAIL_BACKEND = os.environ.get(
+    'DJANGO_EMAIL_BACKEND',
+    'django.core.mail.backends.console.EmailBackend'
+    if DEBUG else 'django.core.mail.backends.smtp.EmailBackend',
+)
+EMAIL_HOST = os.environ.get('DJANGO_EMAIL_HOST', '')
+EMAIL_PORT = int(os.environ.get('DJANGO_EMAIL_PORT', '587' if not DEBUG else '25'))
+EMAIL_USE_TLS = _env_bool('DJANGO_EMAIL_USE_TLS', not DEBUG)
+EMAIL_USE_SSL = _env_bool('DJANGO_EMAIL_USE_SSL', False)
+EMAIL_HOST_USER = os.environ.get('DJANGO_EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('DJANGO_EMAIL_HOST_PASSWORD', '')
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get(
+    'DJANGO_DEFAULT_FROM_EMAIL',
+    'MDsUCN <no-reply@localhost>',
+)
+if EMAIL_USE_TLS and EMAIL_USE_SSL:
+    raise ImproperlyConfigured('No se pueden habilitar a la vez TLS y SSL para correo.')
+if not DEBUG and EMAIL_BACKEND.endswith('.smtp.EmailBackend') and not EMAIL_HOST:
+    raise ImproperlyConfigured('Configura DJANGO_EMAIL_HOST para el envío de correo.')
+
+SECURE_SSL_REDIRECT = _env_bool('DJANGO_SECURE_SSL_REDIRECT', not DEBUG)
+SESSION_COOKIE_SECURE = _env_bool('DJANGO_SESSION_COOKIE_SECURE', not DEBUG)
+CSRF_COOKIE_SECURE = _env_bool('DJANGO_CSRF_COOKIE_SECURE', not DEBUG)
+SECURE_HSTS_SECONDS = int(
+    os.environ.get('DJANGO_SECURE_HSTS_SECONDS', '0' if DEBUG else '31536000')
+)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = _env_bool(
+    'DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', False
+)
+SECURE_HSTS_PRELOAD = _env_bool('DJANGO_SECURE_HSTS_PRELOAD', False)
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
 CSRF_COOKIE_HTTPONLY = True
 SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
 
-
-#EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-#EMAIL_HOST = 'smtp.gmail.com'
-#EMAIL_PORT = 587
-#EMAIL_USE_TLS = True
-#EMAIL_HOST_USER = 'tu_correo_institucional@gmail.com'  # Tu correo remitente
-#EMAIL_HOST_PASSWORD = 'app_password_de_google'         # Contraseña de aplicación
-#DEFAULT_FROM_EMAIL = 'MDsUCN Soporte <tu_correo_institucional@gmail.com>'
+trusted_proxy_header = os.environ.get('DJANGO_SECURE_PROXY_SSL_HEADER')
+if trusted_proxy_header:
+    header_parts = trusted_proxy_header.split(':', 1)
+    if len(header_parts) != 2 or not all(header_parts):
+        raise ImproperlyConfigured(
+            'DJANGO_SECURE_PROXY_SSL_HEADER debe tener formato CABECERA:VALOR.'
+        )
+    SECURE_PROXY_SSL_HEADER = tuple(header_parts)

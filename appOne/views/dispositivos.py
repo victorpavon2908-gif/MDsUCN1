@@ -1,10 +1,20 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db import transaction
+from django.views.decorators.http import require_POST
 
 from appOne.forms import DispositivoForm
-from appOne.models import Dispositivo, Prestamo, BitacoraAuditoria
-from .utils import es_administrador, registrar_auditoria
+from appOne.models import (
+    Actividad,
+    ConfiguracionSistema,
+    Dispositivo,
+    EquipoRetiradoActividad,
+    MantenimientoEquipo,
+    Prestamo,
+    BitacoraAuditoria,
+)
+from .utils import registrar_auditoria, tiene_permiso
 
 # ============================
 # --- DISPOSITIVOS (CRUD) ----
@@ -25,6 +35,9 @@ def listardispositivos(request):
         "mantenimiento": dispositivos_mantenimiento,
         "danados": dispositivos_danados,
         "prestamos_usuario": prestamos_usuario,
+        "solicitudes_activas": not ConfiguracionSistema.objects.filter(
+            pk=1, solicitudes_prestamo_activas=False
+        ).exists(),
     }
 
     return render(request, "appOne/Dispositivos.html", context)
@@ -32,7 +45,7 @@ def listardispositivos(request):
 
 @login_required
 def agregar_dispositivo(request):
-    if not es_administrador(request.user):
+    if not tiene_permiso(request.user, 'inventario'):
         messages.error(request, "No tienes permiso para agregar equipos al inventario.")
         return redirect('listardispositivos')
 
@@ -59,7 +72,7 @@ def agregar_dispositivo(request):
 
 @login_required
 def editar_dispositivo(request, id):
-    if not es_administrador(request.user):
+    if not tiene_permiso(request.user, 'inventario'):
         messages.error(request, "No tienes permiso para editar equipos.")
         return redirect('listardispositivos')
 
@@ -68,7 +81,26 @@ def editar_dispositivo(request, id):
     if request.method == "POST":
         form = DispositivoForm(request.POST, request.FILES, instance=dispositivo)
         if form.is_valid():
-            form.save()
+            dispositivo_actualizado = form.save()
+            if dispositivo_actualizado.estado in (
+                Dispositivo.ESTADO_MANTENIMIENTO,
+                Dispositivo.ESTADO_DANADO,
+            ) and not MantenimientoEquipo.objects.filter(
+                dispositivo=dispositivo_actualizado,
+                estado__in=[
+                    MantenimientoEquipo.ESTADO_PENDIENTE,
+                    MantenimientoEquipo.ESTADO_EN_CURSO,
+                ],
+            ).exists():
+                MantenimientoEquipo.objects.create(
+                    dispositivo=dispositivo_actualizado,
+                    descripcion=(
+                        dispositivo_actualizado.observacion
+                        or f"Equipo marcado como {dispositivo_actualizado.get_estado_display()} desde el inventario."
+                    ),
+                    creado_por=request.user,
+                )
+
             registrar_auditoria(
                 request, 
                 BitacoraAuditoria.ACCION_EDITAR, 
@@ -94,23 +126,44 @@ def editar_dispositivo(request, id):
 
 
 @login_required
+@require_POST
+@transaction.atomic
 def eliminar_dispositivo(request, id):
-    if not es_administrador(request.user):
+    if not tiene_permiso(request.user, 'inventario'):
         messages.error(request, "No tienes permiso para eliminar equipos.")
         return redirect('listardispositivos')
 
-    dispositivo = get_object_or_404(Dispositivo, id=id)
+    dispositivo = get_object_or_404(
+        Dispositivo.objects.select_for_update(),
+        id=id,
+    )
     
     # Validar que no existan préstamos activos con este dispositivo
-    prestamos_activos = Prestamo.objects.filter(
-        dispositivo=dispositivo, 
-        estado__in=[Prestamo.ESTADO_PENDIENTE, Prestamo.ESTADO_APROBADO]
-    ).exists()
-
-    if prestamos_activos:
+    if Prestamo.objects.filter(dispositivo=dispositivo).exists():
         messages.error(
             request, 
-            f"No se puede eliminar '{dispositivo.nombre_dispositivo}' porque tiene solicitudes o préstamos vigentes."
+            f"No se puede eliminar '{dispositivo.nombre_dispositivo}' porque tiene historial de préstamos."
+        )
+        return redirect('listardispositivos')
+
+    if Actividad.objects.filter(equipos=dispositivo).exists():
+        messages.error(
+            request,
+            f"No se puede eliminar '{dispositivo.nombre_dispositivo}' porque está vinculado a actividades.",
+        )
+        return redirect('listardispositivos')
+
+    if MantenimientoEquipo.objects.filter(dispositivo=dispositivo).exists():
+        messages.error(
+            request,
+            f"No se puede eliminar '{dispositivo.nombre_dispositivo}' porque tiene historial de mantenimiento.",
+        )
+        return redirect('listardispositivos')
+
+    if EquipoRetiradoActividad.objects.filter(equipo_retirado=dispositivo).exists():
+        messages.error(
+            request,
+            f"No se puede eliminar '{dispositivo.nombre_dispositivo}' porque tiene una reasignación pendiente.",
         )
         return redirect('listardispositivos')
 
