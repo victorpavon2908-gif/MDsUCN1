@@ -82,6 +82,7 @@ urlpatterns = [
     path("configuracion/administradores/", views.config_administradores, name="config_administradores"),
     path("configuracion/mantenimiento/", views.config_mantenimiento, name="config_mantenimiento"),
     path("configuracion/estadisticas/", views.config_estadisticas, name="config_estadisticas"),
+    path("configuracion/diagnostico/", views.config_diagnostico, name="config_diagnostico"),
 
     # =========================
     # PASSWORD RESET (MODAL INTEGRADO)

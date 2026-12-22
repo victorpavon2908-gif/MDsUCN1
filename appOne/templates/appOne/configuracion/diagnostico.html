@@ -1,0 +1,89 @@
+<div class="settings-section-head">
+    <div>
+        <h2>Diagnóstico técnico</h2>
+        <p>Estado de los servicios esenciales de MDsUCN. Las comprobaciones son de solo lectura y no modifican datos institucionales.</p>
+    </div>
+    <span class="settings-status-pill {% if estado_general == 'ok' %}is-off{% endif %}">
+        {% if estado_general == 'ok' %}<i class="ri-checkbox-circle-line"></i>Todo operativo
+        {% elif estado_general == 'warning' %}<i class="ri-alert-line"></i>Requiere atención
+        {% else %}<i class="ri-error-warning-line"></i>Incidencias detectadas{% endif %}
+    </span>
+</div>
+
+<div class="settings-grid settings-grid--three">
+    <article class="settings-card settings-stat">
+        <div><span class="settings-stat__label">Comprobaciones</span><div class="settings-stat__value">{{ total_checks }}</div></div>
+        <i class="ri-list-check-3 settings-stat__icon"></i>
+    </article>
+    <article class="settings-card settings-stat">
+        <div><span class="settings-stat__label">Advertencias</span><div class="settings-stat__value">{{ advertencias }}</div></div>
+        <i class="ri-alert-line settings-stat__icon"></i>
+    </article>
+    <article class="settings-card settings-stat">
+        <div><span class="settings-stat__label">Errores</span><div class="settings-stat__value">{{ errores }}</div></div>
+        <i class="ri-error-warning-line settings-stat__icon"></i>
+    </article>
+</div>
+
+<section class="settings-card">
+    <div class="settings-card__title">
+        <span class="settings-card__icon"><i class="ri-pulse-line"></i></span>
+        <div><h3>Estado de componentes</h3><p>Los resultados se generan al abrir esta sección.</p></div>
+    </div>
+    <div class="settings-table-wrap">
+        <table class="settings-table">
+            <thead><tr><th>Área</th><th>Componente</th><th>Estado</th><th>Detalle</th></tr></thead>
+            <tbody>
+                {% for check in checks %}
+                <tr>
+                    <td>{{ check.area }}</td>
+                    <td><strong>{{ check.label }}</strong></td>
+                    <td>
+                        {% if check.state == 'ok' %}
+                        <span class="settings-order-status settings-order-status--completado">Correcto</span>
+                        {% elif check.state == 'warning' %}
+                        <span class="settings-order-status settings-order-status--pendiente">Advertencia</span>
+                        {% else %}
+                        <span class="settings-order-status settings-order-status--cancelado">Error</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ check.detail }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="settings-table-empty">No hay comprobaciones disponibles.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="settings-grid">
+    <section class="settings-card">
+        <div class="settings-card__title">
+            <span class="settings-card__icon"><i class="ri-information-line"></i></span>
+            <div><h3>Información de ejecución</h3><p>Datos técnicos no sensibles.</p></div>
+        </div>
+        <div class="settings-field"><span class="settings-label">Django</span><strong>{{ version_django }}</strong></div>
+        <div class="settings-field"><span class="settings-label">Python</span><strong>{{ version_python }}</strong></div>
+        <div class="settings-field"><span class="settings-label">Zona horaria</span><strong>{{ zona_horaria }}</strong></div>
+        <div class="settings-field"><span class="settings-label">Última comprobación</span><strong>{{ actualizado_en|date:"d/m/Y H:i:s" }}</strong></div>
+    </section>
+    <aside class="settings-card">
+        <div class="settings-card__title">
+            <span class="settings-card__icon"><i class="ri-shield-check-line"></i></span>
+            <div><h3>Seguridad operativa</h3><p>Recomendaciones antes de publicar el sistema.</p></div>
+        </div>
+        <ul class="settings-guidance">
+            <li>En producción, mantén DEBUG desactivado y utiliza HTTPS.</li>
+            <li>Guarda claves y contraseñas únicamente en variables de entorno.</li>
+            <li>Configura respaldos automáticos fuera del repositorio y prueba su restauración.</li>
+            <li>Aplica migraciones antes de desplegar nuevas versiones.</li>
+            <li>Evita publicar archivos de base de datos, medios privados o cachés.</li>
+        </ul>
+    </aside>
+</div>
+
+<div class="settings-note">
+    <i class="ri-lock-line"></i>
+    <p>Este diagnóstico no muestra claves, contraseñas, rutas internas ni contenido de registros privados. La prueba de correo no envía mensajes y la comprobación de caché elimina la clave temporal que crea.</p>
+</div>
