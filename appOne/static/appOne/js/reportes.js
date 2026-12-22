@@ -111,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
             chart: {
                 type: 'area',
                 height: 280,
-                toolbar: { show: false },
+                toolbar: { show: true, tools: { download: true, selection: false, zoom: false, zoomin: false, zoomout: false, pan: false, reset: false } },
                 fontFamily: 'Manrope, sans-serif',
                 animations: { speed: 700 },
                 dropShadow: { enabled: false }
@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
             chart: {
                 type: 'bar',
                 height: Math.max(210, labels.length * 58),
-                toolbar: { show: false },
+                toolbar: { show: true, tools: { download: true, selection: false, zoom: false, zoomin: false, zoomout: false, pan: false, reset: false } },
                 fontFamily: 'Manrope, sans-serif',
                 animations: { speed: 700 }
             },
