@@ -4,84 +4,54 @@
 {% block title %}Solicitudes de Préstamos | MDsUCN{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'appOne/css/solicitudes.css' %}?v=6">
+<link rel="stylesheet" href="{% static "appOne/css/solicitudes.css" %}?v=10">
 {% endblock %}
 
 {% block contenido %}
-
-<div class="solicitudes-container">
-    <!-- HEADER -->
-    <div class="header header-flex">
-        <div>
-            <span class="section-kicker"><i class="ri-git-pull-request-line"></i> CONTROL DE PRÉSTAMOS</span>
-            <h2>Solicitudes de Préstamos</h2>
-            <p>Gestiona los préstamos de dispositivos, aprobaciones, devoluciones e historial.</p>
-        </div>
-
-        {% if puede_gestionar_prestamos %}
-        {% if estado_actual == 'todos' or not estado_actual %}
-        <button type="button" class="btn-danger-outline" onclick="abrirModalBorrarHistorial()">
-            <i class="ri-delete-bin-line"></i> Limpiar Historial
-        </button>
-        {% endif %}
-        {% endif %}
+<section class="solicitudes-page">
+  <header class="solicitudes-heading">
+    <div>
+      <span class="solicitudes-eyebrow">GESTIÓN DE EQUIPOS</span>
+      <h1>Solicitudes de préstamos</h1>
+      <p>Administra solicitudes, entregas y devoluciones desde un solo lugar.</p>
     </div>
+    {% if puede_gestionar_prestamos and estado_actual == "todos" %}
+      <button type="button" class="solicitudes-clear" onclick="abrirModalBorrarHistorial()">
+        <i class="ri-eye-off-line"></i> Limpiar vista
+      </button>
+    {% endif %}
+  </header>
 
-    <!-- FILTROS -->
-    <div class="filtros" role="group" aria-label="Filtrar solicitudes por estado">
-        <form method="get" action="{% url 'solicitudes_prestamos' %}" class="filtro-form">
-            <input type="hidden" name="estado" value="todos">
-            <button type="submit" class="filtro {% if estado_actual == 'todos' or not estado_actual %}activo{% endif %}" {% if estado_actual == 'todos' or not estado_actual %}aria-current="page"{% endif %}>
-                Todos <span class="filtro-count">{{ total_solicitudes }}</span>
-            </button>
-        </form>
-        <form method="get" action="{% url 'solicitudes_prestamos' %}" class="filtro-form">
-            <input type="hidden" name="estado" value="pendiente">
-            <button type="submit" class="filtro {% if estado_actual == 'pendiente' %}activo{% endif %}" {% if estado_actual == 'pendiente' %}aria-current="page"{% endif %}>
-                Pendientes <span class="filtro-count">{{ conteos_estado.pendiente }}</span>
-            </button>
-        </form>
-        <form method="get" action="{% url 'solicitudes_prestamos' %}" class="filtro-form">
-            <input type="hidden" name="estado" value="aprobado">
-            <button type="submit" class="filtro {% if estado_actual == 'aprobado' %}activo{% endif %}" {% if estado_actual == 'aprobado' %}aria-current="page"{% endif %}>
-                Pendientes de retirar <span class="filtro-count">{{ conteos_estado.aprobado }}</span>
-            </button>
-        </form>
-        <form method="get" action="{% url 'solicitudes_prestamos' %}" class="filtro-form">
-            <input type="hidden" name="estado" value="retirado">
-            <button type="submit" class="filtro {% if estado_actual == 'retirado' %}activo{% endif %}" {% if estado_actual == 'retirado' %}aria-current="page"{% endif %}>
-                Pendientes de devolución <span class="filtro-count">{{ conteos_estado.retirado }}</span>
-            </button>
-        </form>
-        <form method="get" action="{% url 'solicitudes_prestamos' %}" class="filtro-form">
-            <input type="hidden" name="estado" value="devuelto">
-            <button type="submit" class="filtro {% if estado_actual == 'devuelto' %}activo{% endif %}" {% if estado_actual == 'devuelto' %}aria-current="page"{% endif %}>
-                Devueltos <span class="filtro-count">{{ conteos_estado.devuelto }}</span>
-            </button>
-        </form>
-        <form method="get" action="{% url 'solicitudes_prestamos' %}" class="filtro-form">
-            <input type="hidden" name="estado" value="rechazado">
-            <button type="submit" class="filtro {% if estado_actual == 'rechazado' %}activo{% endif %}" {% if estado_actual == 'rechazado' %}aria-current="page"{% endif %}>
-                Rechazados <span class="filtro-count">{{ conteos_estado.rechazado }}</span>
-            </button>
-        </form>
+  <nav class="solicitudes-filters" aria-label="Filtrar solicitudes">
+    <a class="solicitud-filter {% if estado_actual == "todos" %}is-active{% endif %}" href="{% url "solicitudes_prestamos" %}?estado=todos" {% if estado_actual == "todos" %}aria-current="page"{% endif %}>
+      <span class="filter-label">Todas</span><strong>{{ total_solicitudes }}</strong>
+    </a>
+    <a class="solicitud-filter {% if estado_actual == "pendiente" %}is-active{% endif %}" href="{% url "solicitudes_prestamos" %}?estado=pendiente" {% if estado_actual == "pendiente" %}aria-current="page"{% endif %}>
+      <span class="filter-label">Pendientes</span><strong>{{ conteos_estado.pendiente }}</strong>
+    </a>
+    <a class="solicitud-filter {% if estado_actual == "aprobado" %}is-active{% endif %}" href="{% url "solicitudes_prestamos" %}?estado=aprobado" {% if estado_actual == "aprobado" %}aria-current="page"{% endif %}>
+      <span class="filter-label">Pendientes de retirar</span><strong>{{ conteos_estado.aprobado }}</strong>
+    </a>
+    <a class="solicitud-filter {% if estado_actual == "retirado" %}is-active{% endif %}" href="{% url "solicitudes_prestamos" %}?estado=retirado" {% if estado_actual == "retirado" %}aria-current="page"{% endif %}>
+      <span class="filter-label">Pendientes de devolución</span><strong>{{ conteos_estado.retirado }}</strong>
+    </a>
+    <a class="solicitud-filter {% if estado_actual == "devuelto" %}is-active{% endif %}" href="{% url "solicitudes_prestamos" %}?estado=devuelto" {% if estado_actual == "devuelto" %}aria-current="page"{% endif %}>
+      <span class="filter-label">Devueltos</span><strong>{{ conteos_estado.devuelto }}</strong>
+    </a>
+    <a class="solicitud-filter {% if estado_actual == "rechazado" %}is-active{% endif %}" href="{% url "solicitudes_prestamos" %}?estado=rechazado" {% if estado_actual == "rechazado" %}aria-current="page"{% endif %}>
+      <span class="filter-label">Rechazados</span><strong>{{ conteos_estado.rechazado }}</strong>
+    </a>
+  </nav>
+
+  <section class="solicitudes-list-card">
+    <div class="solicitudes-list-heading">
+      <div><h2>Registro de solicitudes</h2><p>Listado según el filtro seleccionado.</p></div>
+      <span class="solicitudes-total">{{ prestamos|length }} registros</span>
     </div>
-
-    <!-- TABLA -->
-    <div class="table-wrapper">
-        <table class="table-dashboard">
-            <thead>
-                <tr>
-                    <th>Usuario</th>
-                    <th>Dispositivo</th>
-                    <th>Fecha</th>
-                    <th>Horario</th>
-                    <th>Estado</th>
-                    <th class="text-right">Acciones</th>
-                </tr>
-            </thead>
-
-            <tbody>
+    <div class="solicitudes-table-scroll">
+      <table class="solicitudes-table">
+        <thead><tr><th>Solicitante</th><th>Dispositivo</th><th>Fecha</th><th>Horario</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>
                 {% for p in prestamos %}
                 <tr>
                     <td data-label="Usuario">
@@ -179,41 +149,11 @@
                                     {% for equipo in p.reemplazos_disponibles %}
                                     <option value="{{ equipo.id }}">{{ equipo.nombre_dispositivo }} - {{ equipo.codigo_inventario }}</option>
                                     {% endfor %}
-                                </select>
-                                <label class="compatibilidad-confirmacion">
-                                    <input type="checkbox" name="confirmar_compatibilidad" required>
-                                    Compatible
-                                </label>
-                                <button type="submit" class="btn info" title="Confirmar reemplazo" aria-label="Reemplazar equipo">
-                                    <i class="ri-shuffle-line"></i>
-                                </button>
-                            </form>
-                            {% endif %}
-                        {% endif %}
-                    </td>
-                </tr>
-
-                {% empty %}
-                <tr>
-                    <td colspan="6" class="no-data">
-                        <i class="ri-inbox-2-line"></i>
-                        <p>No hay solicitudes registradas en esta vista.</p>
-                        {% if vista_todos_oculta %}
-                        <p>La vista general fue despejada; tus solicitudes siguen guardadas y disponibles en sus filtros por estado.</p>
-                        <form method="post" action="{% url 'restaurar_historial_todos' %}" class="restore-history-form">
-                            {% csrf_token %}
-                            <button type="submit" class="btn-primary">
-                                <i class="ri-history-line"></i> Restaurar vista general
-                            </button>
-                        </form>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        </tbody>
+      </table>
     </div>
-</div>
+  </section>
+</section>
 
 <!-- ================= MODAL DETALLES DE SOLICITUD ================= -->
 <div id="modalDetalles" class="modal-overlay" role="dialog" aria-modal="true">
@@ -481,5 +421,6 @@
         if (event.target.id === 'modalBorrarHistorial') cerrarModalBorrarHistorial();
     });
 </script>
+
 
 {% endblock %}
