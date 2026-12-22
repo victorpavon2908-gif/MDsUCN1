@@ -180,6 +180,15 @@
                     <td colspan="6" class="no-data">
                         <i class="ri-inbox-2-line"></i>
                         <p>No hay solicitudes registradas en esta vista.</p>
+                        {% if vista_todos_oculta %}
+                        <p>La vista general fue despejada; tus solicitudes siguen guardadas y disponibles en sus filtros por estado.</p>
+                        <form method="post" action="{% url 'restaurar_historial_todos' %}" class="restore-history-form">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-primary">
+                                <i class="ri-history-line"></i> Restaurar vista general
+                            </button>
+                        </form>
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
