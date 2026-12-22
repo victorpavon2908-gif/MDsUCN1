@@ -11,6 +11,7 @@ from .prestamos import (
 from .configuracion import (
     panel_config, config_inicio, config_database, config_perfil, config_seguridad,
     config_sistema, config_administradores, config_mantenimiento, config_estadisticas,
+    config_diagnostico,
 )
 from .auditoria import bitacora_auditoria
 from .reportes import reportes
