@@ -4,7 +4,7 @@
 .solicitudes-eyebrow{display:inline-block;color:#08783f;font-size:.68rem;font-weight:800;letter-spacing:.13em;margin-bottom:7px}
 .solicitudes-heading h1{margin:0;color:#172b3b;font-size:clamp(1.55rem,2.5vw,2rem);font-weight:800;letter-spacing:-.04em;line-height:1.15}
 .solicitudes-heading p{margin:8px 0 0;color:#718092;font-size:.9rem}
-.solicitudes-clear{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border:1px solid #f0c8c5;border-radius:10px;background:#fff;color:#a8322a;font:700 .82rem inherit;cursor:pointer}
+.solicitudes-clear{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border:1px solid #f0c8c5;border-radius:10px;background:#fff;color:#a8322a;font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
 .solicitudes-clear:hover{background:#fff5f4}
 .solicitudes-filters{position:relative;z-index:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0 0 22px;isolation:isolate}
 .solicitud-filter{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:64px;padding:12px 14px;border:1px solid #dfe6eb;border-radius:13px;background:#fff;color:#405365;text-decoration:none!important;cursor:pointer;pointer-events:auto;transition:border-color .16s,background .16s,transform .16s}
