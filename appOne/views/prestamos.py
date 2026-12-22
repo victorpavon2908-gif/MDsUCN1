@@ -468,7 +468,13 @@ def solicitudes_prestamos(request):
         for estado_valido, _ in Prestamo.ESTADO_CHOICES
     }
 
-    if puede_gestionar and estado == "todos" and request.session.get("ocultar_todos", False):
+    vista_todos_oculta = (
+        puede_gestionar
+        and estado == "todos"
+        and request.session.get("ocultar_todos", False)
+    )
+
+    if vista_todos_oculta:
         prestamos = Prestamo.objects.none()
     else:
         prestamos = base_queryset.select_related('usuario', 'dispositivo')
@@ -493,6 +499,7 @@ def solicitudes_prestamos(request):
         "conteos_estado": conteos_estado,
         "total_solicitudes": sum(conteos_estado.values()),
         "puede_gestionar_prestamos": puede_gestionar,
+        "vista_todos_oculta": vista_todos_oculta,
     })
 
 
