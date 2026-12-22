@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
                 series: values,
                 labels: ['Disponibles', 'Activos', 'Pendientes', 'Fuera de servicio'],
-                colors: ['#20c6cc', '#665cff', '#ff9b42', '#e85d9e'],
+                colors: ['#08783f', '#15324a', '#c7a86b', '#c45b52'],
                 stroke: { width: 4, colors: ['#ffffff'] },
                 plotOptions: { pie: { donut: { size: '58%' } } },
                 dataLabels: { enabled: false },
@@ -221,17 +221,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 chart: {
                     type: 'area',
                     height: 300,
-                    toolbar: { show: false },
+                    toolbar: { show: true, tools: { download: true, selection: false, zoom: false, zoomin: false, zoomout: false, pan: false, reset: false } },
                     fontFamily: 'Manrope, sans-serif',
                     animations: { speed: 700 }
                 },
                 series: [{ name: 'Préstamos', data: values }],
-                colors: ['#20c6cc'],
+                colors: ['#08783f'],
                 stroke: { curve: 'smooth', width: 4, lineCap: 'round' },
                 markers: {
                     size: 5,
                     colors: ['#ffffff'],
-                    strokeColors: '#20c6cc',
+                    strokeColors: '#08783f',
                     strokeWidth: 3,
                     hover: { size: 7 }
                 },
@@ -240,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     gradient: {
                         shade: 'light',
                         type: 'vertical',
-                        gradientToColors: ['#665cff'],
+                        gradientToColors: ['#8bc9a8'],
                         shadeIntensity: 0.2,
                         opacityFrom: 0.34,
                         opacityTo: 0.03,
