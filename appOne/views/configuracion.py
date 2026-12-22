@@ -573,3 +573,142 @@ def config_seguridad(request):
             return JsonResponse({'success': False, 'message': errors}, status=400)
         messages.error(request, errors)
     return render(request, 'appOne/configuracion/seguridad.html', {'form': form})
+
+
+@login_required
+def config_diagnostico(request):
+    """Diagnóstico técnico de solo lectura; nunca muestra credenciales ni rutas privadas."""
+    if not request.user.is_superuser:
+        return JsonResponse(
+            {'error': 'Solo el superusuario puede consultar el diagnóstico técnico.'},
+            status=403,
+        )
+
+    import platform
+    import secrets
+    from django.conf import settings
+    from django.core.cache import cache
+    from django.db import connection
+    from django.db.migrations.executor import MigrationExecutor
+
+    checks = []
+
+    def add_check(area, label, state, detail):
+        checks.append({
+            'area': area,
+            'label': label,
+            'state': state,
+            'detail': detail,
+        })
+
+    try:
+        connection.ensure_connection()
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT 1')
+            cursor.fetchone()
+        add_check(
+            'Base de datos',
+            'Conexión',
+            'ok',
+            f'Conexión establecida con {connection.vendor}.',
+        )
+        tablas = len(connection.introspection.table_names())
+        add_check('Base de datos', 'Estructura', 'ok', f'{tablas} tablas detectadas.')
+        try:
+            executor = MigrationExecutor(connection)
+            pendientes = executor.migration_plan(executor.loader.graph.leaf_nodes())
+            add_check(
+                'Base de datos',
+                'Migraciones',
+                'ok' if not pendientes else 'warning',
+                'Todas las migraciones están aplicadas.' if not pendientes
+                else f'Hay {len(pendientes)} migraciones pendientes.',
+            )
+        except Exception:
+            add_check('Base de datos', 'Migraciones', 'warning', 'No fue posible verificar el estado de las migraciones.')
+    except Exception:
+        add_check('Base de datos', 'Conexión', 'error', 'No fue posible establecer conexión con la base de datos.')
+
+    cache_key = f'mdsucn:diagnostico:{secrets.token_hex(8)}'
+    try:
+        cache.set(cache_key, 'ok', timeout=30)
+        cache_ok = cache.get(cache_key) == 'ok'
+        cache.delete(cache_key)
+        add_check(
+            'Servicios',
+            'Sistema de caché',
+            'ok' if cache_ok else 'error',
+            'Lectura y escritura verificadas.' if cache_ok else 'La caché no devolvió el valor esperado.',
+        )
+    except Exception:
+        add_check('Servicios', 'Sistema de caché', 'warning', 'La caché no está disponible o no respondió a la prueba.')
+
+    email_backend = getattr(settings, 'EMAIL_BACKEND', '')
+    email_host = getattr(settings, 'EMAIL_HOST', '')
+    email_ready = bool(email_backend and (
+        'console.EmailBackend' in email_backend
+        or 'locmem.EmailBackend' in email_backend
+        or email_host
+    ))
+    add_check(
+        'Servicios',
+        'Correo electrónico',
+        'ok' if email_ready else 'warning',
+        'Backend configurado. No se envió ningún correo de prueba.'
+        if email_ready else 'Falta configurar el servidor SMTP para enviar correos.',
+    )
+
+    debug = bool(getattr(settings, 'DEBUG', True))
+    add_check(
+        'Seguridad',
+        'Modo DEBUG',
+        'warning' if debug else 'ok',
+        'DEBUG está activado; úsalo únicamente en desarrollo.'
+        if debug else 'DEBUG está desactivado.',
+    )
+    ssl_redirect = bool(getattr(settings, 'SECURE_SSL_REDIRECT', False))
+    add_check(
+        'Seguridad',
+        'Redirección HTTPS',
+        'ok' if ssl_redirect else 'warning',
+        'La redirección HTTPS está activada.' if ssl_redirect
+        else 'HTTPS no está forzado desde Django; verifica el proxy antes de producción.',
+    )
+    secret_key = getattr(settings, 'SECRET_KEY', '')
+    add_check(
+        'Seguridad',
+        'Clave de aplicación',
+        'ok' if len(secret_key) >= 50 else 'warning',
+        'Clave presente y con longitud suficiente.' if len(secret_key) >= 50
+        else 'Revisa la longitud de la clave secreta en el entorno.',
+    )
+
+    media_root = getattr(settings, 'MEDIA_ROOT', None)
+    try:
+        import os
+        media_ok = bool(media_root and os.path.isdir(media_root) and os.access(media_root, os.W_OK))
+        add_check(
+            'Almacenamiento',
+            'Archivos multimedia',
+            'ok' if media_ok else 'warning',
+            'La carpeta multimedia existe y permite escritura.'
+            if media_ok else 'La carpeta multimedia no existe o no permite escritura.',
+        )
+    except Exception:
+        add_check('Almacenamiento', 'Archivos multimedia', 'warning', 'No fue posible verificar el almacenamiento multimedia.')
+
+    total = len(checks)
+    errores = sum(item['state'] == 'error' for item in checks)
+    advertencias = sum(item['state'] == 'warning' for item in checks)
+    return render(request, 'appOne/configuracion/diagnostico.html', {
+        'checks': checks,
+        'total_checks': total,
+        'errores': errores,
+        'advertencias': advertencias,
+        'estado_general': 'error' if errores else ('warning' if advertencias else 'ok'),
+        'version_django': get_version(),
+        'version_python': platform.python_version(),
+        'zona_horaria': settings.TIME_ZONE,
+        'debug_activo': debug,
+        'actualizado_en': timezone.localtime(),
+    })
