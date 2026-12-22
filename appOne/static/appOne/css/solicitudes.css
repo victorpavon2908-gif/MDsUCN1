@@ -31,6 +31,16 @@
     display: inline-flex; gap: 5px; margin-bottom: 22px; padding: 5px;
     background: #eceef4; border: 1px solid var(--border-color);
     border-radius: 14px; flex-wrap: wrap; align-items: center;
+    /* Keep status filters above the dashboard's mobile overlay/topbar layers. */
+    position: relative;
+    z-index: 120;
+    pointer-events: auto;
+}
+.filtros .filtro-form,
+.filtros .filtro {
+    position: relative;
+    z-index: 121;
+    pointer-events: auto;
 }
 
 .filtro-form {
