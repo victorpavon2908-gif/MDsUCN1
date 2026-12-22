@@ -18,7 +18,9 @@ function renderChart(element, options) {
         return;
     }
 
-    new ApexCharts(element, options).render().catch(error => {
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const chartOptions = { ...options, chart: { fontFamily: 'Manrope, sans-serif', foreColor: '#667789', ...options.chart, animations: { enabled: !reduced, speed: 650, ...(options.chart && options.chart.animations ? options.chart.animations : {}) } }, tooltip: { theme: 'light', ...(options.tooltip || {}) }, grid: { borderColor: '#e8edf2', strokeDashArray: 4, ...(options.grid || {}) } };
+    new ApexCharts(element, chartOptions).render().catch(error => {
         console.error('No se pudo renderizar un gráfico de reportes.', error);
         element.textContent = 'No se pudo cargar el gráfico.';
     });
@@ -30,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const labels = parseChartData(statusVisual, 'labels');
         const values = parseChartData(statusVisual, 'values').map(Number);
         const total = values.reduce((sum, value) => sum + value, 0);
-        const colors = ['#20c6cc', '#665cff', '#ff9b42', '#e85d9e', '#48be8a'];
+        const colors = ['#08783f', '#15324a', '#2f6690', '#c7a86b', '#c45b52'];
         const chartElement = document.getElementById('statusChart');
         const list = document.getElementById('statusList');
         renderChart(chartElement, {
@@ -40,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 animations: { speed: 700 },
                 toolbar: { show: false },
                 fontFamily: 'Manrope, sans-serif',
-                dropShadow: { enabled: true, top: 4, left: 0, blur: 10, opacity: 0.12 }
+                dropShadow: { enabled: false }
             },
             series: values,
             labels,
@@ -112,15 +114,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 toolbar: { show: false },
                 fontFamily: 'Manrope, sans-serif',
                 animations: { speed: 700 },
-                dropShadow: { enabled: true, top: 5, left: 0, blur: 9, opacity: 0.12 }
+                dropShadow: { enabled: false }
             },
             series: [{ name: 'Préstamos', data: values }],
-            colors: ['#665cff'],
+            colors: ['#08783f'],
             stroke: { curve: 'smooth', width: 4, lineCap: 'round' },
             markers: {
                 size: 5,
                 colors: ['#ffffff'],
-                strokeColors: '#665cff',
+                strokeColors: '#08783f',
                 strokeWidth: 3,
                 hover: { size: 7 }
             },
@@ -131,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     shade: 'light',
                     type: 'vertical',
                     shadeIntensity: 0.2,
-                    gradientToColors: ['#20c6cc'],
+                    gradientToColors: ['#8bc9a8'],
                     opacityFrom: 0.34,
                     opacityTo: 0.03,
                     stops: [0, 100]
