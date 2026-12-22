@@ -27,9 +27,21 @@ body {
   backdrop-filter: blur(4px);
   z-index: 99;
   opacity: 0; visibility: hidden;
+  pointer-events: none;
   transition: var(--transition);
 }
-.sidebar-overlay.show { opacity: 1; visibility: visible; }
+.sidebar-overlay.show { opacity: 1; visibility: visible; pointer-events: auto; }
+
+/* On desktop the mobile drawer overlay must never cover page content. */
+@media (min-width: 993px) {
+  .sidebar-overlay,
+  .sidebar-overlay.show {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
 
 /* Sidebar Matte Dark SaaS */
 .sidebar {
