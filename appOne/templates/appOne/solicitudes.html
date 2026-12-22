@@ -28,25 +28,43 @@
     </div>
 
     <!-- FILTROS -->
-    <div class="filtros" role="navigation" aria-label="Filtrar solicitudes por estado">
-        <a href="{% url 'solicitudes_prestamos' %}?estado=todos" class="filtro {% if estado_actual == 'todos' or not estado_actual %}activo{% endif %}" {% if estado_actual == 'todos' or not estado_actual %}aria-current="page"{% endif %}>
-            Todos <span class="filtro-count">{{ total_solicitudes }}</span>
-        </a>
-        <a href="{% url 'solicitudes_prestamos' %}?estado=pendiente" class="filtro {% if estado_actual == 'pendiente' %}activo{% endif %}" {% if estado_actual == 'pendiente' %}aria-current="page"{% endif %}>
-            Pendientes <span class="filtro-count">{{ conteos_estado.pendiente }}</span>
-        </a>
-        <a href="{% url 'solicitudes_prestamos' %}?estado=aprobado" class="filtro {% if estado_actual == 'aprobado' %}activo{% endif %}" {% if estado_actual == 'aprobado' %}aria-current="page"{% endif %}>
-            Pendientes de retirar <span class="filtro-count">{{ conteos_estado.aprobado }}</span>
-        </a>
-        <a href="{% url 'solicitudes_prestamos' %}?estado=retirado" class="filtro {% if estado_actual == 'retirado' %}activo{% endif %}" {% if estado_actual == 'retirado' %}aria-current="page"{% endif %}>
-            Pendientes de devolución <span class="filtro-count">{{ conteos_estado.retirado }}</span>
-        </a>
-        <a href="{% url 'solicitudes_prestamos' %}?estado=devuelto" class="filtro {% if estado_actual == 'devuelto' %}activo{% endif %}" {% if estado_actual == 'devuelto' %}aria-current="page"{% endif %}>
-            Devueltos <span class="filtro-count">{{ conteos_estado.devuelto }}</span>
-        </a>
-        <a href="{% url 'solicitudes_prestamos' %}?estado=rechazado" class="filtro {% if estado_actual == 'rechazado' %}activo{% endif %}" {% if estado_actual == 'rechazado' %}aria-current="page"{% endif %}>
-            Rechazados <span class="filtro-count">{{ conteos_estado.rechazado }}</span>
-        </a>
+    <div class="filtros" role="group" aria-label="Filtrar solicitudes por estado">
+        <form method="get" action="{% url 'solicitudes_prestamos' %}" class="filtro-form">
+            <input type="hidden" name="estado" value="todos">
+            <button type="submit" class="filtro {% if estado_actual == 'todos' or not estado_actual %}activo{% endif %}" {% if estado_actual == 'todos' or not estado_actual %}aria-current="page"{% endif %}>
+                Todos <span class="filtro-count">{{ total_solicitudes }}</span>
+            </button>
+        </form>
+        <form method="get" action="{% url 'solicitudes_prestamos' %}" class="filtro-form">
+            <input type="hidden" name="estado" value="pendiente">
+            <button type="submit" class="filtro {% if estado_actual == 'pendiente' %}activo{% endif %}" {% if estado_actual == 'pendiente' %}aria-current="page"{% endif %}>
+                Pendientes <span class="filtro-count">{{ conteos_estado.pendiente }}</span>
+            </button>
+        </form>
+        <form method="get" action="{% url 'solicitudes_prestamos' %}" class="filtro-form">
+            <input type="hidden" name="estado" value="aprobado">
+            <button type="submit" class="filtro {% if estado_actual == 'aprobado' %}activo{% endif %}" {% if estado_actual == 'aprobado' %}aria-current="page"{% endif %}>
+                Pendientes de retirar <span class="filtro-count">{{ conteos_estado.aprobado }}</span>
+            </button>
+        </form>
+        <form method="get" action="{% url 'solicitudes_prestamos' %}" class="filtro-form">
+            <input type="hidden" name="estado" value="retirado">
+            <button type="submit" class="filtro {% if estado_actual == 'retirado' %}activo{% endif %}" {% if estado_actual == 'retirado' %}aria-current="page"{% endif %}>
+                Pendientes de devolución <span class="filtro-count">{{ conteos_estado.retirado }}</span>
+            </button>
+        </form>
+        <form method="get" action="{% url 'solicitudes_prestamos' %}" class="filtro-form">
+            <input type="hidden" name="estado" value="devuelto">
+            <button type="submit" class="filtro {% if estado_actual == 'devuelto' %}activo{% endif %}" {% if estado_actual == 'devuelto' %}aria-current="page"{% endif %}>
+                Devueltos <span class="filtro-count">{{ conteos_estado.devuelto }}</span>
+            </button>
+        </form>
+        <form method="get" action="{% url 'solicitudes_prestamos' %}" class="filtro-form">
+            <input type="hidden" name="estado" value="rechazado">
+            <button type="submit" class="filtro {% if estado_actual == 'rechazado' %}activo{% endif %}" {% if estado_actual == 'rechazado' %}aria-current="page"{% endif %}>
+                Rechazados <span class="filtro-count">{{ conteos_estado.rechazado }}</span>
+            </button>
+        </form>
     </div>
 
     <!-- TABLA -->
