@@ -935,3 +935,232 @@ body:not(.auth-page) .form-label {
     padding-right: 14px;
   }
 }
+
+
+/* ==========================================================================
+   UCN DESIGN SYSTEM — GLOBAL APPLICATION LAYER
+   Shared by inventory, users, requests, activities, forms and configuration.
+   ========================================================================== */
+:root {
+  --ucn-radius-sm: 9px;
+  --ucn-radius-md: 13px;
+  --ucn-radius-lg: 18px;
+  --ucn-border-soft: #e6ebf0;
+  --ucn-surface-soft: #f6f8fa;
+  --ucn-focus-ring: 0 0 0 3px rgba(8, 120, 63, .14);
+  --ucn-control-height: 42px;
+}
+
+body:not(.auth-page),
+body.auth-page {
+  font-family: var(--ucn-font-body);
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+body:not(.auth-page) :is(h1,h2,h3,h4,h5),
+body.auth-page :is(h1,h2,h3,h4,h5) {
+  text-wrap: balance;
+}
+
+body:not(.auth-page) :is(.header-pagina,.header,.header-flex,.form-header,.header-usuarios,.act-header,.reports-header,.dashboard-header),
+body.auth-page :is(.login-container,.registro-container) {
+  min-width: 0;
+}
+
+body:not(.auth-page) :is(.header-pagina,.header-flex,.form-header,.header-usuarios,.act-header,.reports-header) > div:first-child,
+body:not(.auth-page) :is(.header-pagina,.header-flex,.form-header,.header-usuarios,.act-header,.reports-header) > div:first-child > * {
+  min-width: 0;
+}
+
+body:not(.auth-page) :is(.subtitulo-seccion,.header-title p,.subtitle,.form-header p,.act-header p,.reports-header p) {
+  max-width: 68ch;
+  color: var(--ucn-text-muted);
+  font-size: .82rem;
+  line-height: 1.55;
+}
+
+body:not(.auth-page) :is(.header-pagina,.header-flex,.form-header,.header-usuarios,.act-header,.reports-header) {
+  margin-bottom: 22px;
+}
+
+body:not(.auth-page) :is(.card-filters,.table-wrapper,.form-container,.form-card,.solicitudes-container,.usuarios-container,.actividades-page) {
+  min-width: 0;
+}
+
+body:not(.auth-page) :is(.card-filters,.table-wrapper,.form-card,.form-container,.act-panel,.settings-card,.settings-section-head) {
+  border-color: var(--ucn-border-soft);
+}
+
+body:not(.auth-page) :is(.card-filters,.table-wrapper,.form-card,.form-container,.act-panel,.settings-card) {
+  border-radius: var(--ucn-radius-md);
+}
+
+body:not(.auth-page) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]),select,textarea,.form-control,.form-select) {
+  min-height: var(--ucn-control-height);
+  border-radius: var(--ucn-radius-sm);
+  border-color: #d9e1e8;
+  color: var(--ucn-text-strong);
+  font: 500 .84rem/1.4 var(--ucn-font-body);
+  box-shadow: none;
+}
+
+body:not(.auth-page) textarea {
+  min-height: 104px;
+  padding-top: 11px;
+}
+
+body:not(.auth-page) :is(input,select,textarea,.form-control,.form-select):focus {
+  border-color: #299364;
+  box-shadow: var(--ucn-focus-ring);
+  outline: 0;
+}
+
+body:not(.auth-page) :is(button,.btn,.btn-filtrar,.btn-limpiar,.btn-add-device,.act-btn,.settings-button) {
+  font-family: var(--ucn-font-body);
+  font-size: .81rem;
+  font-weight: 750;
+  letter-spacing: -.01em;
+  transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease;
+}
+
+body:not(.auth-page) :is(button,.btn,.btn-filtrar,.btn-limpiar,.btn-add-device,.act-btn,.settings-button):focus-visible,
+body:not(.auth-page) a:focus-visible {
+  outline: 3px solid rgba(8,120,63,.22);
+  outline-offset: 2px;
+}
+
+body:not(.auth-page) :is(table,.table) {
+  border-color: var(--ucn-border-soft);
+}
+
+body:not(.auth-page) :is(table,.table) thead th {
+  color: #68798a;
+  background: #f7f9fb;
+  font-size: .67rem;
+  font-weight: 800;
+  letter-spacing: .045em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+body:not(.auth-page) :is(table,.table) tbody td {
+  color: #435466;
+  font-size: .79rem;
+  line-height: 1.45;
+  vertical-align: middle;
+}
+
+body:not(.auth-page) :is(table,.table) tbody tr {
+  transition: background-color .14s ease;
+}
+
+body:not(.auth-page) :is(table,.table) tbody tr:hover {
+  background: rgba(8,120,63,.025);
+}
+
+body:not(.auth-page) :is(.empty-state,.sin-resultados,.empty-state-card) {
+  color: var(--ucn-text-muted);
+}
+
+body:not(.auth-page) :is(.badge,.status-badge,.estado-badge) {
+  font-size: .68rem;
+  font-weight: 750;
+  letter-spacing: .01em;
+}
+
+body:not(.auth-page) :is(.modal-content,.dropdown-menu,.popover) {
+  border: 1px solid var(--ucn-border-soft);
+  border-radius: var(--ucn-radius-lg);
+  box-shadow: 0 18px 48px rgba(20, 43, 61, .14);
+}
+
+body:not(.auth-page) :is(.modal-title,.dropdown-header) {
+  color: var(--ucn-text-strong);
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+
+body:not(.auth-page) hr {
+  border-color: var(--ucn-border-soft);
+  opacity: 1;
+}
+
+body:not(.auth-page) :is(.form-group,.form-grupo,.settings-field) {
+  min-width: 0;
+}
+
+body:not(.auth-page) :is(.form-group,.form-grupo) > label,
+body:not(.auth-page) .settings-field > label {
+  display: block;
+  margin-bottom: 7px;
+}
+
+body:not(.auth-page) :is(.form-group,.form-grupo) :is(.error-msg,.text-danger,.invalid-feedback) {
+  font-size: .75rem;
+  line-height: 1.4;
+}
+
+body.auth-page {
+  color: var(--ucn-text-body);
+  font-size: .88rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body.auth-page h1 {
+  color: var(--ucn-text-strong);
+  font-size: clamp(1.8rem, 3vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+
+body.auth-page h2 {
+  color: var(--ucn-text-strong);
+  font-size: 1.18rem;
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.3;
+}
+
+body.auth-page :is(p,small,.form-text) {
+  line-height: 1.55;
+}
+
+body.auth-page label,
+body.auth-page .form-label {
+  color: #435466;
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+body.auth-page :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea,.form-control) {
+  font-family: var(--ucn-font-body);
+  font-size: .86rem;
+  border-radius: var(--ucn-radius-sm);
+}
+
+@media (max-width: 768px) {
+  body:not(.auth-page) :is(.header-pagina,.header-flex,.form-header,.header-usuarios,.act-header,.reports-header) {
+    align-items: flex-start;
+    gap: 14px;
+  }
+  body:not(.auth-page) :is(.table-wrapper,.card-filters,.form-card,.form-container) {
+    max-width: 100%;
+  }
+  body:not(.auth-page) :is(table,.table) {
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:not(.auth-page) *,
+  body.auth-page * {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
