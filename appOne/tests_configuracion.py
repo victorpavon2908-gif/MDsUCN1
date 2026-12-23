@@ -37,7 +37,19 @@ class DiagnosticoConfiguracionTests(TestCase):
         self.assertGreaterEqual(response.context['total_checks'], 1)
 
 
-class AmbientacionGlobalTests(DiagnosticoConfiguracionTests):
+class AmbientacionGlobalTests(TestCase):
+    def crear_usuario(self, correo, superusuario=False):
+        return Usuario.objects.create_user(
+            correo_institucional=correo,
+            password='Clave-Segura-2026!test',
+            username=correo.split('@')[0],
+            nombre_completo='Usuario de Prueba',
+            codigo=f'COD-{correo.split("@")[0]}',
+            rol='Admin' if superusuario else 'Docente',
+            is_staff=superusuario,
+            is_superuser=superusuario,
+        )
+
     def test_usuario_normal_puede_consultar_pero_no_modificar_ambientacion(self):
         usuario = self.crear_usuario('docente-ambientacion@ucn.edu.ni')
         self.client.force_login(usuario)
