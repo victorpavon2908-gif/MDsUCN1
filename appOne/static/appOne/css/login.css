@@ -335,3 +335,32 @@ body.auth-page .login-right .login-box .login-form > .input-group {
         max-height: 74px;
     }
 }
+
+
+/* Aumento moderado del logo institucional manteniendo centrado y proporción */
+.login-institutional-logo {
+    height: 112px;
+    margin-bottom: 24px;
+}
+.login-institutional-logo img {
+    max-width: min(270px, 86%);
+    max-height: 112px;
+}
+@media (max-width: 900px) {
+    .login-institutional-logo {
+        height: 98px;
+        margin-bottom: 20px;
+    }
+    .login-institutional-logo img {
+        max-width: min(245px, 86%);
+        max-height: 98px;
+    }
+}
+@media (max-width: 480px) {
+    .login-institutional-logo {
+        height: 88px;
+    }
+    .login-institutional-logo img {
+        max-height: 88px;
+    }
+}
