@@ -16,8 +16,8 @@
   function activeSeason(p=read(),now=new Date()){
     if(p.seasonMode==='off')return 'none';
     if(p.seasonMode==='manual')return seasons.includes(p.season)?p.season:'none';
-    const year=now.getFullYear(), fallback=defaultsRanges(year);
-    for(const key of seasons){const range=p.seasonRanges[key]||fallback[key];if(validRange(range)){const today=iso(now);if(today>=range.start&&today<=range.end)return key;}}
+    const year=now.getFullYear(), today=iso(now), current=defaultsRanges(year), previous=defaultsRanges(year-1);
+    for(const key of ['newyear',...seasons.filter(item=>item!=='newyear')]){const range=p.seasonRanges[key]||current[key]||previous[key];const candidates=p.seasonRanges[key]?[range]:[current[key],previous[key]];if(candidates.some(item=>validRange(item)&&today>=item.start&&today<=item.end))return key;}
     return 'none';
   }
   function apply(){
