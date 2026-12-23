@@ -77,7 +77,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     apply();
     const layer=document.createElement('div'); layer.className='ucn-seasonal-atmosphere'; layer.setAttribute('aria-hidden','true');
-    for(let i=0;i<14;i++){const particle=document.createElement('span');particle.className='ucn-season-particle';particle.style.setProperty('--particle-index',i);layer.appendChild(particle);}
+    for(let i=0;i<14;i++){const particle=document.createElement('span');particle.className='ucn-season-particle';particle.style.left=`${(i*7.31)%96}%`; particle.style.animationDelay=`-${i*0.83}s`; particle.style.animationDuration=`${11+(i%6)*1.2}s`; layer.appendChild(particle);}
     document.body.appendChild(layer);
   });
   window.setInterval(() => { const before=document.documentElement.dataset.ucnSeason; apply(); if(before!==document.documentElement.dataset.ucnSeason) window.dispatchEvent(new CustomEvent('ucn-season-change')); }, 60000);
