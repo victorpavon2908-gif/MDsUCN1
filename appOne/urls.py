@@ -76,6 +76,7 @@ urlpatterns = [
     # =========================
     path("configuracion/inicio/", views.config_inicio, name="config_inicio"),
     path("configuracion/perfil/", views.config_perfil, name="config_perfil"),
+    path("configuracion/preferencias/", views.config_preferencias, name="config_preferencias"),
     path("configuracion/seguridad/", views.config_seguridad, name="config_seguridad"),
     path("configuracion/database/", views.config_database, name="config_database"),
     path("configuracion/sistema/", views.config_sistema, name="config_sistema"),
