@@ -13,6 +13,12 @@
     );
     let currentModule = 'inicio';
     let loadController = null;
+    const preferenceKey = 'mdsucn-settings-preferences';
+    function readPreferences() { try { return JSON.parse(localStorage.getItem(preferenceKey) || '{}'); } catch (_) { return {}; } }
+    function applyPreferences() { const p = readPreferences(); document.body.classList.toggle('settings-dark', p.theme === 'dark'); document.body.classList.toggle('settings-compact', p.density === 'compact'); document.documentElement.dataset.settingsMotion = p.motion === 'reduced' ? 'reduced' : 'normal'; }
+    function syncPreferenceButtons(root) { const p = readPreferences(); root.querySelectorAll('[data-setting-preference]').forEach((button) => { const key = button.dataset.settingPreference; const fallback = key === 'theme' ? 'light' : key === 'density' ? 'comfortable' : 'normal'; button.setAttribute('aria-pressed', String((p[key] || fallback) === button.dataset.value)); }); }
+    applyPreferences();
+
 
     function setStatus(message, state = 'info') {
         status.textContent = message;
@@ -106,6 +112,7 @@
             if (!html.trim()) throw new Error('El servidor devolvió una sección vacía.');
             content.innerHTML = html;
             renderIcons(content);
+            syncPreferenceButtons(content);
             filterAdministrators();
             setStatus('');
         } catch (error) {
@@ -132,6 +139,10 @@
     });
 
     content.addEventListener('click', (event) => {
+        const preference = event.target.closest('[data-setting-preference]');
+        if (preference) { const p = readPreferences(); p[preference.dataset.settingPreference] = preference.dataset.value; localStorage.setItem(preferenceKey, JSON.stringify(p)); applyPreferences(); syncPreferenceButtons(content); setStatus('Preferencia guardada en este navegador.', 'success'); return; }
+        if (event.target.closest('[data-settings-reset]')) { localStorage.removeItem(preferenceKey); applyPreferences(); syncPreferenceButtons(content); setStatus('Preferencias restauradas.', 'success'); return; }
+
         const retry = event.target.closest('[data-settings-retry]');
         if (retry) {
             loadModule(currentModule);
