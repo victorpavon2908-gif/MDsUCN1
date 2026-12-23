@@ -721,7 +721,6 @@ def config_preferencias(request):
     return render(request, 'appOne/configuracion/preferencias.html')
 
 
-@login_required
 def api_ambientacion_global(request):
     """Consulta la ambientación común y permite administrarla solo al superusuario."""
     from datetime import datetime
