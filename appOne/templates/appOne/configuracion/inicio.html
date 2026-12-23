@@ -1,11 +1,49 @@
 <div class="settings-section-head">
     <div>
-        <h2>Resumen de configuración</h2>
-        <p>Administra tus preferencias y consulta las herramientas disponibles para tu cuenta.</p>
+        <h2>Centro de control</h2>
+        <p>Indicadores de la plataforma y accesos a herramientas exclusivas de configuración.</p>
     </div>
-    {% if es_superusuario and sistema %}
+    {% if sistema %}
     <span class="settings-status-pill {% if not sistema.mantenimiento_activo %}is-off{% endif %}">
         <i class="{% if sistema.mantenimiento_activo %}ri-alert-line{% else %}ri-checkbox-circle-line{% endif %}"></i>
+        {% if sistema.mantenimiento_activo %}Mantenimiento activo{% else %}Sistema operativo{% endif %}
+    </span>
+    {% endif %}
+</div>
+
+<div class="settings-grid">
+    <article class="settings-card settings-stat">
+        <div><span class="settings-stat__label">Cuentas registradas</span><div class="settings-stat__value">{{ total_usuarios }}</div></div>
+        <i class="ri-group-line settings-stat__icon"></i>
+    </article>
+    <article class="settings-card settings-stat">
+        <div><span class="settings-stat__label">Equipos inventariados</span><div class="settings-stat__value">{{ total_dispositivos }}</div></div>
+        <i class="ri-computer-line settings-stat__icon"></i>
+    </article>
+    <article class="settings-card settings-stat">
+        <div><span class="settings-stat__label">Préstamos registrados</span><div class="settings-stat__value">{{ total_prestamos }}</div></div>
+        <i class="ri-file-list-3-line settings-stat__icon"></i>
+    </article>
+    <article class="settings-card settings-stat">
+        <div><span class="settings-stat__label">Solicitudes por aprobar</span><div class="settings-stat__value">{{ prestamos_pendientes }}</div></div>
+        <i class="ri-time-line settings-stat__icon"></i>
+    </article>
+    <article class="settings-card settings-stat">
+        <div><span class="settings-stat__label">Equipos pendientes de retiro</span><div class="settings-stat__value">{{ prestamos_aprobados }}</div></div>
+        <i class="ri-hand-coin-line settings-stat__icon"></i>
+    </article>
+    <article class="settings-card settings-stat">
+        <div><span class="settings-stat__label">Préstamos sin devolución</span><div class="settings-stat__value">{{ prestamos_retirados }}</div></div>
+        <i class="ri-arrow-go-back-line settings-stat__icon"></i>
+    </article>
+</div>
+
+<div class="settings-note">
+    <i class="ri-lightbulb-line"></i>
+    <p>Usa el menú lateral para administrar tu cuenta, reforzar la seguridad, configurar el comportamiento global y revisar el estado técnico y la trazabilidad de la plataforma.</p>
+</div>
+
+{% else %}ri-checkbox-circle-line{% endif %}"></i>
         {% if sistema.mantenimiento_activo %}Mantenimiento activo{% else %}Sistema operativo{% endif %}
     </span>
     {% endif %}
