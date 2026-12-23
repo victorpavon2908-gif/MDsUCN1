@@ -160,3 +160,41 @@ html[data-ucn-theme="dark"] body.auth-page :is(.login-container input,.registro-
   color: #e4edf6 !important;
   border-color: #3a4b5e !important;
 }
+
+
+/* Correcciones de contraste para componentes del dashboard y módulos */
+html[data-ucn-theme="dark"] body :is(.activity-person,.activity-info,.activity-details,.loan-info,.prestamo-info,.recent-loan,.dashboard-activity,.activity-row,.loan-row,.prestamo-row) :is(span,strong,b,small,p,time,a,div) {
+  color: #d5e0eb !important;
+}
+html[data-ucn-theme="dark"] body :is(.activity-person,.activity-info,.activity-details,.loan-info,.prestamo-info,.recent-loan,.dashboard-activity,.activity-row,.loan-row,.prestamo-row) :is(.text-muted,.muted,.secondary,.text-secondary) {
+  color: #aebdcb !important;
+}
+html[data-ucn-theme="dark"] body :is(.activity-person,.activity-info,.activity-details,.loan-info,.prestamo-info,.recent-loan,.dashboard-activity,.activity-row,.loan-row,.prestamo-row) :is(a:hover) {
+  color: #8fe0b7 !important;
+}
+
+/* El texto dentro de tarjetas nunca debe conservar negro heredado del tema claro. */
+html[data-ucn-theme="dark"] body :is(.metric-card,.surface-card,.report-panel,.audit-panel,.content-card,.act-panel,.form-card,.form-container,.table-wrapper,.settings-card,.dashboard-trend-card,.calendar-card) :is(h1,h2,h3,h4,h5,h6,p,span,strong,b,small,label,li,time,dt,dd) {
+  color: #c5d0dc;
+}
+html[data-ucn-theme="dark"] body :is(.metric-card,.surface-card,.report-panel,.audit-panel,.content-card,.act-panel,.form-card,.form-container,.table-wrapper,.settings-card,.dashboard-trend-card,.calendar-card) :is(h1,h2,h3,h4,h5,h6,strong,b) {
+  color: #edf3fa;
+}
+html[data-ucn-theme="dark"] body :is(.metric-card,.surface-card,.report-panel,.audit-panel,.content-card,.act-panel,.form-card,.form-container,.table-wrapper,.settings-card,.dashboard-trend-card,.calendar-card) :is(.text-muted,.text-secondary,.muted,.helper-text,.form-text) {
+  color: #aebdcb !important;
+}
+
+/* Legibilidad de gráficos, leyendas y etiquetas */
+html[data-ucn-theme="dark"] body :is(.apexcharts-legend-text,.chart-legend,.chart-label,.highcharts-axis-labels,.highcharts-legend-item text,.recharts-text,.recharts-legend-item) {
+  color: #c5d0dc !important;
+  fill: #c5d0dc !important;
+}
+html[data-ucn-theme="dark"] body :is(.apexcharts-datalabel,.apexcharts-xaxis-label,.apexcharts-yaxis-label) {
+  fill: #c5d0dc !important;
+}
+html[data-ucn-theme="dark"] body :is(.badge,.status-badge,.estado-badge,.status-pill,.settings-status-pill) {
+  color: #173044;
+}
+html[data-ucn-theme="dark"] body :is(.badge.bg-success,.badge.bg-danger,.badge.bg-warning,.badge.bg-info,.status-badge,.estado-badge) {
+  color: #f8fbff !important;
+}
