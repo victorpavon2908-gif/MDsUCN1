@@ -18,16 +18,19 @@
     function applyPreferences() { const p = readPreferences(); if (window.UCNPreferences) window.UCNPreferences.apply(); else { document.body.classList.toggle('settings-dark', p.theme === 'dark'); document.body.classList.toggle('settings-compact', p.density === 'compact'); } }
     function syncPreferenceButtons(root) {
         const p=readPreferences();
+        const globalSeason=window.UCNPreferences?.getGlobalSeasonConfig?.()||{mode:'auto',season:'christmas',ranges:{},can_manage:false};
         root.querySelectorAll('[data-setting-preference]').forEach(button=>{const key=button.dataset.settingPreference;const fallback=key==='theme'?'light':key==='density'?'comfortable':'normal';button.setAttribute('aria-pressed',String((p[key]||fallback)===button.dataset.value));});
-        root.querySelectorAll('[data-season-setting]').forEach(select=>{select.value=p[select.dataset.seasonSetting]||(select.dataset.seasonSetting==='seasonMode'?'auto':'christmas');});
-        const mode=root.querySelector('[data-season-setting="seasonMode"]')?.value||'auto';
+        root.querySelectorAll('[data-season-setting]').forEach(select=>{select.value=select.dataset.seasonSetting==='seasonMode'?globalSeason.mode:globalSeason.season;select.disabled=!globalSeason.can_manage;});
+        const mode=globalSeason.mode||'auto';
         const choice=root.querySelector('[data-season-setting="season"]');const label=root.querySelector('[data-season-choice-label]');
         if(choice)choice.disabled=mode==='off';if(label)label.hidden=mode==='off';
         const statusText=root.querySelector('[data-season-status]');
         if(statusText)statusText.textContent=mode==='auto'?'Motor automático: calendario y efectos según las fechas configuradas.':mode==='manual'?'Vista previa activa: se muestra la temporada seleccionada.':'Efectos estacionales desactivados.';
         const defaults=window.UCNPreferences?.getDefaultRanges?.()||{};
-        root.querySelectorAll('[data-season-date]').forEach(input=>{const season=input.dataset.seasonDate,edge=input.dataset.dateEdge;const range=p.seasonRanges?.[season]||defaults[season];if(range)input.value=range[edge]||'';input.disabled=mode==='off';});
-        root.querySelectorAll('[data-season-range]').forEach(card=>card.classList.toggle('is-disabled',mode==='off'));
+        root.querySelectorAll('[data-season-date]').forEach(input=>{const season=input.dataset.seasonDate,edge=input.dataset.dateEdge;const range=globalSeason.ranges?.[season]||defaults[season];if(range)input.value=range[edge]||'';input.disabled=!globalSeason.can_manage||mode==='off';});
+        root.querySelectorAll('[data-season-range]').forEach(card=>card.classList.toggle('is-disabled',!globalSeason.can_manage||mode==='off'));
+        root.querySelectorAll('[data-season-reset-dates]').forEach(button=>button.disabled=!globalSeason.can_manage);
+        const permission=root.querySelector('[data-season-permission]');if(permission)permission.textContent=globalSeason.can_manage?'Cambios compartidos para todos los usuarios de MDsUCN.':'Solo el superusuario puede modificar esta configuración global.';
     }
     applyPreferences();
 
@@ -167,8 +170,8 @@
         }
     });
 
-    content.addEventListener('change',(event)=>{const target=event.target;if(target.matches('[data-season-setting]')){window.UCNPreferences?.set(target.dataset.seasonSetting,target.value);syncPreferenceButtons(content);setStatus('Ambientación estacional actualizada.','success');return;}if(target.matches('[data-season-date]')){const card=target.closest('[data-season-range]'),startDate=card.querySelector('[data-date-edge="start"]')?.value,endDate=card.querySelector('[data-date-edge="end"]')?.value;if(!startDate||!endDate)return;if(startDate>endDate){target.setCustomValidity('La fecha inicial no puede ser posterior a la fecha final.');target.reportValidity();return;}target.setCustomValidity('');const ok=window.UCNPreferences?.setSeasonRange(target.dataset.seasonDate,startDate,endDate);setStatus(ok?'Fechas de temporada guardadas en este navegador.':'No se pudieron guardar las fechas.','success');}});
-    content.addEventListener('click',(event)=>{if(!event.target.closest('[data-season-reset-dates]'))return;window.UCNPreferences?.resetSeasonRanges();syncPreferenceButtons(content);setStatus('Fechas sugeridas restauradas.','success');});
+    content.addEventListener('change',async(event)=>{const target=event.target;if(target.matches('[data-season-setting]')){const ok=await window.UCNPreferences?.set(target.dataset.seasonSetting,target.value);syncPreferenceButtons(content);setStatus(ok?'Ambientación global guardada para todos los usuarios.':'No se pudo guardar. Verifica tus permisos.','success');return;}if(target.matches('[data-season-date]')){const card=target.closest('[data-season-range]'),startDate=card.querySelector('[data-date-edge="start"]')?.value,endDate=card.querySelector('[data-date-edge="end"]')?.value;if(!startDate||!endDate)return;if(startDate>endDate){target.setCustomValidity('La fecha inicial no puede ser posterior a la fecha final.');target.reportValidity();return;}target.setCustomValidity('');const ok=await window.UCNPreferences?.setSeasonRange(target.dataset.seasonDate,startDate,endDate);setStatus(ok?'Calendario global guardado para todos los usuarios.':'No se pudo guardar el calendario global.','success');}});
+    content.addEventListener('click',(event)=>{if(!event.target.closest('[data-season-reset-dates]'))return;window.UCNPreferences?.resetSeasonRanges().then(ok=>{syncPreferenceButtons(content);setStatus(ok?'Calendario global restaurado.':'No se pudo restaurar el calendario global.','success');});});
 
     content.addEventListener('input', (event) => {
         if (event.target.matches('[data-admin-search]')) filterAdministrators();
@@ -240,7 +243,10 @@
         overlay.hidden = true;
     });
     window.addEventListener('popstate', () => {
-        loadModule(new URLSearchParams(window.location.search).get('tab') || 'inicio');
+        window.addEventListener('ucn-global-season-loaded',()=>syncPreferenceButtons(content));
+    window.addEventListener('ucn-global-season-updated',()=>syncPreferenceButtons(content));
+    window.addEventListener('ucn-global-season-error',(event)=>setStatus(event.detail||'Error al guardar la ambientación.','error'));
+    loadModule(new URLSearchParams(window.location.search).get('tab') || 'inicio');
     });
 
     loadModule(new URLSearchParams(window.location.search).get('tab') || 'inicio');
