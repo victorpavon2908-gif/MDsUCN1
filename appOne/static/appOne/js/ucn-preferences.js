@@ -46,7 +46,11 @@
     if(!particleLayer){particleLayer=document.createElement('div');particleLayer.id='ucn-seasonal-atmosphere';particleLayer.setAttribute('aria-hidden','true');document.body.appendChild(particleLayer);}
     if(motion==='reduced'||active==='none'||window.matchMedia('(prefers-reduced-motion: reduce)').matches){particleLayer.hidden=true;loadedParticleSeason=null;return;}
     particleLayer.hidden=false;particleLayer.dataset.season=active;if(loadedParticleSeason===active)return;
-    const engine=await loadParticleEngine();if(!engine||!particleLayer.isConnected)return;
+    const engine=await loadParticleEngine();
+    if(!engine||!particleLayer.isConnected){
+      if(!particleLayer.childElementCount){for(let i=0;i<24;i++){const dot=document.createElement('span');dot.className='ucn-season-particle';dot.style.left=(Math.random()*100)+'%';dot.style.animationDelay=(-Math.random()*14)+'s';dot.style.animationDuration=(11+Math.random()*8)+'s';dot.style.fontSize=(10+Math.random()*9)+'px';particleLayer.appendChild(dot);}}
+      loadedParticleSeason=active;return;
+    }
     const colors=palettes[active]||palettes.christmas;
     try{
       await engine.load({id:'ucn-season-particles',element:particleLayer,options:{
