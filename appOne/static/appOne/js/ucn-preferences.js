@@ -3,6 +3,8 @@
   const KEY='mdsucn-settings-preferences';
   const seasons=['christmas','newyear','valentines','easter','mothers','patriotic','halloween'];
   const defaults={theme:'light',density:'comfortable',motion:'normal',seasonMode:'auto',season:'christmas',seasonRanges:{}};
+  let globalSeasonConfig={mode:'auto',season:'christmas',ranges:{},can_manage:false};
+  const GLOBAL_URL='/api/ambientacion-global/';
   const names={christmas:'Navidad',newyear:'Año Nuevo',valentines:'San Valentín',easter:'Semana Santa',mothers:'Día de las Madres',patriotic:'Fiestas Patrias',halloween:'Halloween'};
   const pad=n=>String(n).padStart(2,'0');
   const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -14,10 +16,11 @@
   function read(){try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return {...defaults,...v,seasonRanges:v.seasonRanges&&typeof v.seasonRanges==='object'?v.seasonRanges:{}};}catch(_){return {...defaults};}}
   function validRange(range){return range&&/^\d{4}-\d{2}-\d{2}$/.test(range.start||'')&&/^\d{4}-\d{2}-\d{2}$/.test(range.end||'')&&range.start<=range.end;}
   function activeSeason(p=read(),now=new Date()){
-    if(p.seasonMode==='off')return 'none';
-    if(p.seasonMode==='manual')return seasons.includes(p.season)?p.season:'none';
+    const mode=globalSeasonConfig.mode||'auto', selected=globalSeasonConfig.season||'christmas';
+    if(mode==='off')return 'none';
+    if(mode==='manual')return seasons.includes(selected)?selected:'none';
     const year=now.getFullYear(), today=iso(now), current=defaultsRanges(year), previous=defaultsRanges(year-1);
-    for(const key of ['newyear',...seasons.filter(item=>item!=='newyear')]){const range=p.seasonRanges[key]||current[key]||previous[key];const candidates=p.seasonRanges[key]?[range]:[current[key],previous[key]];if(candidates.some(item=>validRange(item)&&today>=item.start&&today<=item.end))return key;}
+    for(const key of ['newyear',...seasons.filter(item=>item!=='newyear')]){const range=globalSeasonConfig.ranges?.[key]||current[key]||previous[key];const candidates=globalSeasonConfig.ranges?.[key]?[range]:[current[key],previous[key]];if(candidates.some(item=>validRange(item)&&today>=item.start&&today<=item.end))return key;}
     return 'none';
   }
   function apply(){
@@ -58,6 +61,21 @@
       }});loadedParticleSeason=active;
     }catch(_){/* La decoración CSS mantiene una alternativa si el motor no carga. */}
   }
+
+  async function saveGlobalConfig(patch){
+    if(!globalSeasonConfig.can_manage)return false;
+    const payload={mode:globalSeasonConfig.mode,season:globalSeasonConfig.season,ranges:globalSeasonConfig.ranges,...patch};
+    try{
+      const response=await fetch(GLOBAL_URL,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest','X-CSRFToken':getCookie('csrftoken')},body:JSON.stringify(payload)});
+      const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||'No se pudo guardar la ambientación global.');
+      globalSeasonConfig={mode:data.mode,season:data.season,ranges:data.ranges||{},can_manage:true};apply();window.dispatchEvent(new CustomEvent('ucn-global-season-updated'));return true;
+    }catch(error){window.dispatchEvent(new CustomEvent('ucn-global-season-error',{detail:error.message}));return false;}
+  }
+  function getCookie(name){const match=document.cookie.match(new RegExp('(?:^|; )'+name.replace(/[.*+?^${}()|[\\]\\]/g,'\\  window.UCNPreferences={')+'=([^;]*)'));return match?decodeURIComponent(match[1]):'';}
+  async function loadGlobalConfig(){
+    try{const response=await fetch(GLOBAL_URL,{credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}});if(!response.ok)return;const data=await response.json();if(data.success){globalSeasonConfig={mode:data.mode,season:data.season,ranges:data.ranges||{},can_manage:!!data.can_manage};apply();window.dispatchEvent(new CustomEvent('ucn-global-season-loaded'));}}catch(_){/* Mantener configuración local predeterminada si la API no está disponible. */}
+  }
+
   window.UCNPreferences={
     key:KEY,get:read,getActiveSeason:()=>activeSeason(),getSeasonNames:()=>({...names}),getDefaultRanges:defaultsRanges,apply,resetSeasonRanges(){const next=read();next.seasonRanges={};localStorage.setItem(KEY,JSON.stringify(next));apply();},
     set(name,value){if(!['theme','density','motion','seasonMode','season'].includes(name))return;if(name==='seasonMode'&&!['auto','manual','off'].includes(value))return;if(name==='season'&&!seasons.includes(value))return;const next={...read(),[name]:value};localStorage.setItem(KEY,JSON.stringify(next));apply();},
@@ -65,6 +83,7 @@
     reset(){localStorage.removeItem(KEY);apply();}
   };
   apply();
+  loadGlobalConfig();
   document.addEventListener('DOMContentLoaded',apply);
   window.setInterval(()=>{const before=document.documentElement.dataset.ucnSeason;apply();if(before!==document.documentElement.dataset.ucnSeason)window.dispatchEvent(new CustomEvent('ucn-season-change'));},60000);
   window.addEventListener('storage',e=>{if(e.key===KEY)apply();});
