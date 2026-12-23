@@ -16,7 +16,7 @@
     const preferenceKey = 'mdsucn-settings-preferences';
     function readPreferences() { try { return JSON.parse(localStorage.getItem(preferenceKey) || '{}'); } catch (_) { return {}; } }
     function applyPreferences() { const p = readPreferences(); if (window.UCNPreferences) window.UCNPreferences.apply(); else { document.body.classList.toggle('settings-dark', p.theme === 'dark'); document.body.classList.toggle('settings-compact', p.density === 'compact'); } }
-    function syncPreferenceButtons(root) { const p = readPreferences(); root.querySelectorAll('[data-setting-preference]').forEach((button) => { const key = button.dataset.settingPreference; const fallback = key === 'theme' ? 'light' : key === 'density' ? 'comfortable' : 'normal'; button.setAttribute('aria-pressed', String((p[key] || fallback) === button.dataset.value)); }); }
+    function syncPreferenceButtons(root) { const p = readPreferences(); root.querySelectorAll('[data-setting-preference]').forEach((button) => { const key = button.dataset.settingPreference; const fallback = key === 'theme' ? 'light' : key === 'density' ? 'comfortable' : 'normal'; button.setAttribute('aria-pressed', String((p[key] || fallback) === button.dataset.value)); }); root.querySelectorAll('[data-season-setting]').forEach((select) => { select.value = p[select.dataset.seasonSetting] || (select.dataset.seasonSetting === 'seasonMode' ? 'auto' : 'christmas'); }); const mode=root.querySelector('[data-season-setting="seasonMode"]')?.value || 'auto'; const choice=root.querySelector('[data-season-setting="season"]'); const label=root.querySelector('[data-season-choice-label]'); if(choice) choice.disabled=mode!=='manual'; if(label) label.hidden=mode!=='manual'; const statusText=root.querySelector('[data-season-status]'); if(statusText) statusText.textContent=mode==='auto'?'La ambientación cambia automáticamente según el calendario.':mode==='manual'?'Temporada elegida manualmente para todo el sistema.':'La ambientación especial está desactivada.'; }
     applyPreferences();
 
 
@@ -154,6 +154,8 @@
             navigateTo(link.dataset.settingsTab);
         }
     });
+
+    content.addEventListener('change', (event) => { if (!event.target.matches('[data-season-setting]')) return; if (window.UCNPreferences) window.UCNPreferences.set(event.target.dataset.seasonSetting, event.target.value); syncPreferenceButtons(content); setStatus('Ambientación estacional actualizada en todo el sistema.', 'success'); });
 
     content.addEventListener('input', (event) => {
         if (event.target.matches('[data-admin-search]')) filterAdministrators();
