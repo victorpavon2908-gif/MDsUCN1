@@ -233,3 +233,37 @@ html[data-ucn-season="patriotic"] body :is(.settings-card,.metric-card,.surface-
 html[data-ucn-season="halloween"] body :is(.settings-card,.metric-card,.surface-card,.content-card) { border-top-color:rgba(222,126,54,.42); }
 html[data-ucn-season="newyear"] body :is(.settings-card,.metric-card,.surface-card,.content-card) { border-top-color:rgba(190,145,43,.48); }
 @media (prefers-reduced-motion: reduce) { .ucn-seasonal-atmosphere { display:none; } }
+
+
+/* Calendario estacional avanzado y capa de partículas tsParticles */
+.settings-season-card{position:relative;overflow:hidden}
+.settings-season-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;flex-wrap:wrap;margin-top:18px;padding:18px;border:1px solid var(--settings-line,#dce5ed);border-radius:15px;background:linear-gradient(135deg,rgba(48,130,108,.07),rgba(79,132,190,.045))}
+.settings-season-controls{display:grid;grid-template-columns:1fr;gap:8px;width:min(100%,380px);margin:0}
+.settings-season-live{display:flex;align-items:center;gap:9px;color:var(--settings-muted,#718096);font-size:12px;font-weight:700}
+.settings-season-live__dot{width:9px;height:9px;border-radius:50%;background:#36a879;box-shadow:0 0 0 5px rgba(54,168,121,.12)}
+.settings-season-dates{margin-top:20px}
+.settings-season-dates__head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:13px}
+.settings-season-dates__head h4{margin:0;color:var(--settings-ink,#24364b);font-size:14px;font-weight:800}
+.settings-season-dates__head p,.settings-season-footnote{margin:5px 0 0;color:var(--settings-muted,#718096);font-size:11px;line-height:1.6}
+.settings-season-reset{border:1px solid var(--settings-line,#dce5ed);border-radius:9px;background:transparent;padding:8px 12px;color:var(--settings-ink,#24364b);font-size:11px;font-weight:800}
+.settings-season-date-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.settings-season-date{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:13px;border:1px solid var(--settings-line,#dce5ed);border-radius:12px;background:var(--settings-card,#fff);transition:opacity .2s,border-color .2s}
+.settings-season-date strong{grid-column:1/-1;color:var(--settings-ink,#24364b);font-size:12px}
+.settings-season-date label{display:grid;gap:5px;color:var(--settings-muted,#718096);font-size:10px;font-weight:800}
+.settings-season-date input{min-width:0;width:100%;height:35px;border:1px solid var(--settings-line,#dce5ed);border-radius:8px;padding:0 7px;background:var(--settings-card,#fff);color:var(--settings-ink,#24364b);font:inherit;font-size:11px}
+.settings-season-date.is-disabled{opacity:.48}
+#ucn-seasonal-atmosphere{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:2!important;pointer-events:none!important;overflow:hidden!important}
+#ucn-seasonal-atmosphere canvas{display:block;pointer-events:none!important}
+html[data-ucn-season="christmas"] body :is(.topbar,.settings-header){box-shadow:inset 0 2px 0 rgba(126,195,226,.55)}
+html[data-ucn-season="newyear"] body :is(.topbar,.settings-header){box-shadow:inset 0 2px 0 rgba(225,184,79,.62)}
+html[data-ucn-season="valentines"] body :is(.topbar,.settings-header){box-shadow:inset 0 2px 0 rgba(231,135,168,.55)}
+html[data-ucn-season="easter"] body :is(.topbar,.settings-header){box-shadow:inset 0 2px 0 rgba(174,151,224,.55)}
+html[data-ucn-season="mothers"] body :is(.topbar,.settings-header){box-shadow:inset 0 2px 0 rgba(228,151,183,.55)}
+html[data-ucn-season="patriotic"] body :is(.topbar,.settings-header){box-shadow:inset 0 2px 0 rgba(89,151,210,.55)}
+html[data-ucn-season="halloween"] body :is(.topbar,.settings-header){box-shadow:inset 0 2px 0 rgba(224,137,65,.6)}
+@media(max-width:640px){.settings-season-toolbar{padding:13px}.settings-season-dates__head{align-items:flex-start}.settings-season-date-grid{grid-template-columns:1fr}}
+html[data-ucn-theme="dark"] body .settings-season-date{background:#1a2939;border-color:#34475b}
+html[data-ucn-theme="dark"] body .settings-season-date strong,html[data-ucn-theme="dark"] body .settings-season-dates__head h4{color:#edf3fa}
+html[data-ucn-theme="dark"] body .settings-season-date input{background:#111d2a;color:#e4edf6;border-color:#3a4b5e}
+html[data-ucn-theme="dark"] body .settings-season-toolbar{background:linear-gradient(135deg,rgba(48,130,108,.13),rgba(79,132,190,.08));border-color:#34475b}
+html[data-ucn-theme="dark"] body .settings-season-reset{color:#dce6f0;border-color:#40546a}
