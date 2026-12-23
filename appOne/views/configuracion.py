@@ -712,3 +712,10 @@ def config_diagnostico(request):
         'debug_activo': debug,
         'actualizado_en': timezone.localtime(),
     })
+
+
+@login_required
+def config_preferencias(request):
+    if request.headers.get('x-requested-with') != 'XMLHttpRequest':
+        return redirect('configuracion')
+    return render(request, 'appOne/configuracion/preferencias.html')
