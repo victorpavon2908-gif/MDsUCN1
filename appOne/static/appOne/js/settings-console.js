@@ -16,7 +16,19 @@
     const preferenceKey = 'mdsucn-settings-preferences';
     function readPreferences() { try { return JSON.parse(localStorage.getItem(preferenceKey) || '{}'); } catch (_) { return {}; } }
     function applyPreferences() { const p = readPreferences(); if (window.UCNPreferences) window.UCNPreferences.apply(); else { document.body.classList.toggle('settings-dark', p.theme === 'dark'); document.body.classList.toggle('settings-compact', p.density === 'compact'); } }
-    function syncPreferenceButtons(root) { const p = readPreferences(); root.querySelectorAll('[data-setting-preference]').forEach((button) => { const key = button.dataset.settingPreference; const fallback = key === 'theme' ? 'light' : key === 'density' ? 'comfortable' : 'normal'; button.setAttribute('aria-pressed', String((p[key] || fallback) === button.dataset.value)); }); root.querySelectorAll('[data-season-setting]').forEach((select) => { select.value = p[select.dataset.seasonSetting] || (select.dataset.seasonSetting === 'seasonMode' ? 'auto' : 'christmas'); }); const mode=root.querySelector('[data-season-setting="seasonMode"]')?.value || 'auto'; const choice=root.querySelector('[data-season-setting="season"]'); const label=root.querySelector('[data-season-choice-label]'); if(choice) choice.disabled=mode!=='manual'; if(label) label.hidden=mode!=='manual'; const statusText=root.querySelector('[data-season-status]'); if(statusText) statusText.textContent=mode==='auto'?'La ambientación cambia automáticamente según el calendario.':mode==='manual'?'Temporada elegida manualmente para todo el sistema.':'La ambientación especial está desactivada.'; }
+    function syncPreferenceButtons(root) {
+        const p=readPreferences();
+        root.querySelectorAll('[data-setting-preference]').forEach(button=>{const key=button.dataset.settingPreference;const fallback=key==='theme'?'light':key==='density'?'comfortable':'normal';button.setAttribute('aria-pressed',String((p[key]||fallback)===button.dataset.value));});
+        root.querySelectorAll('[data-season-setting]').forEach(select=>{select.value=p[select.dataset.seasonSetting]||(select.dataset.seasonSetting==='seasonMode'?'auto':'christmas');});
+        const mode=root.querySelector('[data-season-setting="seasonMode"]')?.value||'auto';
+        const choice=root.querySelector('[data-season-setting="season"]');const label=root.querySelector('[data-season-choice-label]');
+        if(choice)choice.disabled=mode==='off';if(label)label.hidden=mode==='off';
+        const statusText=root.querySelector('[data-season-status]');
+        if(statusText)statusText.textContent=mode==='auto'?'Motor automático: calendario y efectos según las fechas configuradas.':mode==='manual'?'Vista previa activa: se muestra la temporada seleccionada.':'Efectos estacionales desactivados.';
+        const defaults=window.UCNPreferences?.getDefaultRanges?.()||{};
+        root.querySelectorAll('[data-season-date]').forEach(input=>{const season=input.dataset.seasonDate,edge=input.dataset.dateEdge;const range=p.seasonRanges?.[season]||defaults[season];if(range)input.value=range[edge]||'';input.disabled=mode==='off';});
+        root.querySelectorAll('[data-season-range]').forEach(card=>card.classList.toggle('is-disabled',mode==='off'));
+    }
     applyPreferences();
 
 
@@ -155,7 +167,8 @@
         }
     });
 
-    content.addEventListener('change', (event) => { if (!event.target.matches('[data-season-setting]')) return; if (window.UCNPreferences) window.UCNPreferences.set(event.target.dataset.seasonSetting, event.target.value); syncPreferenceButtons(content); setStatus('Ambientación estacional actualizada en todo el sistema.', 'success'); });
+    content.addEventListener('change',(event)=>{const target=event.target;if(target.matches('[data-season-setting]')){window.UCNPreferences?.set(target.dataset.seasonSetting,target.value);syncPreferenceButtons(content);setStatus('Ambientación estacional actualizada.','success');return;}if(target.matches('[data-season-date]')){const card=target.closest('[data-season-range]'),startDate=card.querySelector('[data-date-edge="start"]')?.value,endDate=card.querySelector('[data-date-edge="end"]')?.value;if(!startDate||!endDate)return;if(startDate>endDate){target.setCustomValidity('La fecha inicial no puede ser posterior a la fecha final.');target.reportValidity();return;}target.setCustomValidity('');const ok=window.UCNPreferences?.setSeasonRange(target.dataset.seasonDate,startDate,endDate);setStatus(ok?'Fechas de temporada guardadas en este navegador.':'No se pudieron guardar las fechas.','success');}});
+    content.addEventListener('click',(event)=>{if(!event.target.closest('[data-season-reset-dates]'))return;window.UCNPreferences?.resetSeasonRanges();syncPreferenceButtons(content);setStatus('Fechas sugeridas restauradas.','success');});
 
     content.addEventListener('input', (event) => {
         if (event.target.matches('[data-admin-search]')) filterAdministrators();
