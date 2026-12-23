@@ -136,3 +136,27 @@ html.ucn-motion-reduced body * {
 @media (prefers-reduced-motion: reduce) {
   html:not([data-ucn-motion="normal"]) body * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* También mantiene coherencia visual en acceso, registro y recuperación */
+html[data-ucn-theme="dark"] body.auth-page,
+html[data-ucn-theme="dark"] body.auth-page .login-wrapper,
+html[data-ucn-theme="dark"] body.auth-page .registro-wrapper {
+  background: #111b27 !important;
+  color: #c5d0dc !important;
+}
+html[data-ucn-theme="dark"] body.auth-page :is(.login-container,.registro-container) {
+  background: #1a2939 !important;
+  color: #c5d0dc !important;
+  border-color: #2a3a4c !important;
+}
+html[data-ucn-theme="dark"] body.auth-page :is(.login-container h1,.login-container h2,.registro-container h1,.registro-container h2,.login-container label,.registro-container label) {
+  color: #edf3fa !important;
+}
+html[data-ucn-theme="dark"] body.auth-page :is(.login-container p,.registro-container p,.login-container small,.registro-container small) {
+  color: #aebdcb !important;
+}
+html[data-ucn-theme="dark"] body.auth-page :is(.login-container input,.registro-container input,.login-container select,.registro-container select) {
+  background: #111d2a !important;
+  color: #e4edf6 !important;
+  border-color: #3a4b5e !important;
+}
