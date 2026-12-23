@@ -249,3 +249,47 @@ body.auth-page .login-right .login-box .login-form > .input-group {
     .login-right { padding: 24px 18px; }
     .extras { flex-direction: column; text-align: center; }
 }
+
+
+/* Logo institucional UCN: proporción y tamaño controlados en el panel de acceso */
+.login-institutional-logo {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 210px;
+    height: 86px;
+    padding: 10px 16px;
+    margin: 0 0 22px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(4, 18, 32, 0.16);
+    overflow: hidden;
+}
+.login-institutional-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 178px;
+    max-height: 64px;
+    object-fit: contain;
+    object-position: left center;
+}
+@media (max-width: 900px) {
+    .login-institutional-logo {
+        width: 190px;
+        height: 78px;
+        justify-content: center;
+        margin: 0 auto 16px;
+    }
+    .login-institutional-logo img {
+        object-position: center;
+    }
+}
+@media (max-width: 480px) {
+    .login-institutional-logo {
+        width: 176px;
+        height: 72px;
+        padding: 8px 12px;
+    }
+}
