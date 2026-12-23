@@ -9,8 +9,8 @@
   }
   function automaticSeason(now = new Date()) {
     const y=now.getFullYear(), m=now.getMonth()+1, d=now.getDate();
-    if ((m===12 && d>=1) || (m===1 && d<=6)) return 'christmas';
     if ((m===12 && d>=27) || (m===1 && d<=3)) return 'newyear';
+    if ((m===12 && d>=1) || (m===1 && d<=6)) return 'christmas';
     if (m===2 && d<=14) return 'valentines';
     if (m===5 && d>=1 && d<=30) return 'mothers';
     if (m===9 && d>=1 && d<=15) return 'patriotic';
