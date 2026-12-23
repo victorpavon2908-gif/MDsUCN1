@@ -419,6 +419,11 @@ class PermisosAdministrador(models.Model):
 
 
 class ConfiguracionSistema(models.Model):
+    AMBIENTACION_MODOS = [('auto', 'Automática'), ('manual', 'Manual'), ('off', 'Desactivada')]
+    AMBIENTACION_TEMPORADAS = [('christmas', 'Navidad'), ('newyear', 'Año Nuevo'), ('valentines', 'San Valentín'), ('easter', 'Semana Santa'), ('mothers', 'Día de las Madres'), ('patriotic', 'Fiestas Patrias'), ('halloween', 'Halloween')]
+    ambientacion_modo = models.CharField(max_length=10, choices=AMBIENTACION_MODOS, default='auto')
+    ambientacion_temporada = models.CharField(max_length=20, choices=AMBIENTACION_TEMPORADAS, default='christmas')
+    ambientacion_fechas = models.JSONField(default=dict, blank=True)
     mantenimiento_activo = models.BooleanField(default=False)
     mensaje_mantenimiento = models.CharField(
         max_length=300,
