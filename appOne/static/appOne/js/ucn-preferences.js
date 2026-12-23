@@ -71,7 +71,7 @@
       globalSeasonConfig={mode:data.mode,season:data.season,ranges:data.ranges||{},can_manage:true};apply();window.dispatchEvent(new CustomEvent('ucn-global-season-updated'));return true;
     }catch(error){window.dispatchEvent(new CustomEvent('ucn-global-season-error',{detail:error.message}));return false;}
   }
-  function getCookie(name){const match=document.cookie.match(new RegExp('(?:^|; )'+name.replace(/[.*+?^${}()|[\\]\\]/g,'\\  window.UCNPreferences={')+'=([^;]*)'));return match?decodeURIComponent(match[1]):'';}
+  function getCookie(name){const row=document.cookie.split('; ').find(item=>item.startsWith(name+'='));return row?decodeURIComponent(row.slice(name.length+1)):'';}
   async function loadGlobalConfig(){
     try{const response=await fetch(GLOBAL_URL,{credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}});if(!response.ok)return;const data=await response.json();if(data.success){globalSeasonConfig={mode:data.mode,season:data.season,ranges:data.ranges||{},can_manage:!!data.can_manage};apply();window.dispatchEvent(new CustomEvent('ucn-global-season-loaded'));}}catch(_){/* Mantener configuración local predeterminada si la API no está disponible. */}
   }
