@@ -36,13 +36,6 @@
                     <i class="ri-shield-keyhole-line"></i><span>Seguridad</span>
                 </a>
 
-                {% if puede_gestionar_usuarios %}
-                <div class="settings-sidebar__label">CUENTAS</div>
-                <a class="settings-nav__link" href="{% url 'panel_usuarios' %}">
-                    <i class="ri-group-line"></i><span>Gestión de usuarios</span>
-                </a>
-                {% endif %}
-
                 {% if es_superusuario %}
                 <div class="settings-sidebar__label">ADMINISTRACIÓN GLOBAL</div>
                 <a class="settings-nav__link" href="?tab=sistema" data-modulo="sistema">
@@ -59,16 +52,8 @@
                 </a>
                 {% endif %}
 
-                {% if puede_gestionar_inventario %}
-                <div class="settings-sidebar__label">OPERACIÓN</div>
-                <a class="settings-nav__link" href="?tab=mantenimiento" data-modulo="mantenimiento">
-                    <i class="ri-tools-line"></i><span>Mantenimiento</span>
-                </a>
-                {% endif %}
                 {% if puede_ver_reportes %}
-                <a class="settings-nav__link" href="?tab=estadisticas" data-modulo="estadisticas">
-                    <i class="ri-bar-chart-box-line"></i><span>Estadísticas</span>
-                </a>
+                <div class="settings-sidebar__label">CONTROL Y TRAZABILIDAD</div>
                 <a class="settings-nav__link" href="{% url 'bitacora_auditoria' %}">
                     <i class="ri-history-line"></i><span>Bitácora de auditoría</span>
                 </a>
