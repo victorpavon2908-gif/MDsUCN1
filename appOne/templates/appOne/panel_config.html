@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>try{const p=JSON.parse(localStorage.getItem("mdsucn-settings-preferences")||"{}");document.documentElement.dataset.ucnTheme=p.theme==="dark"?"dark":"light";document.documentElement.dataset.ucnDensity=p.density==="compact"?"compact":"comfortable";document.documentElement.dataset.ucnMotion=p.motion==="reduced"?"reduced":"normal";}catch(e){}</script>
     <meta name="color-scheme" content="light">
     <title>Configuración | MDsUCN</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +15,9 @@
     <link rel="stylesheet" href="{% static 'appOne/css/ucn-studio.css' %}?v=8">
     <script src="{% static 'appOne/js/lucide.min.js' %}?v=1"></script>
     <script src="{% static 'appOne/js/ui-system.js' %}?v=7" defer></script>
-    <script src="{% static 'appOne/js/settings-console.js' %}?v=2" defer></script>
+    <link rel="stylesheet" href="{% static 'appOne/css/ucn-preferences.css' %}?v=1">
+    <script src="{% static 'appOne/js/ucn-preferences.js' %}?v=1" defer></script>
+    <script src="{% static 'appOne/js/settings-console.js' %}?v=3" defer></script>
 </head>
 <body class="settings-page">
     <div class="settings-layout">
