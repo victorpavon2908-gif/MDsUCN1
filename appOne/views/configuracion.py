@@ -719,3 +719,81 @@ def config_preferencias(request):
     if request.headers.get('x-requested-with') != 'XMLHttpRequest':
         return redirect('configuracion')
     return render(request, 'appOne/configuracion/preferencias.html')
+
+
+@login_required
+def api_ambientacion_global(request):
+    """Consulta la ambientación común y permite administrarla solo al superusuario."""
+    from datetime import datetime
+    import json
+
+    temporadas = {
+        'christmas', 'newyear', 'valentines', 'easter',
+        'mothers', 'patriotic', 'halloween',
+    }
+    modos = {'auto', 'manual', 'off'}
+    configuracion, _ = ConfiguracionSistema.objects.get_or_create(pk=1)
+
+    if request.method == 'GET':
+        return JsonResponse({
+            'success': True,
+            'mode': configuracion.ambientacion_modo,
+            'season': configuracion.ambientacion_temporada,
+            'ranges': configuracion.ambientacion_fechas or {},
+            'updated_at': timezone.localtime(configuracion.actualizado_en).isoformat(),
+            'can_manage': request.user.is_superuser,
+        })
+
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'message': 'Método no permitido.'}, status=405)
+    if not request.user.is_superuser:
+        return JsonResponse({'success': False, 'message': 'Solo el superusuario puede modificar la ambientación global.'}, status=403)
+
+    try:
+        payload = json.loads(request.body.decode('utf-8') or '{}')
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return JsonResponse({'success': False, 'message': 'Los datos enviados no tienen un formato válido.'}, status=400)
+
+    mode = payload.get('mode', configuracion.ambientacion_modo)
+    season = payload.get('season', configuracion.ambientacion_temporada)
+    ranges = payload.get('ranges', configuracion.ambientacion_fechas or {})
+    if mode not in modos:
+        return JsonResponse({'success': False, 'message': 'Modo de ambientación no válido.'}, status=400)
+    if season not in temporadas:
+        return JsonResponse({'success': False, 'message': 'Temporada no válida.'}, status=400)
+    if not isinstance(ranges, dict) or set(ranges) - temporadas:
+        return JsonResponse({'success': False, 'message': 'El calendario contiene temporadas no válidas.'}, status=400)
+
+    for key, value in ranges.items():
+        if not isinstance(value, dict) or set(value) != {'start', 'end'}:
+            return JsonResponse({'success': False, 'message': f'El rango de {key} está incompleto.'}, status=400)
+        try:
+            start = datetime.strptime(value['start'], '%Y-%m-%d').date()
+            end = datetime.strptime(value['end'], '%Y-%m-%d').date()
+        except (TypeError, ValueError):
+            return JsonResponse({'success': False, 'message': f'Las fechas de {key} no son válidas.'}, status=400)
+        if end < start:
+            return JsonResponse({'success': False, 'message': f'La fecha final de {key} no puede ser anterior a la inicial.'}, status=400)
+
+    configuracion.ambientacion_modo = mode
+    configuracion.ambientacion_temporada = season
+    configuracion.ambientacion_fechas = ranges
+    configuracion.save(update_fields=[
+        'ambientacion_modo', 'ambientacion_temporada',
+        'ambientacion_fechas', 'actualizado_en',
+    ])
+    registrar_auditoria(
+        request,
+        BitacoraAuditoria.ACCION_EDITAR,
+        'Ambientación global',
+        configuracion.pk,
+        f'Modo: {mode}; temporada: {season}; calendario actualizado.',
+    )
+    return JsonResponse({
+        'success': True,
+        'message': 'Ambientación global guardada para todos los usuarios.',
+        'mode': configuracion.ambientacion_modo,
+        'season': configuracion.ambientacion_temporada,
+        'ranges': configuracion.ambientacion_fechas,
+        'updated_at': timezone.localtime(configuracion.actualizado_en).isoformat(),
+    })
