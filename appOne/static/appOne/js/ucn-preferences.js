@@ -59,7 +59,7 @@
     }catch(_){/* La decoración CSS mantiene una alternativa si el motor no carga. */}
   }
   window.UCNPreferences={
-    key:KEY,get:read,getActiveSeason:()=>activeSeason(),getSeasonNames:()=>({...names}),getDefaultRanges:defaultsRanges,apply,
+    key:KEY,get:read,getActiveSeason:()=>activeSeason(),getSeasonNames:()=>({...names}),getDefaultRanges:defaultsRanges,apply,resetSeasonRanges(){const next=read();next.seasonRanges={};localStorage.setItem(KEY,JSON.stringify(next));apply();},
     set(name,value){if(!['theme','density','motion','seasonMode','season'].includes(name))return;if(name==='seasonMode'&&!['auto','manual','off'].includes(value))return;if(name==='season'&&!seasons.includes(value))return;const next={...read(),[name]:value};localStorage.setItem(KEY,JSON.stringify(next));apply();},
     setSeasonRange(name,start,end){if(!seasons.includes(name)||!validRange({start,end}))return false;const next=read();next.seasonRanges={...next.seasonRanges,[name]:{start,end}};localStorage.setItem(KEY,JSON.stringify(next));apply();return true;},
     reset(){localStorage.removeItem(KEY);apply();}
