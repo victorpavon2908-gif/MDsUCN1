@@ -77,9 +77,16 @@
   }
 
   window.UCNPreferences={
-    key:KEY,get:read,getActiveSeason:()=>activeSeason(),getSeasonNames:()=>({...names}),getDefaultRanges:defaultsRanges,apply,resetSeasonRanges(){const next=read();next.seasonRanges={};localStorage.setItem(KEY,JSON.stringify(next));apply();},
-    set(name,value){if(!['theme','density','motion','seasonMode','season'].includes(name))return;if(name==='seasonMode'&&!['auto','manual','off'].includes(value))return;if(name==='season'&&!seasons.includes(value))return;const next={...read(),[name]:value};localStorage.setItem(KEY,JSON.stringify(next));apply();},
-    setSeasonRange(name,start,end){if(!seasons.includes(name)||!validRange({start,end}))return false;const next=read();next.seasonRanges={...next.seasonRanges,[name]:{start,end}};localStorage.setItem(KEY,JSON.stringify(next));apply();return true;},
+    key:KEY,get:read,getActiveSeason:()=>activeSeason(),getSeasonNames:()=>({...names}),getDefaultRanges:defaultsRanges,apply,
+    getGlobalSeasonConfig:()=>({...globalSeasonConfig,ranges:{...globalSeasonConfig.ranges}}),
+    set(name,value){
+      if(['theme','density','motion'].includes(name)){const next={...read(),[name]:value};localStorage.setItem(KEY,JSON.stringify(next));apply();return Promise.resolve(true);}
+      if(name==='seasonMode'&&!['auto','manual','off'].includes(value))return Promise.resolve(false);
+      if(name==='season'&&!seasons.includes(value))return Promise.resolve(false);
+      return saveGlobalConfig({[name==='seasonMode'?'mode':'season']:value});
+    },
+    setSeasonRange(name,start,end){if(!seasons.includes(name)||!validRange({start,end}))return Promise.resolve(false);return saveGlobalConfig({ranges:{...globalSeasonConfig.ranges,[name]:{start,end}}});},
+    resetSeasonRanges(){return saveGlobalConfig({ranges:{}});},
     reset(){localStorage.removeItem(KEY);apply();}
   };
   apply();
