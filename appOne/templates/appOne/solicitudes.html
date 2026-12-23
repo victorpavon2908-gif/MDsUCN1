@@ -148,13 +148,30 @@
                                     <option value="">Cambiar equipo...</option>
                                     {% for equipo in p.reemplazos_disponibles %}
                                     <option value="{{ equipo.id }}">{{ equipo.nombre_dispositivo }} - {{ equipo.codigo_inventario }}</option>
-                                    {% empty %}
-                <tr><td colspan="6" class="no-data"><i class="ri-inbox-2-line"></i><p>No hay solicitudes para este estado.</p>
-                {% if vista_todos_oculta %}
-                <p>La vista general está oculta; los registros siguen guardados.</p>
-                <form method="post" action="{% url 'restaurar_historial_todos' %}" class="restore-history-form">{% csrf_token %}<button type="submit">Restaurar vista general</button></form>
-                {% endif %}
-                </td></tr>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn info" title="Confirmar reemplazo" aria-label="Confirmar reemplazo">
+                                    <i class="ri-arrow-left-right-line"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="no-data">
+                        <i class="ri-inbox-2-line"></i>
+                        <p>No hay solicitudes para este estado.</p>
+                        {% if vista_todos_oculta %}
+                        <p>La vista general está oculta; los registros siguen guardados.</p>
+                        <form method="post" action="{% url 'restaurar_historial_todos' %}" class="restore-history-form">
+                            {% csrf_token %}
+                            <button type="submit">Restaurar vista general</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
                 {% endfor %}
         </tbody>
       </table>
