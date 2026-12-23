@@ -293,3 +293,45 @@ body.auth-page .login-right .login-box .login-form > .input-group {
         padding: 8px 12px;
     }
 }
+
+
+/* Integración del logo con el panel: centrado y sin placa blanca */
+.login-institutional-logo {
+    width: 100%;
+    height: 92px;
+    padding: 0;
+    margin: 0 auto 22px;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+}
+.login-institutional-logo img {
+    width: auto;
+    height: 100%;
+    max-width: min(230px, 78%);
+    max-height: 92px;
+    object-fit: contain;
+    object-position: center;
+}
+@media (max-width: 900px) {
+    .login-institutional-logo {
+        width: 100%;
+        height: 82px;
+        margin: 0 auto 18px;
+    }
+    .login-institutional-logo img {
+        max-width: min(210px, 78%);
+        max-height: 82px;
+    }
+}
+@media (max-width: 480px) {
+    .login-institutional-logo {
+        height: 74px;
+    }
+    .login-institutional-logo img {
+        max-height: 74px;
+    }
+}
