@@ -28,7 +28,7 @@
     document.querySelectorAll('[data-setting-preference]').forEach(b=>b.setAttribute('aria-pressed',String(p[b.dataset.settingPreference]===b.dataset.value)));
     updateAtmosphere(active,p.motion);
   }
-  let particleLayer=null,enginePromise=null;
+  let particleLayer=null,enginePromise=null,loadedParticleSeason=null;
   function loadParticleEngine(){
     if(window.tsParticles)return Promise.resolve(window.tsParticles);
     if(enginePromise)return enginePromise;
@@ -41,8 +41,8 @@
   async function updateAtmosphere(active,motion){
     if(!document.body)return;
     if(!particleLayer){particleLayer=document.createElement('div');particleLayer.id='ucn-seasonal-atmosphere';particleLayer.setAttribute('aria-hidden','true');document.body.appendChild(particleLayer);}
-    if(motion==='reduced'||active==='none'||window.matchMedia('(prefers-reduced-motion: reduce)').matches){particleLayer.hidden=true;return;}
-    particleLayer.hidden=false;particleLayer.dataset.season=active;
+    if(motion==='reduced'||active==='none'||window.matchMedia('(prefers-reduced-motion: reduce)').matches){particleLayer.hidden=true;loadedParticleSeason=null;return;}
+    particleLayer.hidden=false;particleLayer.dataset.season=active;if(loadedParticleSeason===active)return;
     const engine=await loadParticleEngine();if(!engine||!particleLayer.isConnected)return;
     const colors=palettes[active]||palettes.christmas;
     try{
@@ -55,7 +55,7 @@
           rotate:{value:{min:0,max:360},animation:{enable:true,speed:5,sync:false}}},
         interactivity:{events:{onHover:{enable:false},onClick:{enable:false}},modes:{}},
         emitters:active==='newyear'?[{direction:'top',rate:{delay:1.8,quantity:1},position:{x:15,y:100},size:{width:0,height:0},particles:{color:{value:colors},move:{speed:2,direction:'top'},opacity:{value:.8}}}]:[]
-      }});
+      }});loadedParticleSeason=active;
     }catch(_){/* La decoración CSS mantiene una alternativa si el motor no carga. */}
   }
   window.UCNPreferences={
