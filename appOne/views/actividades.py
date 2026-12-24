@@ -17,7 +17,7 @@ from appOne.models import (
     Notificacion,
 )
 from appOne.disponibilidad import actividades_en_rango, prestamos_en_rango
-from appOne.reservas_seguras import reemplazos_disponibles_actividad
+from appOne.reservas_seguras import reemplazos_disponibles, reemplazos_disponibles_actividad
 from .utils import registrar_auditoria, tiene_permiso
 
 
@@ -76,15 +76,6 @@ class ActividadForm(forms.ModelForm):
                     f"«{actividad_conflictiva.titulo}» en ese horario."
                 )
 
-            prestamo_conflictivo = prestamos_en_rango(ids, inicio, fin).first()
-            if prestamo_conflictivo:
-                self.add_error(
-                    'equipos',
-                    f"El equipo ya tiene una reserva o préstamo activo el "
-                    f"{prestamo_conflictivo.fecha_uso.strftime('%d/%m/%Y')} "
-                    f"de {prestamo_conflictivo.hora_inicio.strftime('%H:%M')} "
-                    f"a {prestamo_conflictivo.hora_entrega.strftime('%H:%M')}."
-                )
 
         return cleaned_data
 
@@ -136,6 +127,50 @@ def actividades(request):
                 form, objeto, request
             )
         if form.is_valid() and not form.errors:
+            equipos_seleccionados = list(form.cleaned_data['equipos'])
+            ids_seleccionados = [equipo.pk for equipo in equipos_seleccionados]
+            conflictos = list(prestamos_en_rango(
+                ids_seleccionados, form.cleaned_data['inicio'], form.cleaned_data['fin']
+            ).select_related('usuario', 'dispositivo').order_by('fecha_uso', 'hora_inicio'))
+            alternativas = {}
+            if conflictos:
+                for prestamo in conflictos:
+                    opciones = []
+                    for candidato in reemplazos_disponibles(prestamo):
+                        if candidato.pk in ids_seleccionados:
+                            continue
+                        if actividades_en_rango(
+                            [candidato.pk], form.cleaned_data['inicio'],
+                            form.cleaned_data['fin'], excluir_actividad=objeto.pk if objeto else None
+                        ).exists():
+                            continue
+                        opciones.append(candidato)
+                    alternativas[prestamo.pk] = opciones
+                if request.POST.get('confirmar_reasignacion_prestamos') != '1':
+                    return render(request, 'appOne/actividades.html', {
+                        'actividades': Actividad.objects.prefetch_related('equipos', 'equipos_por_reasignar').all(),
+                        'form': form, 'editar': objeto, 'puede_editar': puede_editar,
+                        'tipo_actual': request.GET.get('tipo', ''),
+                        'pendientes_reasignacion': [],
+                        'prestamos_a_reasignar': conflictos,
+                        'alternativas_prestamos': alternativas,
+                        'datos_actividad_pendientes': request.POST,
+                    })
+                faltantes = [
+                    prestamo for prestamo in conflictos
+                    if not request.POST.get(f'reemplazo_prestamo_{prestamo.pk}')
+                ]
+                if faltantes:
+                    messages.error(request, 'Selecciona un equipo alternativo para cada préstamo afectado.')
+                    return render(request, 'appOne/actividades.html', {
+                        'actividades': Actividad.objects.prefetch_related('equipos', 'equipos_por_reasignar').all(),
+                        'form': form, 'editar': objeto, 'puede_editar': puede_editar,
+                        'tipo_actual': request.GET.get('tipo', ''),
+                        'pendientes_reasignacion': [],
+                        'prestamos_a_reasignar': conflictos,
+                        'alternativas_prestamos': alternativas,
+                        'datos_actividad_pendientes': request.POST,
+                    })
             equipo_ids = [equipo.pk for equipo in form.cleaned_data['equipos']]
             with transaction.atomic():
                 list(
@@ -143,6 +178,40 @@ def actividades(request):
                     .filter(pk__in=equipo_ids)
                     .order_by('pk')
                 )
+                if conflictos:
+                    for prestamo in conflictos:
+                        prestamo = type(prestamo).objects.select_for_update().select_related('usuario', 'dispositivo').get(pk=prestamo.pk)
+                        nuevo_id = request.POST.get(f'reemplazo_prestamo_{prestamo.pk}')
+                        nuevo_equipo = Dispositivo.objects.select_for_update().get(pk=nuevo_id)
+                        if nuevo_equipo not in reemplazos_disponibles(prestamo) or nuevo_equipo.pk in equipo_ids:
+                            messages.error(request, f'El reemplazo seleccionado para la solicitud #{prestamo.pk} ya no está disponible.')
+                            return redirect('actividades')
+                        if actividades_en_rango(
+                            [nuevo_equipo.pk], form.cleaned_data['inicio'],
+                            form.cleaned_data['fin'], excluir_actividad=objeto.pk if objeto else None
+                        ).exists():
+                            messages.error(request, 'Uno de los equipos alternativos tiene conflicto con la actividad.')
+                            return redirect('actividades')
+                        anterior = prestamo.dispositivo
+                        prestamo.dispositivo = nuevo_equipo
+                        prestamo.save(update_fields=['dispositivo'])
+                        Notificacion.objects.create(
+                            usuario=prestamo.usuario,
+                            titulo='Equipo reasignado por actividad universitaria',
+                            mensaje=(
+                                f'Por una actividad institucional, tu préstamo del '
+                                f'{prestamo.fecha_uso:%d/%m/%Y} de {prestamo.hora_inicio:%H:%M} '
+                                f'a {prestamo.hora_entrega:%H:%M} cambió de '
+                                f'{anterior.nombre_dispositivo} a {nuevo_equipo.nombre_dispositivo}. '
+                                'Se conserva tu fecha, horario, estado y pase QR.'
+                            ),
+                            tipo=Notificacion.TIPO_INFO,
+                        )
+                        registrar_auditoria(
+                            request, BitacoraAuditoria.ACCION_EDITAR, 'Préstamos',
+                            prestamo.pk,
+                            f'Reasignado por prioridad institucional: {anterior.nombre_dispositivo} -> {nuevo_equipo.nombre_dispositivo}.'
+                        )
                 if objeto:
                     Actividad.objects.select_for_update().get(pk=objeto.pk)
                 form = ActividadForm(request.POST, instance=objeto)
