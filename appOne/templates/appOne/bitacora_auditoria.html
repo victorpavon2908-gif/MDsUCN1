@@ -1,0 +1,73 @@
+{% extends "appOne/dashboard.html" %}
+{% load static %}
+
+{% block title %}Bitácora de auditoría | MDsUCN{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'appOne/css/reportes.css' %}?v=10">
+{% endblock %}
+
+{% block contenido %}
+<div class="reports-shell">
+    <header class="reports-header">
+        <div>
+            <span class="reports-eyebrow"><i class="ri-history-line"></i> Trazabilidad</span>
+            <h1>Bitácora de auditoría</h1>
+        </div>
+        <a class="report-action report-action--ghost" href="{% url 'reportes' %}">
+            <i class="ri-arrow-left-line"></i><span>Volver a reportes</span>
+        </a>
+    </header>
+
+    <section class="audit-panel">
+        <div class="audit-header">
+            <div>
+                <span class="reports-eyebrow">Registro del sistema</span>
+                <h2>Acciones recientes</h2>
+            </div>
+        </div>
+        <div class="audit-table-wrap">
+            <table class="audit-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Usuario</th>
+                        <th>Acción</th>
+                        <th>Módulo</th>
+                        <th>Registro</th>
+                        <th>Detalles</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td data-label="Fecha"><time>{{ log.fecha_hora|date:"d/m/Y H:i" }}</time></td>
+                        <td data-label="Usuario">
+                            <span class="audit-user">
+                                <span>{% if log.usuario %}{{ log.usuario.username|slice:":1"|upper|default:"S" }}{% else %}S{% endif %}</span>
+                                <strong>{% if log.usuario %}{{ log.usuario.nombre_completo|default:log.usuario.username }}{% else %}Sistema{% endif %}</strong>
+                            </span>
+                        </td>
+                        <td data-label="Acción">
+                            {% if log.accion == 'CREAR' %}<span class="audit-badge audit-badge--green">Creación</span>
+                            {% elif log.accion == 'EDITAR' %}<span class="audit-badge audit-badge--blue">Edición</span>
+                            {% elif log.accion == 'ELIMINAR' %}<span class="audit-badge audit-badge--red">Eliminación</span>
+                            {% elif log.accion == 'LOGIN' %}<span class="audit-badge audit-badge--navy">Login</span>
+                            {% elif log.accion == 'LOGOUT' %}<span class="audit-badge audit-badge--gray">Logout</span>
+                            {% else %}<span class="audit-badge audit-badge--amber">{{ log.accion }}</span>{% endif %}
+                        </td>
+                        <td data-label="Módulo"><strong class="module-name">{{ log.tabla_afectada }}</strong></td>
+                        <td data-label="Registro">{% if log.registro_id %}<code>#{{ log.registro_id }}</code>{% else %}<span>—</span>{% endif %}</td>
+                        <td data-label="Detalles"><span class="audit-detail" title="{{ log.detalles }}">{{ log.detalles|default:"—" }}</span></td>
+                        <td data-label="IP"><code>{{ log.ip_origen|default:"—" }}</code></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7"><div class="audit-empty"><i class="ri-history-line"></i><span>Sin registros de auditoría</span></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

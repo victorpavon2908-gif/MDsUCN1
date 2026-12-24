@@ -19,7 +19,7 @@
         <!-- ================= PANEL IZQUIERDO: DETALLES DEL EQUIPO ================= -->
         <aside class="equipo-panel">
             <div class="imagen-equipo">
-                <img src="{% if dispositivo.imagen %}{{ dispositivo.imagen.url }}{% else %}{% static 'appOne/img/default.png' %}{% endif %}"
+                <img src="{% if dispositivo.imagen %}{{ dispositivo.imagen.url }}{% else %}{% static 'appOne/img/default-device.svg' %}{% endif %}"
                     alt="{{ dispositivo.nombre_dispositivo }}">
             </div>
 

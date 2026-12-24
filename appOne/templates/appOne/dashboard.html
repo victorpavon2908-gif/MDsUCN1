@@ -28,7 +28,7 @@
   {% block extra_css %}{% endblock %}
   <link rel="stylesheet" href="{% static 'appOne/css/ucn-studio.css' %}?v=8">
   <link rel="stylesheet" href="{% static 'appOne/css/ucn-preferences.css' %}?v=6">
-  <link rel="stylesheet" href="{% static 'appOne/css/ucn-pwa.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'appOne/css/ucn-pwa.css' %}?v=3">
   <link rel="stylesheet" href="{% static 'appOne/css/ucn-seasonal-effects.css' %}?v=2">
   <link rel="stylesheet" href="{% static 'appOne/css/ucn-motion-experience.css' %}?v=1">
   <link rel="stylesheet" href="{% static 'appOne/css/ucn-responsive-polish.css' %}?v=2">
@@ -285,60 +285,6 @@
         {% block contenido %}{% endblock %}
       </main>
 
-      <section class="ucn-install-guide" id="ucnInstallGuide" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="ucnInstallTitle">
-        <div class="ucn-install-guide__backdrop" data-close-install-guide></div>
-        <div class="ucn-install-guide__panel">
-          <button type="button" class="ucn-install-guide__close" id="ucnCloseInstallGuide" aria-label="Cerrar guía"><i class="ri-close-line"></i></button>
-          <div class="ucn-install-guide__eyebrow"><span class="ucn-live-dot"></span> MDsUCN EN TU CELULAR</div>
-          <h2 id="ucnInstallTitle">Tu universidad, <span>más cerca.</span></h2>
-          <p class="ucn-install-guide__intro">Instala MDsUCN en tu teléfono y lleva tus gestiones contigo. Es rápido, seguro y no necesitas buscarla en una tienda.</p>
-          <div class="ucn-install-hero">
-            <div class="ucn-install-hero__copy">
-              <span class="ucn-install-pill"><i class="ri-smartphone-line"></i> APP INSTITUCIONAL</span>
-              <h3>Todo listo en unos toques.</h3>
-              <p>Accede a tus solicitudes, consulta tus equipos y presenta tu pase QR desde el celular.</p>
-              <button type="button" class="ucn-install-app" id="ucnInstallApp" hidden><i class="ri-download-cloud-2-line"></i><span>Instalar MDsUCN</span></button>
-              <p class="ucn-install-ios-hint" id="ucnInstallIosHint" hidden>En iPhone: abre esta página en Safari, toca <b>Compartir</b> y elige <b>Añadir a pantalla de inicio</b>.</p>
-              <span class="ucn-install-secure"><i class="ri-shield-check-line"></i> Tu cuenta y tus permisos siguen protegidos.</span>
-            </div>
-            <div class="ucn-install-visual" aria-label="Ilustración animada de un teléfono con MDsUCN">
-              <div class="ucn-orbit ucn-orbit--one"></div><div class="ucn-orbit ucn-orbit--two"></div>
-              <div class="ucn-spark ucn-spark--one">✦</div><div class="ucn-spark ucn-spark--two">✧</div>
-              <div class="ucn-phone"><div class="ucn-phone__notch"></div><div class="ucn-phone__screen">
-                <div class="ucn-phone__brand"><span class="ucn-phone__logo">U</span><b>MDsUCN</b><i class="ri-wifi-line"></i></div>
-                <div class="ucn-phone__welcome">¡Hola! 👋<small>¿Qué necesitas hacer hoy?</small></div>
-                <div class="ucn-phone__tile"><i class="ri-computer-line"></i><span>Mis equipos</span><b>›</b></div>
-                <div class="ucn-phone__tile"><i class="ri-qr-code-line"></i><span>Mi pase QR</span><b>›</b></div>
-                <div class="ucn-phone__bottom"><i class="ri-home-5-fill"></i><i class="ri-file-list-3-line"></i><i class="ri-user-3-line"></i></div>
-              </div></div>
-              <div class="ucn-mascot ucn-mascot--blue"><span class="ucn-mascot__face">☺</span><b>¡Hola!</b></div>
-              <div class="ucn-mascot ucn-mascot--green"><span class="ucn-mascot__face">✓</span></div>
-              <div class="ucn-float-label"><i class="ri-download-cloud-2-line"></i> Lista para instalar</div>
-            </div>
-          </div>
-          <div class="ucn-install-steps">
-            <div class="ucn-install-step"><span class="ucn-install-step__number">01</span><i class="ri-smartphone-line"></i><h4>Abre desde tu celular</h4><p>Entra a MDsUCN usando Chrome en Android o Safari en iPhone.</p></div>
-            <div class="ucn-install-step"><span class="ucn-install-step__number">02</span><i class="ri-download-cloud-2-line"></i><h4>Instala la aplicación</h4><p>En Android toca «Instalar MDsUCN». En iPhone usa Compartir → Añadir a pantalla de inicio.</p></div>
-            <div class="ucn-install-step"><span class="ucn-install-step__number">03</span><i class="ri-apps-2-line"></i><h4>Ábrela y entra</h4><p>Verás su icono en tu pantalla. Inicia sesión con tu cuenta institucional.</p></div>
-          </div>
-          <div class="ucn-qr-howto">
-            <div class="ucn-qr-howto__art"><div class="ucn-qr-card"><i class="ri-qr-code-line"></i><span>QR DE RETIRO</span><small>MDsUCN</small></div><div class="ucn-qr-scan"><i class="ri-scan-2-line"></i></div><div class="ucn-qr-mascot"><span>☺</span><b>¡Listo!</b></div></div>
-            <div class="ucn-qr-howto__copy">
-              <span class="ucn-install-pill ucn-install-pill--green"><i class="ri-qr-scan-2-line"></i> RETIRO CON QR</span>
-              <h3>¿Cómo retirar un equipo?</h3><p>El QR es tu pase de retiro cuando tu préstamo ya fue aprobado. Sigue estos pasos:</p>
-              <ol>
-                <li><b>Solicita el equipo</b><span>Desde Dispositivos, envía tu solicitud de préstamo.</span></li>
-                <li><b>Espera la aprobación</b><span>Cuando esté aprobada, abre Mis Solicitudes y pulsa «Mostrar QR».</span></li>
-                <li><b>Acerca el QR al encargado</b><span>El administrador lo escanea desde su celular y comprueba tu solicitud, equipo y horario.</span></li>
-                <li><b>Confirma la entrega</b><span>El encargado verifica los datos y confirma el retiro en el sistema. ¡Listo!</span></li>
-              </ol>
-              <div class="ucn-qr-note"><i class="ri-information-line"></i> El QR no entrega el equipo automáticamente: el encargado debe verificar y confirmar la entrega.</div>
-            </div>
-          </div>
-          <div class="ucn-install-footer"><i class="ri-heart-3-fill"></i> MDsUCN · Tecnología al servicio de tu comunidad universitaria</div>
-        </div>
-      </section>
-
       <!-- FOOTER -->
       <footer class="app-footer">
         <p>© 2026 <strong>MDsUCN</strong> — Plataforma Profesional de Gestión</p>
@@ -347,6 +293,60 @@
     </div>
 
   </div>
+
+  <section class="ucn-install-guide" id="ucnInstallGuide" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="ucnInstallTitle">
+    <div class="ucn-install-guide__backdrop" data-close-install-guide></div>
+    <div class="ucn-install-guide__panel">
+      <button type="button" class="ucn-install-guide__close" id="ucnCloseInstallGuide" aria-label="Cerrar guía"><i class="ri-close-line"></i></button>
+      <div class="ucn-install-guide__eyebrow"><span class="ucn-live-dot"></span> MDsUCN EN TU CELULAR</div>
+      <h2 id="ucnInstallTitle">Tu universidad, <span>más cerca.</span></h2>
+      <p class="ucn-install-guide__intro">Instala MDsUCN en tu teléfono y lleva tus gestiones contigo. Es rápido, seguro y no necesitas buscarla en una tienda.</p>
+      <div class="ucn-install-hero">
+        <div class="ucn-install-hero__copy">
+          <span class="ucn-install-pill"><i class="ri-smartphone-line"></i> APP INSTITUCIONAL</span>
+          <h3>Todo listo en unos toques.</h3>
+          <p>Accede a tus solicitudes, consulta tus equipos y presenta tu pase QR desde el celular.</p>
+          <button type="button" class="ucn-install-app" id="ucnInstallApp" hidden><i class="ri-download-cloud-2-line"></i><span>Instalar MDsUCN</span></button>
+          <p class="ucn-install-ios-hint" id="ucnInstallIosHint" hidden>En iPhone: abre esta página en Safari, toca <b>Compartir</b> y elige <b>Añadir a pantalla de inicio</b>.</p>
+          <span class="ucn-install-secure"><i class="ri-shield-check-line"></i> Tu cuenta y tus permisos siguen protegidos.</span>
+        </div>
+        <div class="ucn-install-visual" aria-label="Ilustración animada de un teléfono con MDsUCN">
+          <div class="ucn-orbit ucn-orbit--one"></div><div class="ucn-orbit ucn-orbit--two"></div>
+          <div class="ucn-spark ucn-spark--one">✦</div><div class="ucn-spark ucn-spark--two">✧</div>
+          <div class="ucn-phone"><div class="ucn-phone__notch"></div><div class="ucn-phone__screen">
+            <div class="ucn-phone__brand"><span class="ucn-phone__logo">U</span><b>MDsUCN</b><i class="ri-wifi-line"></i></div>
+            <div class="ucn-phone__welcome">¡Hola! 👋<small>¿Qué necesitas hacer hoy?</small></div>
+            <div class="ucn-phone__tile"><i class="ri-computer-line"></i><span>Mis equipos</span><b>›</b></div>
+            <div class="ucn-phone__tile"><i class="ri-qr-code-line"></i><span>Mi pase QR</span><b>›</b></div>
+            <div class="ucn-phone__bottom"><i class="ri-home-5-fill"></i><i class="ri-file-list-3-line"></i><i class="ri-user-3-line"></i></div>
+          </div></div>
+          <div class="ucn-mascot ucn-mascot--blue"><span class="ucn-mascot__face">☺</span><b>¡Hola!</b></div>
+          <div class="ucn-mascot ucn-mascot--green"><span class="ucn-mascot__face">✓</span></div>
+          <div class="ucn-float-label"><i class="ri-download-cloud-2-line"></i> Lista para instalar</div>
+        </div>
+      </div>
+      <div class="ucn-install-steps">
+        <div class="ucn-install-step"><span class="ucn-install-step__number">01</span><i class="ri-smartphone-line"></i><h4>Abre desde tu celular</h4><p>Entra a MDsUCN usando Chrome en Android o Safari en iPhone.</p></div>
+        <div class="ucn-install-step"><span class="ucn-install-step__number">02</span><i class="ri-download-cloud-2-line"></i><h4>Instala la aplicación</h4><p>En Android toca «Instalar MDsUCN». En iPhone usa Compartir → Añadir a pantalla de inicio.</p></div>
+        <div class="ucn-install-step"><span class="ucn-install-step__number">03</span><i class="ri-apps-2-line"></i><h4>Ábrela y entra</h4><p>Verás su icono en tu pantalla. Inicia sesión con tu cuenta institucional.</p></div>
+      </div>
+      <div class="ucn-qr-howto">
+        <div class="ucn-qr-howto__art"><div class="ucn-qr-card"><i class="ri-qr-code-line"></i><span>QR DE RETIRO</span><small>MDsUCN</small></div><div class="ucn-qr-scan"><i class="ri-scan-2-line"></i></div><div class="ucn-qr-mascot"><span>☺</span><b>¡Listo!</b></div></div>
+        <div class="ucn-qr-howto__copy">
+          <span class="ucn-install-pill ucn-install-pill--green"><i class="ri-qr-scan-2-line"></i> RETIRO CON QR</span>
+          <h3>¿Cómo retirar un equipo?</h3><p>El QR es tu pase de retiro cuando tu préstamo ya fue aprobado. Sigue estos pasos:</p>
+          <ol>
+            <li><b>Solicita el equipo</b><span>Desde Dispositivos, envía tu solicitud de préstamo.</span></li>
+            <li><b>Espera la aprobación</b><span>Cuando esté aprobada, abre Mis Solicitudes y pulsa «Mostrar QR».</span></li>
+            <li><b>Acerca el QR al encargado</b><span>El administrador lo escanea desde su celular y comprueba tu solicitud, equipo y horario.</span></li>
+            <li><b>Confirma la entrega</b><span>El encargado verifica los datos y confirma el retiro en el sistema. ¡Listo!</span></li>
+          </ol>
+          <div class="ucn-qr-note"><i class="ri-information-line"></i> El QR no entrega el equipo automáticamente: el encargado debe verificar y confirmar la entrega.</div>
+        </div>
+      </div>
+      <div class="ucn-install-footer"><i class="ri-heart-3-fill"></i> MDsUCN · Tecnología al servicio de tu comunidad universitaria</div>
+    </div>
+  </section>
 
   <!-- SCRIPTS GLOBALES -->
   <script src="{% static 'appOne/js/ui-system.js' %}?v=5"></script>

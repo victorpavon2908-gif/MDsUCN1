@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="title">
+  <title id="title">Equipo electrónico</title>
+  <rect width="640" height="480" rx="24" fill="#f1f5f3"/>
+  <rect x="194" y="106" width="252" height="184" rx="12" fill="#dce8e1" stroke="#9db5a7" stroke-width="8"/>
+  <rect x="212" y="124" width="216" height="148" rx="4" fill="#fff"/>
+  <path d="M164 320h312l38 42c5 6 1 15-7 15H133c-8 0-12-9-7-15l38-42Z" fill="#15324a"/>
+  <path d="M280 339h80" stroke="#8bc9a8" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="320" cy="198" r="38" fill="#e8f5ed"/>
+  <path d="M301 199h38m-19-19v38" stroke="#08783f" stroke-width="8" stroke-linecap="round"/>
+</svg>

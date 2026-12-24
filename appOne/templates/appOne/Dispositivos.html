@@ -67,7 +67,7 @@
             <div class="card-pro" data-search="{{ d.nombre_dispositivo|lower }} {{ d.codigo_inventario|lower }} {{ d.marca|lower }}">
                 <div class="card-body-click" {% if solicitudes_activas %}onclick="abrirPrestamo('{{ d.id }}')" role="button" tabindex="0" aria-label="Solicitar {{ d.nombre_dispositivo }}"{% endif %}>
                     <div class="card-image-wrapper">
-                        <img src="{% if d.imagen %}{{ d.imagen.url }}{% else %}{% static 'appOne/img/default.png' %}{% endif %}" alt="{{ d.nombre_dispositivo }}" loading="lazy">
+                        <img src="{% if d.imagen %}{{ d.imagen.url }}{% else %}{% static 'appOne/img/default-device.svg' %}{% endif %}" alt="{{ d.nombre_dispositivo }}" loading="lazy">
                         <span class="badge-status disponible"><i class="ri-checkbox-circle-fill"></i> Disponible</span>
                         <div class="image-overlay">
                             <span class="btn-quick-view"><i class="ri-hand-coin-line"></i>{% if solicitudes_activas %} Solicitar equipo{% else %} Solicitudes pausadas{% endif %}</span>
@@ -138,7 +138,7 @@
                 {% endfor %}
 
                 <div class="card-image-wrapper">
-                    <img src="{% if d.imagen %}{{ d.imagen.url }}{% else %}{% static 'appOne/img/default.png' %}{% endif %}" alt="{{ d.nombre_dispositivo }}" loading="lazy">
+                    <img src="{% if d.imagen %}{{ d.imagen.url }}{% else %}{% static 'appOne/img/default-device.svg' %}{% endif %}" alt="{{ d.nombre_dispositivo }}" loading="lazy">
                 </div>
 
                 <div class="card-details">
@@ -179,7 +179,7 @@
         {% for d in mantenimiento %}
             <div class="card-pro" data-search="{{ d.nombre_dispositivo|lower }} {{ d.codigo_inventario|lower }} {{ d.marca|lower }}">
                 <div class="card-image-wrapper">
-                    <img src="{% if d.imagen %}{{ d.imagen.url }}{% else %}{% static 'appOne/img/default.png' %}{% endif %}" alt="{{ d.nombre_dispositivo }}" loading="lazy">
+                    <img src="{% if d.imagen %}{{ d.imagen.url }}{% else %}{% static 'appOne/img/default-device.svg' %}{% endif %}" alt="{{ d.nombre_dispositivo }}" loading="lazy">
                     <span class="badge-status mantenimiento"><i class="ri-tools-fill"></i> Mantenimiento</span>
                 </div>
                 <div class="card-details">
@@ -219,7 +219,7 @@
         {% for d in danados %}
             <div class="card-pro" data-search="{{ d.nombre_dispositivo|lower }} {{ d.codigo_inventario|lower }} {{ d.marca|lower }}">
                 <div class="card-image-wrapper">
-                    <img src="{% if d.imagen %}{{ d.imagen.url }}{% else %}{% static 'appOne/img/default.png' %}{% endif %}" alt="{{ d.nombre_dispositivo }}" loading="lazy">
+                    <img src="{% if d.imagen %}{{ d.imagen.url }}{% else %}{% static 'appOne/img/default-device.svg' %}{% endif %}" alt="{{ d.nombre_dispositivo }}" loading="lazy">
                     <span class="badge-status danado"><i class="ri-error-warning-fill"></i> Dañado</span>
                 </div>
                 <div class="card-details">

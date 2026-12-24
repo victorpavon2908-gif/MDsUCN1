@@ -51,6 +51,12 @@ class CicloPrestamoTests(TestCase):
         )
         self.client.force_login(self.admin)
 
+    def test_bitacora_de_auditoria_renderiza_para_administradores_autorizados(self):
+        respuesta = self.client.get(reverse('bitacora_auditoria'))
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTemplateUsed(respuesta, 'appOne/bitacora_auditoria.html')
+
     def test_aprobacion_retiro_y_devolucion_son_etapas_separadas(self):
         aprobado = self.client.post(
             reverse('aprobar_prestamo', args=[self.prestamo.pk])
