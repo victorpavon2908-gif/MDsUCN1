@@ -1,0 +1,25 @@
+/* MDsUCN Motion Experience — movimiento elegante, inspirado en interfaces financieras modernas */
+:root{--ucn-motion-ease:cubic-bezier(.22,.72,.2,1);--ucn-motion-teal:#22b99a;--ucn-motion-blue:#3d79b9}
+html.ucn-motion-ready body{animation:ucnPageIn .55s var(--ucn-motion-ease) both}
+@keyframes ucnPageIn{from{opacity:.72}to{opacity:1}}
+@keyframes ucnRiseIn{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes ucnSoftPop{0%{transform:scale(.97);opacity:.6}70%{transform:scale(1.012)}100%{transform:scale(1);opacity:1}}
+@keyframes ucnShimmer{0%{background-position:180% 0}100%{background-position:-180% 0}}
+@keyframes ucnPulseHalo{0%,100%{box-shadow:0 0 0 0 rgba(34,185,154,0)}50%{box-shadow:0 0 0 7px rgba(34,185,154,.09)}}
+html.ucn-motion-ready body :is(.main-wrapper,.settings-main,.login-container,.registro-container){animation:ucnRiseIn .62s var(--ucn-motion-ease) both}
+html.ucn-motion-ready body :is(.sidebar,.settings-sidebar){animation:ucnRiseIn .48s var(--ucn-motion-ease) both}
+html.ucn-motion-ready body :is(.topbar,.settings-topbar){animation:ucnRiseIn .55s var(--ucn-motion-ease) .05s both}
+.ucn-motion-reveal{opacity:0;transform:translateY(17px);transition:opacity .58s var(--ucn-motion-ease),transform .58s var(--ucn-motion-ease)}
+.ucn-motion-reveal.ucn-is-visible{opacity:1;transform:translateY(0)}
+html.ucn-motion-ready body :is(.card,.stat-card,.metric-card,.dashboard-card,.act-panel,.settings-card,.config-card,.report-card,.device-card,.loan-card,.auth-card){transition:transform .28s var(--ucn-motion-ease),box-shadow .28s var(--ucn-motion-ease),border-color .28s ease}
+html.ucn-motion-ready body :is(.card,.stat-card,.metric-card,.dashboard-card,.act-panel,.settings-card,.config-card,.report-card,.device-card,.loan-card):hover{transform:translateY(-3px);box-shadow:0 16px 38px rgba(17,42,67,.09)}
+html.ucn-motion-ready body :is(.nav-item,.settings-nav__link,.act-btn,.btn,.button,.icon-btn,.logout-btn){transition:color .22s ease,background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s var(--ucn-motion-ease)}
+html.ucn-motion-ready body :is(.act-btn,.btn,.button,.ucn-install-app):active{transform:translateY(1px) scale(.985)}
+html.ucn-motion-ready body :is(input,select,textarea):focus{transition:box-shadow .2s ease,border-color .2s ease}
+html.ucn-motion-ready body :is(.nav-item.active,.settings-nav__link.active){animation:ucnSoftPop .42s var(--ucn-motion-ease) both}
+html.ucn-motion-ready body :is(.nav-badge,.count-pill,.act-count-pill){animation:ucnPulseHalo 3.4s ease-in-out infinite}
+.ucn-motion-ripple{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.32);transform:scale(0);animation:ucnRipple .55s ease-out forwards}
+@keyframes ucnRipple{to{transform:scale(3.5);opacity:0}}
+@media(prefers-reduced-motion:reduce){html.ucn-motion-ready body,html.ucn-motion-ready body *,html.ucn-motion-ready body *:before,html.ucn-motion-ready body *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.ucn-motion-reveal{opacity:1;transform:none}}
+html[data-ucn-motion="reduced"] body,html[data-ucn-motion="reduced"] body *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html[data-ucn-motion="reduced"] .ucn-motion-reveal{opacity:1;transform:none}
