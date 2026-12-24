@@ -7,7 +7,7 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{min-width:320px}
 .app-layout,.main-wrapper,.content-body,.dashboard-shell,.reports-shell{min-width:0;max-width:100%}
 .main-wrapper{width:calc(100% - 224px)}
-.content-body{overflow-x:clip}
+.content-body{overflow-x:visible}
 body:not(.auth-page) :is(.surface-card,.metric-card,.content-card,.card-pro,.act-panel,.settings-card,.form-card,.form-container,.table-wrapper,.solicitudes-list-card,.report-panel,.audit-panel){
   border-color:var(--ucn-polish-line);
 }
@@ -104,3 +104,98 @@ html[data-ucn-theme="dark"] body.dashboard-analytics-page .main-wrapper{backgrou
 html[data-ucn-theme="dark"] body.dashboard-analytics-page :is(.metric-card,.surface-card,.date-chip){background:#1b2a38!important;border-color:#304354!important;color:#e7edf3!important}
 html[data-ucn-theme="dark"] body.dashboard-analytics-page :is(.dashboard-header h1,.surface-header h2,.metric-copy strong,.activity-row,.inventory-legend strong){color:#e7edf3!important}
 html[data-ucn-theme="dark"] body.dashboard-analytics-page :is(.surface-header,.activity-row,.inventory-legend>div){border-color:#304354!important}
+
+/* Refinamiento por módulo: inventario, agenda, solicitudes, usuarios y reportes */
+body:not(.auth-page) .content-body{overflow-x:visible}
+body:not(.auth-page) :is(.header-pagina,.header-usuarios,.reports-header,.act-header,.solicitudes-heading){
+  align-items:center;gap:16px;margin-bottom:22px
+}
+body:not(.auth-page) :is(.header-pagina h1,.header-pagina h2,.header-usuarios h2,.reports-header h1,.act-header h1,.solicitudes-heading h1){
+  color:var(--studio-navy);letter-spacing:-.035em;line-height:1.2
+}
+body:not(.auth-page) :is(.subtitulo-seccion,.header-title .subtitle,.reports-header p,.act-header p){
+  color:var(--studio-muted);line-height:1.6
+}
+.header-actions-devices,.reports-actions,.audit-tools,.filter-actions,.act-form-actions{min-width:0;flex-wrap:wrap}
+.device-search-box{max-width:100%}
+.device-search-box input{width:100%;min-width:0}
+.tabs-container,.act-tabs{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.tabs-container{display:flex;gap:6px}
+.tabs-container .tab-btn{flex:0 0 auto;white-space:nowrap}
+.galeria-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.card-pro{min-width:0}
+.card-image-wrapper{min-width:0}
+.card-image-wrapper img{max-width:100%}
+.card-actions-admin{flex-wrap:wrap}
+.card-actions-admin .form-delete{display:inline-flex}
+.act-layout{grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:16px}
+.act-panel{min-width:0}
+.act-panel-head{align-items:flex-start}
+.act-panel-head h2{min-width:0;overflow-wrap:anywhere}
+.act-tabs{display:flex;gap:7px}
+.act-tabs a{flex:0 0 auto;white-space:nowrap}
+.act-equipment-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+.act-table-scroll table{min-width:680px}
+.solicitudes-filters{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+.solicitudes-list-card,.solicitudes-table-scroll,.table-wrapper,.audit-table-wrap{min-width:0}
+.solicitudes-table{min-width:760px}
+.solicitudes-table .acciones{flex-wrap:wrap}
+.info-card,.grid-detalles{min-width:0}
+.modal-overlay,.modal-backdrop{overscroll-behavior:contain}
+.modal-content,.modal-container{min-width:0}
+.usuarios-container{min-width:0}
+.card-filters{display:flex;flex-wrap:wrap;align-items:end}
+.card-filters>*{min-width:0;max-width:100%}
+.input-group,.select-group{min-width:min(100%,190px)}
+.table-dashboard{min-width:720px}
+.report-metrics{grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}
+.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.report-panel,.audit-panel{min-width:0}
+.audit-tools{display:flex;align-items:center;gap:10px}
+.audit-search{min-width:min(100%,220px)}
+.audit-search input{min-width:0;width:100%}
+.audit-table{min-width:780px}
+@media(max-width:1120px){
+  .act-layout{grid-template-columns:minmax(0,1fr)}
+  .analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  body:not(.auth-page) :is(.header-pagina,.header-usuarios,.reports-header,.act-header,.solicitudes-heading){align-items:flex-start}
+  .header-actions-devices,.reports-actions{width:100%;justify-content:flex-start}
+  .act-panel{padding:16px}
+  .settings-layout{min-width:0}
+}
+@media(max-width:680px){
+  .header-actions-devices{display:grid;grid-template-columns:minmax(0,1fr)}
+  .device-search-box{width:100%;min-width:0}
+  .btn-add-device{width:100%;justify-content:center}
+  .tabs-container{margin-right:-12px;padding-right:12px}
+  .galeria-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card-details{padding:12px}
+  .card-title{font-size:.92rem}
+  .card-actions-admin{padding:8px 10px}
+  .act-panel{padding:13px}
+  .act-tabs{margin-right:-12px;padding-right:12px}
+  .act-equipment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .act-form-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  .solicitudes-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reports-actions{align-items:stretch;flex-direction:column}
+  .reports-actions>*{width:100%}
+  .audit-tools{width:100%;display:grid;grid-template-columns:minmax(0,1fr)}
+  .audit-tools>*{width:100%;min-width:0}
+  .report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .analytics-grid{grid-template-columns:minmax(0,1fr)}
+  .report-panel{grid-column:auto!important}
+  .card-filters{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .input-group,.select-group{min-width:0;width:100%}
+  .filter-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modal-overlay{align-items:flex-end;padding:8px}
+  .modal-content{max-height:calc(100dvh - 16px);border-radius:16px}
+}
+@media(max-width:420px){
+  .galeria-grid,.report-metrics{grid-template-columns:minmax(0,1fr)}
+  .act-equipment-grid{grid-template-columns:minmax(0,1fr)}
+  .solicitudes-filters{grid-template-columns:minmax(0,1fr)}
+  .card-actions-admin>*{flex:1}
+  .tabs-container .tab-btn{font-size:.72rem;padding:9px 10px}
+}
