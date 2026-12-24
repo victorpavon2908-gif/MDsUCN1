@@ -4,7 +4,14 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102a43">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="{% static 'appOne/pwa/manifest.webmanifest' %}">
+  <link rel="icon" href="{% static 'appOne/pwa/icon.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'appOne/pwa/icon.svg' %}">
   <script>try{const p=JSON.parse(localStorage.getItem("mdsucn-settings-preferences")||"{}");document.documentElement.dataset.ucnTheme=p.theme==="dark"?"dark":"light";document.documentElement.dataset.ucnDensity=p.density==="compact"?"compact":"comfortable";document.documentElement.dataset.ucnMotion=p.motion==="reduced"?"reduced":"normal";}catch(e){}</script>
   <title>{% block title %}Dashboard - MDsUCN{% endblock %}</title>
 
@@ -150,6 +157,7 @@
         </div>
 
         <div class="topbar-right">
+          <button type="button" class="ucn-install-app" id="ucnInstallApp" hidden><i class="ri-download-cloud-2-line"></i><span>Instalar app</span></button>
 
           <!-- RELOJ NICARAGUA -->
           <div class="clock-badge" title="Hora local de Nicaragua">
@@ -348,6 +356,7 @@
   </script>
 
   {% block extra_js %}{% endblock %}
+<script src="{% static 'appOne/js/ucn-pwa.js' %}?v=1" defer></script>
 </body>
 
 </html>
