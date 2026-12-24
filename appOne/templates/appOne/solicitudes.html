@@ -76,7 +76,12 @@
                             {{ p.get_estado_display }}
                         </span>
                         {% if p.motivo_reasignacion %}
-                        <small class="estado-aviso">{{ p.motivo_reasignacion }}</small>
+                        <small class="estado-aviso" role="status">
+                            <strong>Requiere reemplazo de equipo.</strong> {{ p.motivo_reasignacion }}
+                            {% if puede_gestionar_prestamos and not p.reemplazos_disponibles %}
+                            <span>No hay equipos compatibles disponibles por el momento.</span>
+                            {% endif %}
+                        </small>
                         {% endif %}
                     </td>
 
@@ -145,11 +150,15 @@
                                   title="Reemplazar por otro equipo disponible">
                                 {% csrf_token %}
                                 <select name="reemplazo_id" aria-label="Equipo de reemplazo" required>
-                                    <option value="">Cambiar equipo...</option>
+                                    <option value="">Seleccionar equipo...</option>
                                     {% for equipo in p.reemplazos_disponibles %}
                                     <option value="{{ equipo.id }}">{{ equipo.nombre_dispositivo }} - {{ equipo.codigo_inventario }}</option>
                                     {% endfor %}
                                 </select>
+                                <label class="reemplazo-confirmacion">
+                                    <input type="checkbox" name="confirmar_compatibilidad" required>
+                                    Confirmo que el equipo es compatible con el uso solicitado.
+                                </label>
                                 <button type="submit" class="btn info" title="Confirmar reemplazo" aria-label="Confirmar reemplazo">
                                     <i class="ri-arrow-left-right-line"></i>
                                 </button>
