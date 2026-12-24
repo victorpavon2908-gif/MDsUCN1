@@ -140,6 +140,36 @@
         </div>
         {% endfor %}
 
+        {% if prestamos_a_reasignar %}
+        <section class="act-panel" style="margin-top:1rem">
+          <div class="act-panel-head">
+            <h2><i class="ri-shield-star-line"></i> Prioridad institucional: préstamos afectados</h2>
+            <span class="act-count-pill">{{ prestamos_a_reasignar|length }} conflictos</span>
+          </div>
+          <p>Los equipos seleccionados ya están reservados por usuarios. Para asignarlos a esta actividad, elige un equipo alternativo para cada préstamo. Se conservarán las fechas, horarios, estados y códigos QR.</p>
+          <input type="hidden" name="confirmar_reasignacion_prestamos" value="1">
+          {% for prestamo, opciones in prestamos_reasignacion_ui %}
+          <div class="act-field">
+            <label>
+              Solicitud #{{ prestamo.pk }} · {{ prestamo.usuario.nombre_completo }}<br>
+              {{ prestamo.dispositivo.nombre_dispositivo }} · {{ prestamo.fecha_uso|date:"d/m/Y" }}
+              ({{ prestamo.hora_inicio|time:"H:i" }}–{{ prestamo.hora_entrega|time:"H:i" }})
+            </label>
+            <select name="reemplazo_prestamo_{{ prestamo.pk }}" required>
+              <option value="">Selecciona equipo alternativo...</option>
+              {% for equipo in opciones %}
+              <option value="{{ equipo.pk }}">{{ equipo.nombre_dispositivo }} · {{ equipo.codigo_inventario }}</option>
+              {% endfor %}
+            </select>
+            {% if not opciones %}
+            <small class="act-error">No hay equipo alternativo compatible disponible para este préstamo. Libera otro equipo o ajusta el horario.</small>
+            {% endif %}
+          </div>
+          {% endfor %}
+          <p><strong>Importante:</strong> al confirmar, se notificará a cada usuario y se registrará el cambio en la bitácora.</p>
+        </section>
+        {% endif %}
+
         <div class="act-form-actions">
           <button class="act-btn act-btn-primary" type="submit">
             <i class="ri-save-3-line"></i> Guardar actividad
