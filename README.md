@@ -63,3 +63,11 @@ confirman manualmente y se validan contra préstamos, actividades y órdenes de
 mantenimiento abiertas. Las actividades también mantienen una tarea visible
 cuando se retira un equipo. El módulo de mantenimiento registra responsable,
 asignación y cierre; completar una orden devuelve el equipo a disponibilidad.
+
+## Seguridad poscuántica
+
+La aplicación Django no termina TLS por sí misma. La guía de migración PQC y el
+fragmento de configuración híbrida para Nginx están en
+`docs/SEGURIDAD_POSCUANTICA.md` y `deploy/nginx/pqc-tls.conf.example`.
+No se debe declarar PQC activo hasta verificar que el servidor real negocia
+`X25519MLKEM768` con TLS 1.3.
