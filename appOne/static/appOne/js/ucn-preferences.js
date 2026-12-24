@@ -31,39 +31,40 @@
     document.querySelectorAll('[data-setting-preference]').forEach(b=>b.setAttribute('aria-pressed',String(p[b.dataset.settingPreference]===b.dataset.value)));
     updateAtmosphere(active,p.motion);
   }
-  let particleLayer=null,enginePromise=null,loadedParticleSeason=null;
-  function loadParticleEngine(){
-    if(window.tsParticles)return Promise.resolve(window.tsParticles);
-    if(enginePromise)return enginePromise;
-    enginePromise=new Promise(resolve=>{
-      const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@tsparticles/all@3/tsparticles.all.bundle.min.js';s.async=true;
-      s.onload=()=>resolve(window.tsParticles||null);s.onerror=()=>resolve(null);document.head.appendChild(s);
-    });return enginePromise;
-  }
-  const palettes={christmas:['#d8f2ff','#8bc8e8','#ffffff'],newyear:['#f6d77a','#fff2c6','#ffffff'],valentines:['#ff9dbb','#f4c2d2','#ffffff'],easter:['#c7b2ff','#f5d7ff','#fff1c7'],mothers:['#f4a9c4','#ffe0ed','#ffffff'],patriotic:['#7db9ee','#ffffff','#1d4f91'],halloween:['#ff9a45','#ffc36c','#b47cff']};
-  async function updateAtmosphere(active,motion){
+  let particleLayer=null,loadedParticleSeason=null;
+  const seasonalSymbols={
+    christmas:['❄','✦','❅'],newyear:['✦','✧','★'],valentines:['♥','♡','✿'],
+    easter:['✿','❀','✧'],mothers:['❀','✿','♡'],patriotic:['✦','✧','❖'],
+    halloween:['✧','✦','☾']
+  };
+  function updateAtmosphere(active,motion){
     if(!document.body)return;
-    if(!particleLayer){particleLayer=document.createElement('div');particleLayer.id='ucn-seasonal-atmosphere';particleLayer.setAttribute('aria-hidden','true');document.body.appendChild(particleLayer);}
-    if(motion==='reduced'||active==='none'||window.matchMedia('(prefers-reduced-motion: reduce)').matches){particleLayer.hidden=true;loadedParticleSeason=null;return;}
-    particleLayer.hidden=false;particleLayer.dataset.season=active;if(loadedParticleSeason===active)return;
-    const engine=await loadParticleEngine();
-    if(!engine||!particleLayer.isConnected){
-      if(!particleLayer.childElementCount){for(let i=0;i<24;i++){const dot=document.createElement('span');dot.className='ucn-season-particle';dot.style.left=(Math.random()*100)+'%';dot.style.animationDelay=(-Math.random()*14)+'s';dot.style.animationDuration=(11+Math.random()*8)+'s';dot.style.fontSize=(10+Math.random()*9)+'px';particleLayer.appendChild(dot);}}
-      loadedParticleSeason=active;return;
+    if(!particleLayer){
+      particleLayer=document.createElement('div');
+      particleLayer.id='ucn-seasonal-atmosphere';
+      particleLayer.setAttribute('aria-hidden','true');
+      document.body.appendChild(particleLayer);
     }
-    const colors=palettes[active]||palettes.christmas;
-    try{
-      await engine.load({id:'ucn-season-particles',element:particleLayer,options:{
-        fullScreen:{enable:false},background:{color:{value:'transparent'}},fpsLimit:30,detectRetina:true,
-        particles:{number:{value:active==='christmas'?48:24,density:{enable:true,area:1100}},color:{value:colors},
-          shape:{type:active==='christmas'?'snowflake':active==='valentines'?'heart':active==='halloween'?'star':'circle'},
-          opacity:{value:{min:.18,max:.68},animation:{enable:true,speed:.6,minimumValue:.12,sync:false}},
-          size:{value:{min:2,max:active==='christmas'?6:4}},move:{enable:true,direction:'bottom',speed:{min:.35,max:1.15},straight:false,outModes:{default:'out'},random:true},
-          rotate:{value:{min:0,max:360},animation:{enable:true,speed:5,sync:false}}},
-        interactivity:{events:{onHover:{enable:false},onClick:{enable:false}},modes:{}},
-        emitters:active==='newyear'?[{direction:'top',rate:{delay:1.8,quantity:1},position:{x:15,y:100},size:{width:0,height:0},particles:{color:{value:colors},move:{speed:2,direction:'top'},opacity:{value:.8}}}]:[]
-      }});loadedParticleSeason=active;
-    }catch(_){/* La decoración CSS mantiene una alternativa si el motor no carga. */}
+    if(motion==='reduced'||active==='none'||window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      particleLayer.hidden=true;particleLayer.replaceChildren();loadedParticleSeason=null;return;
+    }
+    particleLayer.hidden=false;
+    if(loadedParticleSeason===active&&particleLayer.childElementCount)return;
+    particleLayer.replaceChildren();
+    const symbols=seasonalSymbols[active]||seasonalSymbols.christmas;
+    const count=active==='christmas'?30:20;
+    for(let i=0;i<count;i++){
+      const item=document.createElement('span');
+      item.className='ucn-season-particle';
+      item.textContent=symbols[i%symbols.length];
+      item.style.left=(2+Math.random()*96)+'%';
+      item.style.animationDelay=(-Math.random()*18)+'s';
+      item.style.animationDuration=(13+Math.random()*13)+'s';
+      item.style.fontSize=(12+Math.random()*13)+'px';
+      item.style.opacity=(.28+Math.random()*.42).toFixed(2);
+      particleLayer.appendChild(item);
+    }
+    loadedParticleSeason=active;
   }
 
   async function saveGlobalConfig(patch){
