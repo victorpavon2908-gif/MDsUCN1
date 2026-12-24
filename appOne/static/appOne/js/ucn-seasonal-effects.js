@@ -2,35 +2,26 @@
   'use strict';
   const root=document.documentElement;
   const themes={
-    christmas:{symbols:['❄','❅','✦','✧'],ornaments:['🎄','🔔','⭐','🎁','❄'],accent:'christmas'},
-    newyear:{symbols:['✦','✧','✨','★'],ornaments:['🎉','✨','🥂','⭐','🎊'],accent:'newyear'},
-    valentines:{symbols:['♥','♡','✿','✧'],ornaments:['💗','🌹','💕','♡','💞'],accent:'valentines'},
-    easter:{symbols:['✿','❀','✧','🌸'],ornaments:['🐰','🥚','🌷','🦋','🌼'],accent:'easter'},
-    mothers:{symbols:['❀','✿','♡','✧'],ornaments:['🌸','💐','🦋','🌷','💗'],accent:'mothers'},
-    patriotic:{symbols:['✦','✧','❖','★'],ornaments:['🇳🇮','⭐','🎊','✦','🇳🇮'],accent:'patriotic'},
-    halloween:{symbols:['✧','☾','·','✦'],ornaments:['🎃','🦇','👻','🕸️','🕷️'],accent:'halloween'}
+    christmas:{symbols:['❄','❅','✦','✧'],accent:'christmas'},
+    newyear:{symbols:['✦','✧','✨','★'],accent:'newyear'},
+    valentines:{symbols:['♥','♡','✿','✧'],accent:'valentines'},
+    easter:{symbols:['✿','❀','✧','🌸'],accent:'easter'},
+    mothers:{symbols:['❀','✿','♡','✧'],accent:'mothers'},
+    patriotic:{symbols:['✦','✧','❖','★'],accent:'patriotic'},
+    halloween:{symbols:['✧','☾','·','✦'],accent:'halloween'}
   };
-  let current='';
+  let current='',stopTimer=null;
   function node(tag,className,text){const el=document.createElement(tag);el.className=className;if(text)el.textContent=text;return el;}
   function decorate(){
     const season=root.dataset.ucnSeason||'none';
     const reduced=root.dataset.ucnMotion==='reduced'||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(season===current&&!reduced)return;
     current=season;
-    document.querySelector('.ucn-seasonal-trim')?.remove();
+    if(stopTimer){window.clearTimeout(stopTimer);stopTimer=null;}
     document.querySelector('.ucn-seasonal-effects')?.remove();
     document.body.classList.remove('ucn-seasonal-active');
     if(season==='none'||reduced||!themes[season])return;
-    const theme=themes[season],trim=node('div','ucn-seasonal-trim');
-    trim.setAttribute('aria-hidden','true');
-    const wire=node('span','ucn-seasonal-wire');trim.appendChild(wire);
-    theme.ornaments.forEach((symbol,index)=>{
-      const hanger=node('span','ucn-hanging-ornament',symbol);
-      hanger.style.setProperty('--ornament-index',index);
-      hanger.style.setProperty('--swing-delay',(-index*.42)+'s');
-      trim.appendChild(hanger);
-    });
-    document.body.appendChild(trim);
+    const theme=themes[season];
     const effects=node('div','ucn-seasonal-effects');
     effects.setAttribute('aria-hidden','true');
     const total=season==='christmas'?34:22;
@@ -52,6 +43,11 @@
     }
     document.body.appendChild(effects);
     document.body.classList.add('ucn-seasonal-active');
+    stopTimer=window.setTimeout(()=>{
+      document.querySelector('.ucn-seasonal-effects')?.remove();
+      document.body.classList.remove('ucn-seasonal-active');
+      stopTimer=null;
+    },120000);
   }
   function init(){
     decorate();
