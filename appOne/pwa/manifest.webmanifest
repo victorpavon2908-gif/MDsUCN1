@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "MDsUCN | Gestión Universitaria",
+  "short_name": "MDsUCN",
+  "description": "Plataforma institucional para gestionar equipos, préstamos y actividades de UCN.",
+  "lang": "es-NI",
+  "start_url": "/dashboardinicio/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f4f7fb",
+  "theme_color": "#102a43",
+  "icons": [
+    { "src": "/static/appOne/pwa/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "categories": ["education", "productivity"]
+}
