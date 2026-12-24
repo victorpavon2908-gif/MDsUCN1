@@ -4,7 +4,7 @@ from .dashboard import dashboard, layaut_Principal
 from .usuarios import panel_usuarios, crear_usuario, aprobar_usuario, rechazar_usuario, eliminar_usuario
 from .dispositivos import listardispositivos, agregar_dispositivo, editar_dispositivo, eliminar_dispositivo
 from .prestamos import (
-    modal_prestamo, crear_prestamo, aprobar_prestamo, retirar_prestamo, rechazar_prestamo,
+    modal_prestamo, crear_prestamo, aprobar_prestamo, retirar_prestamo, pase_retiro_qr, rechazar_prestamo,
     devolver_prestamo, solicitudes_prestamos, eliminar_historial_prestamos,
     restaurar_historial_todos, reemplazar_prestamo
 )
