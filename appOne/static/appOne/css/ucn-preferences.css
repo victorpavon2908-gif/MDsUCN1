@@ -267,3 +267,31 @@ html[data-ucn-theme="dark"] body .settings-season-date strong,html[data-ucn-them
 html[data-ucn-theme="dark"] body .settings-season-date input{background:#111d2a;color:#e4edf6;border-color:#3a4b5e}
 html[data-ucn-theme="dark"] body .settings-season-toolbar{background:linear-gradient(135deg,rgba(48,130,108,.13),rgba(79,132,190,.08));border-color:#34475b}
 html[data-ucn-theme="dark"] body .settings-season-reset{color:#dce6f0;border-color:#40546a}
+
+
+/* Capa estacional visible y ligera en todas las pantallas, incluida autenticación. */
+#ucn-seasonal-atmosphere{
+  position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;
+  z-index:9998!important;overflow:hidden!important;pointer-events:none!important;
+  contain:strict!important;display:block!important;
+}
+#ucn-seasonal-atmosphere[hidden]{display:none!important}
+#ucn-seasonal-atmosphere .ucn-season-particle{
+  position:absolute!important;top:-8vh!important;display:block!important;
+  line-height:1!important;font-weight:500!important;user-select:none!important;
+  animation:ucn-season-fall 18s linear infinite!important;
+  filter:drop-shadow(0 1px 3px rgba(40,70,90,.12));
+}
+html[data-ucn-season="christmas"] #ucn-seasonal-atmosphere .ucn-season-particle{color:#9ed9f3}
+html[data-ucn-season="newyear"] #ucn-seasonal-atmosphere .ucn-season-particle{color:#e9bd54}
+html[data-ucn-season="valentines"] #ucn-seasonal-atmosphere .ucn-season-particle{color:#ef8ca8}
+html[data-ucn-season="easter"] #ucn-seasonal-atmosphere .ucn-season-particle{color:#b69be9}
+html[data-ucn-season="mothers"] #ucn-seasonal-atmosphere .ucn-season-particle{color:#ec9ab9}
+html[data-ucn-season="patriotic"] #ucn-seasonal-atmosphere .ucn-season-particle{color:#7eb6e5}
+html[data-ucn-season="halloween"] #ucn-seasonal-atmosphere .ucn-season-particle{color:#e99a51}
+@keyframes ucn-season-fall{
+  0%{transform:translate3d(0,-8vh,0) rotate(0);opacity:0}
+  12%{opacity:.72}88%{opacity:.58}
+  100%{transform:translate3d(42px,112vh,0) rotate(300deg);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){#ucn-seasonal-atmosphere{display:none!important}}
