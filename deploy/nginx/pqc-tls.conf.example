@@ -1,0 +1,5 @@
+# Include inside the HTTPS server block, after confirming OpenSSL/Nginx support.
+# Prefer hybrid X25519 + ML-KEM-768. X25519 fallback is for compatibility only.
+# Remove X25519 only after confirming every supported client negotiates PQC.
+ssl_protocols TLSv1.3;
+ssl_ecdh_curve X25519MLKEM768:X25519;
