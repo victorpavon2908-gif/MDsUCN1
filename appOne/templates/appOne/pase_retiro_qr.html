@@ -31,7 +31,8 @@
   {% endif %}
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+{{ qr_url|json_script:"prestamo-qr-url" }}
 <script>
-document.addEventListener('DOMContentLoaded',function(){const target=document.getElementById('prestamoQr');if(window.QRCode){new QRCode(target,{text:{{ qr_url|escapejs|safe|json_script:"qr-url" }},width:220,height:220,correctLevel:QRCode.CorrectLevel.M});}else{target.textContent='No se pudo cargar el generador QR. Recarga la página.';}});
+document.addEventListener('DOMContentLoaded',function(){const target=document.getElementById('prestamoQr');const data=document.getElementById('prestamo-qr-url');if(window.QRCode&&data){new QRCode(target,{text:JSON.parse(data.textContent),width:220,height:220,correctLevel:QRCode.CorrectLevel.M});}else{target.textContent='No se pudo cargar el generador QR. Recarga la página.';}});
 </script>
 {% endblock %}
