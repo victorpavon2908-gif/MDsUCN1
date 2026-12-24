@@ -1,4 +1,5 @@
 from datetime import datetime, time
+import uuid
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models, transaction
 from django.core.exceptions import ValidationError
@@ -146,6 +147,8 @@ class Dispositivo(models.Model):
 # ============================
 
 class Prestamo(models.Model):
+
+    qr_token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False, db_index=True)
 
     ESTADO_PENDIENTE = 'pendiente'
     ESTADO_APROBADO = 'aprobado'
