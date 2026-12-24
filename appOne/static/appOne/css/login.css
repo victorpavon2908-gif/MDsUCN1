@@ -364,3 +364,22 @@ body.auth-page .login-right .login-box .login-form > .input-group {
         max-height: 88px;
     }
 }
+
+
+/* Contraste reforzado en la pantalla de acceso */
+body.auth-page .login-left,
+body.auth-page .login-left h1,
+body.auth-page .login-left p,
+body.auth-page .login-left .badge-tag,
+body.auth-page .login-left .left-footer { color:#fff !important; }
+body.auth-page .login-left p { color:rgba(255,255,255,.9) !important; }
+body.auth-page .login-right,
+body.auth-page .login-box,
+body.auth-page .login-right h2,
+body.auth-page .login-right label,
+body.auth-page .login-right .extras,
+body.auth-page .login-right .extras span { color:#182b25 !important; }
+body.auth-page .login-right .box-header p,
+body.auth-page .login-right .forgot-link { color:#596b63 !important; }
+body.auth-page .login-right input { color:#182b25 !important; }
+body.auth-page .login-right input::placeholder { color:#7b8982 !important; opacity:1; }
