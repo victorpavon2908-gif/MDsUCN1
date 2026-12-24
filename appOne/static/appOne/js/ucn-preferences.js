@@ -33,9 +33,9 @@
   }
   let particleLayer=null,loadedParticleSeason=null;
   const seasonalSymbols={
-    christmas:['❄','✦','❅'],newyear:['✦','✧','★'],valentines:['♥','♡','✿'],
-    easter:['✿','❀','✧'],mothers:['❀','✿','♡'],patriotic:['✦','✧','❖'],
-    halloween:['✧','✦','☾']
+    christmas:['❄','✦','❅','🎄','🎁','⭐'],newyear:['✦','✧','★','🎉','✨','🥂'],valentines:['♥','♡','✿','💗','💞','🌹'],
+    easter:['✿','❀','✧','🐰','🥚','🌷'],mothers:['❀','✿','♡','🌸','💐','🦋'],patriotic:['✦','✧','❖','🇳🇮','⭐','🎊'],
+    halloween:['✧','✦','☾','🎃','🦇','👻']
   };
   function updateAtmosphere(active,motion){
     if(!document.body)return;
@@ -52,7 +52,7 @@
     if(loadedParticleSeason===active&&particleLayer.childElementCount)return;
     particleLayer.replaceChildren();
     const symbols=seasonalSymbols[active]||seasonalSymbols.christmas;
-    const count=active==='christmas'?30:20;
+    const count=active==='christmas'?58:42;
     for(let i=0;i<count;i++){
       const item=document.createElement('span');
       item.className='ucn-season-particle';
@@ -60,9 +60,16 @@
       item.style.left=(2+Math.random()*96)+'%';
       item.style.animationDelay=(-Math.random()*18)+'s';
       item.style.animationDuration=(13+Math.random()*13)+'s';
-      item.style.fontSize=(12+Math.random()*13)+'px';
-      item.style.opacity=(.28+Math.random()*.42).toFixed(2);
+      item.style.fontSize=(active==='christmas'?15:16+Math.random()*10)+'px';
+      item.style.opacity=(.48+Math.random()*.42).toFixed(2);
       particleLayer.appendChild(item);
+    }
+    const sparkleCount=active==='christmas'?18:12;
+    for(let i=0;i<sparkleCount;i++){
+      const sparkle=document.createElement('i');sparkle.className='ucn-season-sparkle';
+      sparkle.textContent='✧';sparkle.style.left=(3+Math.random()*94)+'%';
+      sparkle.style.top=(5+Math.random()*88)+'%';sparkle.style.animationDelay=(-Math.random()*4)+'s';
+      sparkle.style.fontSize=(10+Math.random()*13)+'px';particleLayer.appendChild(sparkle);
     }
     loadedParticleSeason=active;
   }
