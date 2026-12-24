@@ -1,0 +1,37 @@
+{% extends "appOne/dashboard.html" %}
+{% load static %}
+{% block title %}Pase de retiro | MDsUCN{% endblock %}
+{% block extra_css %}
+<style>
+.qr-pass{max-width:760px;margin:32px auto;padding:28px;background:var(--card-bg,#fff);border:1px solid var(--border-color,#e5e7eb);border-radius:20px;box-shadow:0 12px 35px rgba(15,23,42,.08)}
+.qr-pass h1{margin:0 0 8px}.qr-pass-intro{color:var(--text-muted,#64748b)}.qr-pass-grid{display:grid;grid-template-columns:1fr 260px;gap:24px;align-items:center;margin-top:24px}.qr-pass-data{display:grid;gap:12px}.qr-pass-data div{padding:12px;border-radius:10px;background:rgba(148,163,184,.10)}.qr-pass-data small{display:block;color:var(--text-muted,#64748b)}.qr-code-wrap{padding:14px;border:1px solid var(--border-color,#e5e7eb);border-radius:16px;text-align:center}.qr-code-wrap img,.qr-code-wrap canvas{max-width:100%;height:auto!important}.qr-pass-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.qr-pass-status{font-weight:700}.qr-pass-status.aprobado{color:#15803d}.qr-pass-status.pendiente{color:#b45309}.qr-pass-status.retirado{color:#2563eb}@media(max-width:650px){.qr-pass-grid{grid-template-columns:1fr}.qr-code-wrap{max-width:280px;margin:auto}.qr-pass{margin:16px;padding:18px}}
+</style>
+{% endblock %}
+{% block contenido %}
+<section class="qr-pass">
+  <h1><i class="ri-qr-code-line"></i> Pase de retiro de equipo</h1>
+  <p class="qr-pass-intro">Presenta este código al administrador. El escaneo solo consulta la solicitud; la entrega se registra cuando el administrador la confirma.</p>
+  <div class="qr-pass-grid">
+    <div class="qr-pass-data">
+      <div><small>Solicitante</small><strong>{{ prestamo.usuario.nombre_completo }}</strong></div>
+      <div><small>Equipo</small><strong>{{ prestamo.dispositivo.nombre_dispositivo }} · {{ prestamo.dispositivo.codigo_inventario }}</strong></div>
+      <div><small>Fecha y horario</small><strong>{{ prestamo.fecha_uso|date:"d/m/Y" }} · {{ prestamo.hora_inicio|time:"H:i" }} a {{ prestamo.hora_entrega|time:"H:i" }}</strong></div>
+      <div><small>Estado</small><span class="qr-pass-status {{ prestamo.estado }}">{{ prestamo.get_estado_display }}</span></div>
+    </div>
+    <div class="qr-code-wrap"><div id="prestamoQr"></div><small>Solicitud #{{ prestamo.pk }}</small></div>
+  </div>
+  {% if puede_gestionar_prestamos and prestamo.estado == 'aprobado' %}
+  <form method="post" action="{% url 'retirar_prestamo' prestamo.pk %}" class="qr-pass-actions" data-confirm="Confirma que entregas este equipo a {{ prestamo.usuario.nombre_completo }}." data-confirm-title="Confirmar entrega" data-confirm-type="warning" data-confirm-ok="Registrar retiro">
+    {% csrf_token %}<button class="btn warning" type="submit"><i class="ri-hand-coin-line"></i> Confirmar retiro del equipo</button>
+  </form>
+  {% elif prestamo.estado == 'pendiente' %}
+  <p class="qr-pass-intro">La solicitud todavía no está aprobada. No se puede registrar el retiro.</p>
+  {% elif prestamo.estado == 'retirado' %}
+  <p class="qr-pass-status retirado">Este equipo ya fue entregado.</p>
+  {% endif %}
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){const target=document.getElementById('prestamoQr');if(window.QRCode){new QRCode(target,{text:{{ qr_url|escapejs|safe|json_script:"qr-url" }},width:220,height:220,correctLevel:QRCode.CorrectLevel.M});}else{target.textContent='No se pudo cargar el generador QR. Recarga la página.';}});
+</script>
+{% endblock %}
