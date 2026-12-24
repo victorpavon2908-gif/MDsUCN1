@@ -317,31 +317,32 @@ html[data-ucn-season="halloween"] #ucn-seasonal-atmosphere .ucn-season-particle{
   10%{opacity:.9}90%{opacity:.72}
   100%{transform:translate3d(65px,112vh,0) rotate(420deg);opacity:0}
 }
-/* Los botones reciben un pequeño distintivo temático sin tapar su texto. */
-html[data-ucn-season]:not([data-ucn-season="none"]) body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset,.nav-item.active,.settings-nav__link.is-active){
-  position:relative;isolation:isolate;overflow:visible;
+/* Adornos estacionales solo en botones designados; nunca en el ojo de contraseña ni controles genéricos. */
+html[data-ucn-season]:not([data-ucn-season="none"]) body :is(.btn-login,.btn-registro,.settings-preference-option,.settings-season-reset){
+  position:relative;
 }
-html[data-ucn-season="christmas"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset)::after{
-  content:"🎅";position:absolute;right:-7px;top:-12px;font-size:17px;line-height:1;
-  filter:drop-shadow(0 2px 2px rgba(0,0,0,.22));pointer-events:none;z-index:3;
+html[data-ucn-season="christmas"] body :is(.btn-login,.btn-registro,.settings-preference-option,.settings-season-reset)::after{
+  content:"🎅";position:absolute;right:7px;top:50%;transform:translateY(-50%);
+  font-size:15px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18));
+  pointer-events:none;z-index:1;
 }
-html[data-ucn-season="newyear"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset)::after{
-  content:"🎉";position:absolute;right:-7px;top:-12px;font-size:17px;line-height:1;pointer-events:none;z-index:3;
+html[data-ucn-season="newyear"] body :is(.btn-login,.btn-registro,.settings-preference-option,.settings-season-reset)::after{
+  content:"🎉";position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:15px;line-height:1;pointer-events:none;z-index:1;
 }
-html[data-ucn-season="valentines"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset)::after{
-  content:"💗";position:absolute;right:-7px;top:-12px;font-size:16px;line-height:1;pointer-events:none;z-index:3;
+html[data-ucn-season="valentines"] body :is(.btn-login,.btn-registro,.settings-preference-option,.settings-season-reset)::after{
+  content:"💗";position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:15px;line-height:1;pointer-events:none;z-index:1;
 }
-html[data-ucn-season="easter"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset)::after{
-  content:"🐰";position:absolute;right:-8px;top:-13px;font-size:17px;line-height:1;pointer-events:none;z-index:3;
+html[data-ucn-season="easter"] body :is(.btn-login,.btn-registro,.settings-preference-option,.settings-season-reset)::after{
+  content:"🐰";position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:15px;line-height:1;pointer-events:none;z-index:1;
 }
-html[data-ucn-season="mothers"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset)::after{
-  content:"🌸";position:absolute;right:-7px;top:-12px;font-size:17px;line-height:1;pointer-events:none;z-index:3;
+html[data-ucn-season="mothers"] body :is(.btn-login,.btn-registro,.settings-preference-option,.settings-season-reset)::after{
+  content:"🌸";position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:15px;line-height:1;pointer-events:none;z-index:1;
 }
-html[data-ucn-season="patriotic"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset)::after{
-  content:"🇳🇮";position:absolute;right:-7px;top:-12px;font-size:16px;line-height:1;pointer-events:none;z-index:3;
+html[data-ucn-season="patriotic"] body :is(.btn-login,.btn-registro,.settings-preference-option,.settings-season-reset)::after{
+  content:"🇳🇮";position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:14px;line-height:1;pointer-events:none;z-index:1;
 }
-html[data-ucn-season="halloween"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset)::after{
-  content:"🎃";position:absolute;right:-7px;top:-12px;font-size:17px;line-height:1;pointer-events:none;z-index:3;
+html[data-ucn-season="halloween"] body :is(.btn-login,.btn-registro,.settings-preference-option,.settings-season-reset)::after{
+  content:"🎃";position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:15px;line-height:1;pointer-events:none;z-index:1;
 }
 /* Más presencia en cabeceras y tarjetas, manteniendo la lectura limpia. */
 html[data-ucn-season="christmas"] body :is(.topbar,.settings-header,.login-left,.registro-left){border-top:4px solid #9ed9f3!important}
