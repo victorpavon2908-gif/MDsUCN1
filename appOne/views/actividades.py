@@ -153,7 +153,8 @@ def actividades(request):
                         'tipo_actual': request.GET.get('tipo', ''),
                         'pendientes_reasignacion': [],
                         'prestamos_a_reasignar': conflictos,
-                        'alternativas_prestamos': alternativas,\n                        'prestamos_reasignacion_ui': [(p, alternativas[p.pk]) for p in conflictos],
+                        'alternativas_prestamos': alternativas,
+                        'prestamos_reasignacion_ui': [(p, alternativas[p.pk]) for p in conflictos],
                         'datos_actividad_pendientes': request.POST,
                     })
                 faltantes = [
