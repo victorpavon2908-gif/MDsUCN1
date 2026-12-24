@@ -1,0 +1,37 @@
+
+/* Ambientación estacional animada: capas decorativas no intrusivas */
+.ucn-seasonal-trim{position:fixed;inset:0 0 auto;height:112px;z-index:8;pointer-events:none;overflow:hidden}
+.ucn-seasonal-wire{position:absolute;left:-2%;right:-2%;top:0;height:34px;border-bottom:2px solid rgba(226,190,105,.72);border-radius:0 0 50% 50%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.12))}
+.ucn-hanging-ornament{position:absolute;top:0;left:calc(8% + var(--ornament-index)*21%);font-size:clamp(19px,2.4vw,30px);transform-origin:50% -8px;animation:ucn-ornament-swing 3.8s ease-in-out infinite;animation-delay:var(--swing-delay);filter:drop-shadow(0 4px 5px rgba(0,0,0,.2))}
+.ucn-hanging-ornament:before{content:"";position:absolute;left:50%;bottom:100%;height:20px;border-left:1px solid rgba(210,190,145,.8)}
+.ucn-seasonal-effects{position:fixed;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.ucn-float-particle{position:absolute;top:-8vh;font-size:var(--particle-size);line-height:1;opacity:.72;text-shadow:0 1px 7px rgba(255,255,255,.45);animation:ucn-particle-fall var(--fall-duration) linear var(--fall-delay) infinite}
+.ucn-floating-glint{position:absolute;color:#f4d77e;font-size:17px;opacity:0;animation:ucn-glint 3.6s ease-in-out var(--glint-delay) infinite;text-shadow:0 0 12px currentColor}
+@keyframes ucn-particle-fall{0%{transform:translate3d(0,-8vh,0) rotate(0);opacity:0}12%{opacity:.78}50%{transform:translate3d(var(--drift),52vh,0) rotate(180deg)}88%{opacity:.7}100%{transform:translate3d(calc(var(--drift)*-.45),112vh,0) rotate(360deg);opacity:0}}
+@keyframes ucn-ornament-swing{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes ucn-glint{0%,100%{transform:scale(.45) rotate(0);opacity:0}45%{transform:scale(1.25) rotate(45deg);opacity:.9}70%{transform:scale(.8) rotate(90deg);opacity:.35}}
+/* Acentos en controles: brillo al pasar el cursor y pequeños detalles estacionales */
+html[data-ucn-season="christmas"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset){--ucn-season-glow:rgba(38,150,94,.24)}
+html[data-ucn-season="newyear"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset){--ucn-season-glow:rgba(217,171,65,.28)}
+html[data-ucn-season="valentines"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset){--ucn-season-glow:rgba(230,83,137,.25)}
+html[data-ucn-season="easter"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset){--ucn-season-glow:rgba(137,179,103,.25)}
+html[data-ucn-season="mothers"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset){--ucn-season-glow:rgba(222,130,171,.25)}
+html[data-ucn-season="patriotic"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset){--ucn-season-glow:rgba(48,125,190,.25)}
+html[data-ucn-season="halloween"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset){--ucn-season-glow:rgba(221,119,43,.28)}
+html[data-ucn-season] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset){transition:transform .22s ease,box-shadow .22s ease,filter .22s ease;position:relative}
+html[data-ucn-season] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset):hover{box-shadow:0 7px 20px var(--ucn-season-glow),0 0 0 1px var(--ucn-season-glow);filter:saturate(1.08)}
+html[data-ucn-season="christmas"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset):hover{transform:translateY(-2px)}
+html[data-ucn-season="christmas"] body :is(.btn-login,.btn-registro,.settings-preference-option)::after{content:"";position:absolute;right:7px;top:-8px;width:19px;height:12px;background:#f4f0e8;border-radius:12px 12px 3px 3px;transform:rotate(12deg);box-shadow:0 2px 3px rgba(0,0,0,.12);pointer-events:none}
+html[data-ucn-season="christmas"] body :is(.btn-login,.btn-registro,.settings-preference-option)::before{content:"";position:absolute;right:7px;top:-14px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:9px solid #c83f45;transform:rotate(12deg);pointer-events:none}
+html[data-ucn-season="christmas"] body :is(.btn-login,.btn-registro,.settings-preference-option){overflow:visible}
+html[data-ucn-season="christmas"] body :is(.btn-login,.btn-registro,.settings-preference-option):hover{animation:ucn-button-jolly .55s ease}
+@keyframes ucn-button-jolly{0%,100%{transform:translateY(-2px) rotate(0)}30%{transform:translateY(-2px) rotate(-1deg)}70%{transform:translateY(-2px) rotate(1deg)}}
+html[data-ucn-season="newyear"] body :is(.btn-login,.btn-registro,.settings-preference-option)::after{content:"✦";position:absolute;right:8px;top:-10px;color:#f4c95d;animation:ucn-glint 2s ease-in-out infinite;pointer-events:none}
+html[data-ucn-season="valentines"] body :is(.btn-login,.btn-registro,.settings-preference-option)::after{content:"♥";position:absolute;right:8px;top:-10px;color:#ed75a5;animation:ucn-heartbeat 1.4s ease-in-out infinite;pointer-events:none}
+html[data-ucn-season="mothers"] body :is(.btn-login,.btn-registro,.settings-preference-option)::after{content:"✿";position:absolute;right:8px;top:-10px;color:#e98eb5;animation:ucn-flower-turn 5s linear infinite;pointer-events:none}
+html[data-ucn-season="halloween"] body :is(.btn-login,.btn-registro,.settings-preference-option)::after{content:"✦";position:absolute;right:8px;top:-10px;color:#f2a04b;animation:ucn-glint 2.3s ease-in-out infinite;pointer-events:none}
+@keyframes ucn-heartbeat{0%,100%{transform:scale(.85)}50%{transform:scale(1.25)}}
+@keyframes ucn-flower-turn{to{transform:rotate(360deg)}}
+html[data-ucn-motion="reduced"] .ucn-seasonal-trim,html[data-ucn-motion="reduced"] .ucn-seasonal-effects{display:none!important}
+@media(prefers-reduced-motion:reduce){.ucn-seasonal-trim,.ucn-seasonal-effects{display:none!important}html[data-ucn-season] body :is(button,.btn,[type="submit"]){transition:none!important;animation:none!important}}
+@media(max-width:700px){.ucn-seasonal-trim{height:74px}.ucn-hanging-ornament{font-size:19px}.ucn-seasonal-effects{opacity:.72}}
