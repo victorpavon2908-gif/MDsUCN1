@@ -6,7 +6,7 @@
   function init(){
     root.classList.add('ucn-motion-ready');
     if(reduce())return;
-    const selectors='.dashboard-content > *, .main-content > *, .settings-content > *, .act-panel, .settings-card, .settings-section, .login-form, .registro-form, .table-responsive';
+    const selectors='.content-body > *, .dashboard-content > *, .main-content > *, .settings-content > *, .act-panel, .settings-card, .settings-section, .login-form, .registro-form, .table-responsive';
     const nodes=Array.from(document.querySelectorAll(selectors)).filter(el=>!el.closest('.ucn-install-guide'));
     if('IntersectionObserver'in window){
       const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
