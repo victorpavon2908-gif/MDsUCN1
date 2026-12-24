@@ -13,18 +13,35 @@ html[data-ucn-season="easter"] body :is(button,.btn,[type="submit"],.settings-pr
 html[data-ucn-season="mothers"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset){--ucn-season-glow:rgba(222,130,171,.25)}
 html[data-ucn-season="patriotic"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset){--ucn-season-glow:rgba(48,125,190,.25)}
 html[data-ucn-season="halloween"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset){--ucn-season-glow:rgba(221,119,43,.28)}
-html[data-ucn-season] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset){transition:transform .22s ease,box-shadow .22s ease,filter .22s ease;position:relative}
-html[data-ucn-season] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset):hover{box-shadow:0 7px 20px var(--ucn-season-glow),0 0 0 1px var(--ucn-season-glow);filter:saturate(1.08)}
-html[data-ucn-season="christmas"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset):hover{transform:translateY(-2px)}
-html[data-ucn-season="christmas"] body :is(.btn-login,.btn-registro,.settings-preference-option)::after{content:"";position:absolute;right:7px;top:-8px;width:19px;height:12px;background:#f4f0e8;border-radius:12px 12px 3px 3px;transform:rotate(12deg);box-shadow:0 2px 3px rgba(0,0,0,.12);pointer-events:none}
-html[data-ucn-season="christmas"] body :is(.btn-login,.btn-registro,.settings-preference-option)::before{content:"";position:absolute;right:7px;top:-14px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:9px solid #c83f45;transform:rotate(12deg);pointer-events:none}
-html[data-ucn-season="christmas"] body :is(.btn-login,.btn-registro,.settings-preference-option){overflow:visible}
-html[data-ucn-season="christmas"] body :is(.btn-login,.btn-registro,.settings-preference-option):hover{animation:ucn-button-jolly .55s ease}
-@keyframes ucn-button-jolly{0%,100%{transform:translateY(-2px) rotate(0)}30%{transform:translateY(-2px) rotate(-1deg)}70%{transform:translateY(-2px) rotate(1deg)}}
-html[data-ucn-season="newyear"] body :is(.btn-login,.btn-registro,.settings-preference-option)::after{content:"✦";position:absolute;right:8px;top:-10px;color:#f4c95d;animation:ucn-glint 2s ease-in-out infinite;pointer-events:none}
-html[data-ucn-season="valentines"] body :is(.btn-login,.btn-registro,.settings-preference-option)::after{content:"♥";position:absolute;right:8px;top:-10px;color:#ed75a5;animation:ucn-heartbeat 1.4s ease-in-out infinite;pointer-events:none}
-html[data-ucn-season="mothers"] body :is(.btn-login,.btn-registro,.settings-preference-option)::after{content:"✿";position:absolute;right:8px;top:-10px;color:#e98eb5;animation:ucn-flower-turn 5s linear infinite;pointer-events:none}
-html[data-ucn-season="halloween"] body :is(.btn-login,.btn-registro,.settings-preference-option)::after{content:"✦";position:absolute;right:8px;top:-10px;color:#f2a04b;animation:ucn-glint 2.3s ease-in-out infinite;pointer-events:none}
+/* Mantener los adornos dentro de controles seleccionados y no alterar el layout global. */
+html[data-ucn-season] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset):hover{
+  box-shadow:0 5px 16px var(--ucn-season-glow,rgba(60,120,160,.18));
+  filter:saturate(1.05);
+}
+html[data-ucn-season="christmas"] body :is(.btn-login,.btn-registro,.settings-preference-option){
+  position:relative;
+}
+html[data-ucn-season="christmas"] body :is(.btn-login,.btn-registro,.settings-preference-option)::after{
+  content:"";position:absolute;right:6px;top:2px;width:17px;height:9px;
+  background:#f4f0e8;border-radius:10px 10px 3px 3px;
+  box-shadow:0 -7px 0 -2px #c83f45;pointer-events:none;
+}
+html[data-ucn-season="newyear"] body :is(.btn-login,.btn-registro,.settings-preference-option)::after{
+  content:"✦";position:absolute;right:7px;top:3px;color:#f4c95d;
+  animation:ucn-glint 2s ease-in-out infinite;pointer-events:none;
+}
+html[data-ucn-season="valentines"] body :is(.btn-login,.btn-registro,.settings-preference-option)::after{
+  content:"♥";position:absolute;right:7px;top:3px;color:#ed75a5;
+  animation:ucn-heartbeat 1.4s ease-in-out infinite;pointer-events:none;
+}
+html[data-ucn-season="mothers"] body :is(.btn-login,.btn-registro,.settings-preference-option)::after{
+  content:"✿";position:absolute;right:7px;top:3px;color:#e98eb5;
+  animation:ucn-flower-turn 5s linear infinite;pointer-events:none;
+}
+html[data-ucn-season="halloween"] body :is(.btn-login,.btn-registro,.settings-preference-option)::after{
+  content:"✦";position:absolute;right:7px;top:3px;color:#f2a04b;
+  animation:ucn-glint 2.3s ease-in-out infinite;pointer-events:none;
+}
 @keyframes ucn-heartbeat{0%,100%{transform:scale(.85)}50%{transform:scale(1.25)}}
 @keyframes ucn-flower-turn{to{transform:rotate(360deg)}}
 html[data-ucn-motion="reduced"] .ucn-seasonal-effects{display:none!important}
