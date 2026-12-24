@@ -554,16 +554,39 @@ def reemplazar_prestamo(request, id):
         prestamo.id,
         f"Equipo reemplazado de {equipo_anterior.nombre_dispositivo} por {reemplazo.nombre_dispositivo}.",
     )
+    fecha_reserva = prestamo.fecha_uso.strftime('%d/%m/%Y')
+    estado_reserva = prestamo.get_estado_display()
     Notificacion.objects.create(
         usuario=prestamo.usuario,
         titulo="Reserva con equipo reemplazado",
         mensaje=(
-            f"Tu reserva para el {prestamo.fecha_uso.strftime('%d/%m/%Y')} fue transferida "
-            f"del equipo '{equipo_anterior.nombre_dispositivo}' al equipo "
-            f"'{reemplazo.nombre_dispositivo}'."
+            f"Tu reserva del {fecha_reserva} fue transferida del equipo "
+            f"'{equipo_anterior.nombre_dispositivo}' al equipo '{reemplazo.nombre_dispositivo}'. "
+            f"Tu solicitud conserva el estado '{estado_reserva}' y el mismo horario."
         ),
         tipo=Notificacion.TIPO_INFO,
     )
+
+    administradores = Usuario.objects.filter(
+        Q(rol='Admin') | Q(is_superuser=True),
+        is_active=True,
+    ).exclude(pk=request.user.pk).distinct()
+    administradores = [
+        admin for admin in administradores
+        if admin.is_superuser or tiene_permiso(admin, 'prestamos')
+    ]
+    for admin in administradores:
+        Notificacion.objects.create(
+            usuario=admin,
+            titulo="Reemplazo de equipo completado",
+            mensaje=(
+                f"{request.user.nombre_completo} reemplazó el equipo "
+                f"'{equipo_anterior.nombre_dispositivo}' por '{reemplazo.nombre_dispositivo}' "
+                f"en la solicitud #{prestamo.pk} de {prestamo.usuario.nombre_completo} "
+                f"({fecha_reserva}). Estado conservado: {estado_reserva}."
+            ),
+            tipo=Notificacion.TIPO_INFO,
+        )
     messages.success(request, f"Reserva reemplazada por '{reemplazo.nombre_dispositivo}'.")
     return redirect("solicitudes_prestamos")
 
