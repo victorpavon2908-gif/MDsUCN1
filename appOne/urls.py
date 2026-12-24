@@ -64,6 +64,7 @@ urlpatterns = [
     path('prestamo/modal/<int:id>/', views.modal_prestamo, name="modal_prestamo"),
     path('prestamos/aprobar/<int:id>/', views.aprobar_prestamo, name='aprobar_prestamo'),
     path('prestamos/retirar/<int:id>/', views.retirar_prestamo, name='retirar_prestamo'),
+    path('prestamos/pase/<uuid:token>/', views.pase_retiro_qr, name='pase_retiro_qr'),
     path('devolver_prestamo/<int:id>/', views.devolver_prestamo, name='devolver_prestamo'),
     path('prestamos/rechazar/<int:id>/', views.rechazar_prestamo, name='rechazar_prestamo'),
     path('prestamos/reemplazar/<int:id>/', views.reemplazar_prestamo, name='reemplazar_prestamo'),
