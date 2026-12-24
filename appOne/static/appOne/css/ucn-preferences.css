@@ -295,3 +295,66 @@ html[data-ucn-season="halloween"] #ucn-seasonal-atmosphere .ucn-season-particle{
   100%{transform:translate3d(42px,112vh,0) rotate(300deg);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){#ucn-seasonal-atmosphere{display:none!important}}
+
+
+/* Ambientación festiva reforzada: partículas, destellos y detalles en controles. */
+#ucn-seasonal-atmosphere{z-index:9998!important}
+#ucn-seasonal-atmosphere .ucn-season-particle{
+  text-shadow:0 2px 8px currentColor;
+  animation-name:ucn-season-fall!important;
+}
+.ucn-season-sparkle{
+  position:absolute;display:block;color:#f4d477;font-style:normal;
+  text-shadow:0 0 6px currentColor,0 0 14px currentColor;
+  animation:ucn-season-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes ucn-season-twinkle{
+  0%,100%{opacity:.12;transform:scale(.55) rotate(0)}
+  50%{opacity:1;transform:scale(1.35) rotate(90deg)}
+}
+@keyframes ucn-season-fall{
+  0%{transform:translate3d(0,-10vh,0) rotate(0);opacity:0}
+  10%{opacity:.9}90%{opacity:.72}
+  100%{transform:translate3d(65px,112vh,0) rotate(420deg);opacity:0}
+}
+/* Los botones reciben un pequeño distintivo temático sin tapar su texto. */
+html[data-ucn-season]:not([data-ucn-season="none"]) body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset,.nav-item.active,.settings-nav__link.is-active){
+  position:relative;isolation:isolate;overflow:visible;
+}
+html[data-ucn-season="christmas"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset)::after{
+  content:"🎅";position:absolute;right:-7px;top:-12px;font-size:17px;line-height:1;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.22));pointer-events:none;z-index:3;
+}
+html[data-ucn-season="newyear"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset)::after{
+  content:"🎉";position:absolute;right:-7px;top:-12px;font-size:17px;line-height:1;pointer-events:none;z-index:3;
+}
+html[data-ucn-season="valentines"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset)::after{
+  content:"💗";position:absolute;right:-7px;top:-12px;font-size:16px;line-height:1;pointer-events:none;z-index:3;
+}
+html[data-ucn-season="easter"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset)::after{
+  content:"🐰";position:absolute;right:-8px;top:-13px;font-size:17px;line-height:1;pointer-events:none;z-index:3;
+}
+html[data-ucn-season="mothers"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset)::after{
+  content:"🌸";position:absolute;right:-7px;top:-12px;font-size:17px;line-height:1;pointer-events:none;z-index:3;
+}
+html[data-ucn-season="patriotic"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset)::after{
+  content:"🇳🇮";position:absolute;right:-7px;top:-12px;font-size:16px;line-height:1;pointer-events:none;z-index:3;
+}
+html[data-ucn-season="halloween"] body :is(button,.btn,[type="submit"],.settings-preference-option,.settings-season-reset)::after{
+  content:"🎃";position:absolute;right:-7px;top:-12px;font-size:17px;line-height:1;pointer-events:none;z-index:3;
+}
+/* Más presencia en cabeceras y tarjetas, manteniendo la lectura limpia. */
+html[data-ucn-season="christmas"] body :is(.topbar,.settings-header,.login-left,.registro-left){border-top:4px solid #9ed9f3!important}
+html[data-ucn-season="newyear"] body :is(.topbar,.settings-header){border-top:4px solid #e9bd54!important}
+html[data-ucn-season="valentines"] body :is(.topbar,.settings-header){border-top:4px solid #ef8ca8!important}
+html[data-ucn-season="easter"] body :is(.topbar,.settings-header){border-top:4px solid #b69be9!important}
+html[data-ucn-season="mothers"] body :is(.topbar,.settings-header){border-top:4px solid #ec9ab9!important}
+html[data-ucn-season="patriotic"] body :is(.topbar,.settings-header){border-top:4px solid #7eb6e5!important}
+html[data-ucn-season="halloween"] body :is(.topbar,.settings-header){border-top:4px solid #e99a51!important}
+html[data-ucn-season="christmas"] body :is(.settings-card,.metric-card,.surface-card,.content-card){box-shadow:0 8px 28px rgba(66,157,197,.13),inset 0 1px 0 rgba(255,255,255,.6)}
+html[data-ucn-season="valentines"] body :is(.settings-card,.metric-card,.surface-card,.content-card){box-shadow:0 8px 28px rgba(220,105,145,.14)}
+html[data-ucn-season="halloween"] body :is(.settings-card,.metric-card,.surface-card,.content-card){box-shadow:0 8px 28px rgba(222,126,54,.15)}
+@media(max-width:640px){
+  #ucn-seasonal-atmosphere .ucn-season-particle{font-size:14px!important}
+  html[data-ucn-season]:not([data-ucn-season="none"]) body :is(button,.btn,[type="submit"])::after{font-size:14px;right:-5px;top:-10px}
+}
