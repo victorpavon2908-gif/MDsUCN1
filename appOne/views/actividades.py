@@ -179,6 +179,13 @@ def actividades(request):
                     .order_by('pk')
                 )
                 if conflictos:
+                    reemplazos_elegidos = [
+                        request.POST.get(f'reemplazo_prestamo_{prestamo.pk}')
+                        for prestamo in conflictos
+                    ]
+                    if len(reemplazos_elegidos) != len(set(reemplazos_elegidos)):
+                        messages.error(request, 'Cada préstamo debe recibir un equipo alternativo diferente.')
+                        return redirect('actividades')
                     for prestamo in conflictos:
                         prestamo = type(prestamo).objects.select_for_update().select_related('usuario', 'dispositivo').get(pk=prestamo.pk)
                         nuevo_id = request.POST.get(f'reemplazo_prestamo_{prestamo.pk}')
