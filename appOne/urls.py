@@ -7,6 +7,7 @@ urlpatterns = [
     # =========================
     # AUTH
     # =========================
+    path('service-worker.js', views.pwa_service_worker, name='pwa_service_worker'),
     path('', views.login_view, name="login"),
     path('salir/', views.logout_view, name="logout"),
     path('registro/', views.registro, name='registro'),
