@@ -92,21 +92,35 @@ def marcar_reservas_para_reasignacion(dispositivo, motivo):
         fecha_uso__gte=timezone.localdate(),
     )
 
+    administradores = _administradores_con_permiso('prestamos')
     for reserva in reservas:
         if reserva.motivo_reasignacion == motivo:
             continue
         reserva.motivo_reasignacion = motivo
         reserva.save(update_fields=['motivo_reasignacion'])
+        fecha = reserva.fecha_uso.strftime('%d/%m/%Y')
         Notificacion.objects.create(
             usuario=reserva.usuario,
             titulo='Equipo requiere sustitución',
             mensaje=(
                 f"El equipo '{dispositivo.nombre_dispositivo}' para tu solicitud del "
-                f"{reserva.fecha_uso.strftime('%d/%m/%Y')} dejó de estar disponible. "
-                "Un administrador asignará un equipo de reemplazo; no necesitas volver a solicitarlo."
+                f"{fecha} dejó de estar disponible. Tu solicitud conserva su estado y horario. "
+                "Un administrador debe asignar un equipo de reemplazo; no necesitas volver a solicitarlo."
             ),
             tipo=Notificacion.TIPO_ALERTA,
         )
+        for administrador in administradores:
+            Notificacion.objects.create(
+                usuario=administrador,
+                titulo='Préstamo requiere reemplazo de equipo',
+                mensaje=(
+                    f"La solicitud #{reserva.pk} de {reserva.usuario.nombre_completo} "
+                    f"para el {fecha} está en estado '{reserva.get_estado_display()}'. "
+                    f"El equipo '{dispositivo.nombre_dispositivo}' fue marcado como no disponible. "
+                    "Revisa la solicitud y asigna un equipo compatible."
+                ),
+                tipo=Notificacion.TIPO_URGENTE,
+            )
     return reservas.count()
 
 
@@ -183,6 +197,20 @@ def retirar_equipos_de_actividades(dispositivo, motivo):
 
     return len(actividades)
 
+
+
+def _administradores_con_permiso(permiso):
+    """Administradores activos autorizados para gestionar el módulo indicado."""
+    from appOne.views.utils import tiene_permiso
+
+    candidatos = Usuario.objects.filter(
+        Q(rol='Admin') | Q(is_superuser=True),
+        is_active=True,
+    ).distinct()
+    return [
+        usuario for usuario in candidatos
+        if usuario.is_superuser or tiene_permiso(usuario, permiso)
+    ]
 
 def _puede_gestionar_actividades(usuario):
     from appOne.views.utils import tiene_permiso
