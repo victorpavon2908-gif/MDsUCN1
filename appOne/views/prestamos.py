@@ -621,3 +621,22 @@ def _safe_return_url(request):
     ):
         return referer
     return reverse("solicitudes_prestamos")
+
+
+@login_required
+def pase_retiro_qr(request, token):
+    """Muestra el QR al titular y permite al personal autorizado validar el retiro."""
+    prestamo = get_object_or_404(
+        Prestamo.objects.select_related('usuario', 'dispositivo'),
+        qr_token=token,
+    )
+    puede_gestionar = tiene_permiso(request.user, 'prestamos')
+    if request.user.pk != prestamo.usuario_id and not puede_gestionar:
+        messages.error(request, 'No tienes permiso para consultar este pase de retiro.')
+        return redirect('solicitudes_prestamos')
+
+    return render(request, 'appOne/pase_retiro_qr.html', {
+        'prestamo': prestamo,
+        'puede_gestionar_prestamos': puede_gestionar,
+        'qr_url': request.build_absolute_uri(),
+    })
