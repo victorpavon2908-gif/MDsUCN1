@@ -70,3 +70,64 @@
 .detalles-seccion{margin:0 0 15px}.detalles-titulo{margin:0 0 8px;color:#08783f;font-size:.72rem;font-weight:850;text-transform:uppercase;letter-spacing:.05em}.grid-detalles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:13px;border:1px solid #e3e9ed;border-radius:10px;background:#f8fafb}.detalle-item{display:flex;flex-direction:column;gap:4px;min-width:0}.detalle-item.full{grid-column:1/-1}.detalle-item strong,.detalle-item span{font-size:.82rem}.badge-code{width:max-content;padding:3px 7px;border-radius:6px;background:#fff;border:1px solid #e3e9ed}.det-box-text{margin:0;padding:9px;border:1px solid #e3e9ed;border-radius:8px;background:#fff;font-size:.82rem}
 @media(max-width:1050px){.solicitudes-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:680px){.solicitudes-page{padding-top:2px}.solicitudes-heading{align-items:flex-start;flex-direction:column}.solicitudes-clear{align-self:flex-start}.solicitudes-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.solicitud-filter{min-height:58px;padding:10px}.solicitud-filter .filter-label{font-size:.72rem}.solicitudes-list-heading{padding:15px}.solicitudes-table{min-width:720px}.grid-detalles,.info-card{grid-template-columns:1fr}.return-condition-grid{grid-template-columns:1fr}.modal-footer{flex-direction:column-reverse}.modal-footer button{width:100%}}
+
+
+/* Flujo de reemplazo: confirmación clara y acciones adaptables */
+.solicitudes-table .estado-aviso{
+  max-width:280px;
+  padding:8px 10px;
+  border:1px solid #f2d49a;
+  border-radius:9px;
+  background:#fff9e9;
+  color:#76520c;
+  line-height:1.45;
+  white-space:normal;
+}
+.solicitudes-table .estado-aviso strong,
+.solicitudes-table .estado-aviso span{display:block}
+.solicitudes-table .estado-aviso strong{margin-bottom:2px;color:#815800}
+.solicitudes-table .reemplazo-inline{
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  max-width:245px;
+  padding:8px;
+  border:1px solid #dce8f1;
+  border-radius:10px;
+  background:#f7fafc;
+}
+.solicitudes-table .reemplazo-inline select{
+  flex:1 1 100%;
+  width:100%;
+  max-width:none;
+  min-height:36px;
+  padding:7px 9px;
+  color:#263e50;
+  background:#fff;
+  font-size:.75rem;
+}
+.solicitudes-table .reemplazo-confirmacion{
+  display:flex;
+  align-items:flex-start;
+  gap:6px;
+  flex:1 1 100%;
+  color:#536575;
+  font-size:.68rem;
+  line-height:1.35;
+  white-space:normal;
+  cursor:pointer;
+}
+.solicitudes-table .reemplazo-confirmacion input{
+  flex:0 0 auto;
+  width:14px;
+  height:14px;
+  margin:1px 0 0;
+  accent-color:#08783f;
+}
+.solicitudes-table .reemplazo-inline .btn{
+  width:100%;
+  min-height:35px;
+  color:#fff;
+  background:#245b9b;
+  border-color:#245b9b;
+}
+.solicitudes-table .reemplazo-inline .btn:hover{background:#194879}
