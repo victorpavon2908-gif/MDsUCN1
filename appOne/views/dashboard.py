@@ -4,6 +4,8 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout
 from django.contrib import messages
+from django.http import HttpResponse
+from django.contrib.staticfiles import finders
 
 from appOne.models import Usuario, Dispositivo, Prestamo
 from .utils import tendencia_prestamos_ultimas_12_semanas, tiene_permiso
@@ -92,3 +94,15 @@ def layaut_Principal(request):
     }
 
     return render(request, 'appOne/layaut_Principal.html', context)
+
+
+def pwa_service_worker(request):
+    """Sirve el service worker desde la raíz para habilitar el alcance de toda la app."""
+    worker_path = finders.find('appOne/pwa/service-worker.js')
+    if not worker_path:
+        return HttpResponse('Service worker no disponible', status=404, content_type='text/plain')
+    with open(worker_path, 'rb') as worker_file:
+        response = HttpResponse(worker_file.read(), content_type='application/javascript; charset=utf-8')
+    response['Service-Worker-Allowed'] = '/'
+    response['Cache-Control'] = 'no-cache'
+    return response
