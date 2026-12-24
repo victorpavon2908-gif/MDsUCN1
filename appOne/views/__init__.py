@@ -1,6 +1,6 @@
 from .utils import registrar_auditoria
 from .auth import login_view, logout_view, registro
-from .dashboard import dashboard, layaut_Principal
+from .dashboard import dashboard, layaut_Principal, pwa_service_worker
 from .usuarios import panel_usuarios, crear_usuario, aprobar_usuario, rechazar_usuario, eliminar_usuario
 from .dispositivos import listardispositivos, agregar_dispositivo, editar_dispositivo, eliminar_dispositivo
 from .prestamos import (
